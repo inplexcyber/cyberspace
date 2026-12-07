@@ -1,4 +1,4 @@
-const CACHE = 'cyberspace-v7';
+const CACHE = 'cyberspace-v8';
 const ASSETS = ['./', './index.html', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', e => {
@@ -19,13 +19,12 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
 
-  // ГЛАВНОЕ ИСПРАВЛЕНИЕ: 
-  // Если запрос идет к API новостей (прокси), пропускаем его напрямую в сеть!
+  // Пропускаем запросы к новостям напрямую в сеть, чтобы они не кэшировались
   if (e.request.url.includes('codetabs') || e.request.url.includes('allorigins') || e.request.url.includes('rss2json')) {
     return; 
   }
 
-  // Всё остальное (файлы самого приложения) кэшируем как обычно
+  // Всё остальное кэшируем как обычно
   e.respondWith(
     caches.match(e.request).then(cached => {
       if (cached) return cached;
