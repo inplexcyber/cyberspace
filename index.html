@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#04070c">
 <meta name="description" content="Личное киберпространство — дашборд">
-<title>CYBERSPACE // v2.5</title>
+<title>CYBERSPACE // v2.6</title>
 
 <!-- PWA -->
 <link rel="manifest" href="manifest.json">
@@ -643,7 +643,6 @@ async function initFinance() {
     const btcUsd = cryptoData.bitcoin.usd;
     const ethUsd = cryptoData.ethereum.usd;
 
-    // Обновляем цифры
     document.getElementById('valUsd').textContent = usdRub.toFixed(2) + ' ₽';
     document.getElementById('valEur').textContent = eurRub.toFixed(2) + ' ₽';
     document.getElementById('valBtc').textContent = btcUsd.toLocaleString() + ' $';
@@ -723,7 +722,7 @@ document.getElementById('noteSave').addEventListener('click', () => {
     localStorage.setItem('cyber_note_' + currentNoteDateStr, val);
   }
   closeNoteModal(false);
-  renderCalendar(); // Обновить точки
+  renderCalendar();
   beep(800, 0.05);
 });
 
@@ -877,7 +876,7 @@ function termPrint(text, cls = '') {
   termLog.appendChild(line); termLog.scrollTop = termLog.scrollHeight;
 }
 
-termPrint('CYBERSPACE Terminal v2.5 — инициализация...');
+termPrint('CYBERSPACE Terminal v2.6 — инициализация...');
 termPrint('Введи "help" для списка команд.');
 termPrint('');
 
@@ -885,6 +884,7 @@ function runCommand(raw) {
   const parts = raw.trim().split(/\s+/);
   const cmd = (parts[0] || '').toLowerCase();
   const arg = parts.slice(1).join(' ');
+  
   switch (cmd) {
     case '': return;
     case 'help':
@@ -894,16 +894,37 @@ function runCommand(raw) {
       termPrint('  time              — текущее время');
       termPrint('  rss               — обновить RSS-ленту');
       termPrint('  theme <color>     — cyan|magenta|lime|orange');
+      termPrint('  google <запрос>   — поиск в Google');
+      termPrint('  youtube <запрос>  — поиск на YouTube');
+      termPrint('  wiki <запрос>     — поиск в Википедии');
       termPrint('  update            — жесткое обновление');
       return;
     case 'clear': termLog.innerHTML = ''; return;
     case 'time': termPrint(new Date().toLocaleString()); return;
     case 'rss': termPrint('Запрос к RSS-шлюзам...'); loadRSS().then(() => termPrint('Лента обновлена.')); return;
     case 'update': termPrint('Запуск жесткого обновления...'); document.getElementById('forceUpdateBtn').click(); return;
+    
+    // ПОИСКОВЫЕ КОМАНДЫ
+    case 'google':
+      if (!arg) { termPrint('Использование: google <текст запроса>', 'err'); return; }
+      termPrint(`Поиск в Google: "${arg}"...`);
+      window.open(`https://www.google.com/search?q=${encodeURIComponent(arg)}`, '_blank');
+      return;
+    case 'youtube':
+      if (!arg) { termPrint('Использование: youtube <текст запроса>', 'err'); return; }
+      termPrint(`Поиск на YouTube: "${arg}"...`);
+      window.open(`https://www.youtube.com/results?search_query=${encodeURIComponent(arg)}`, '_blank');
+      return;
+    case 'wiki':
+      if (!arg) { termPrint('Использование: wiki <текст запроса>', 'err'); return; }
+      termPrint(`Поиск в Википедии: "${arg}"...`);
+      window.open(`https://ru.wikipedia.org/wiki/Special:Search?search=${encodeURIComponent(arg)}`, '_blank');
+      return;
+      
     case 'theme': {
       const map = { cyan:'#00f0ff', magenta:'#ff2bd6', lime:'#b6ff3b', orange:'#ff9f1c' };
       if (map[arg]) { setTheme(map[arg]); termPrint('Тема изменена на ' + arg + '.'); }
-      else termPrint('Неизвестный цвет.', 'err');
+      else termPrint('Неизвестный цвет. Доступно: cyan, magenta, lime, orange.', 'err');
       return;
     }
     default: termPrint('unknown command: ' + cmd + '. Введи "help".', 'err');
