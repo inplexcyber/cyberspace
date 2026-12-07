@@ -1,4 +1,4 @@
-const CACHE = 'cyberspace-v22';
+const CACHE = 'cyberspace-v23';
 const ASSETS = ['./', './index.html', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', e => {
@@ -18,8 +18,8 @@ self.addEventListener('activate', e => {
 
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
-  // Пропускаем запросы к API в сеть
-  if (e.request.url.includes('rss2json') || e.request.url.includes('open-meteo') || e.request.url.includes('pollinations')) {
+  // Не кэшируем запросы к API
+  if (e.request.url.includes('rss2json') || e.request.url.includes('open-meteo') || e.request.url.includes('pollinations') || e.request.url.includes('er-api') || e.request.url.includes('coingecko')) {
     return; 
   }
   e.respondWith(
