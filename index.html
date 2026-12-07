@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#04070c">
 <meta name="description" content="Личное киберпространство — боты, лента, терминал">
-<title>CYBERSPACE // v0.8</title>
+<title>CYBERSPACE // v0.9</title>
 
 <!-- PWA -->
 <link rel="manifest" href="manifest.json">
@@ -438,7 +438,7 @@ function randomizeStatus() {
 renderStatus();
 document.getElementById('refreshStatus').addEventListener('click', randomizeStatus);
 
-// ============ РЕАЛЬНАЯ RSS-ЛЕНТА (Lenta.ru) ============
+// ============ РЕАЛЬНАЯ RSS-ЛЕНТА (Lenta.ru с обходом кэша) ============
 const RSS_URL = 'https://lenta.ru/rss/news';
 const PROXIES = [
   'https://api.codetabs.com/v1/proxy?quest=',
@@ -465,10 +465,14 @@ async function loadRSS() {
 
   let success = false;
 
+  // Создаем "снос кэша" (cache buster) - добавляем текущее время в URL
+  const cacheBuster = RSS_URL.includes('?') ? '&_cb=' + Date.now() : '?_cb=' + Date.now();
+  const finalUrl = RSS_URL + cacheBuster;
+
   for (let i = 0; i < PROXIES.length; i++) {
     try {
       const proxy = PROXIES[i];
-      const response = await fetch(proxy + encodeURIComponent(RSS_URL));
+      const response = await fetch(proxy + encodeURIComponent(finalUrl));
       if (!response.ok) throw new Error('Network error');
 
       let items = [];
@@ -566,7 +570,7 @@ function termPrint(text, cls = '') {
   termLog.scrollTop = termLog.scrollHeight;
 }
 
-termPrint('CYBERSPACE Terminal v0.8 — инициализация...');
+termPrint('CYBERSPACE Terminal v0.9 — инициализация...');
 termPrint('Введи "help" для списка команд.');
 termPrint('');
 
