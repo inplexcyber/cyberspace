@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#04070c">
 <meta name="description" content="Личное киберпространство — дашборд">
-<title>CYBERSPACE // v2.2</title>
+<title>CYBERSPACE // v2.3</title>
 
 <!-- PWA -->
 <link rel="manifest" href="manifest.json">
@@ -206,7 +206,6 @@ body::after{content:"";position:fixed;inset:0;background:radial-gradient(circle 
       <div class="btn active" data-view="overview" title="Обзор">◈</div>
       <div class="btn" data-view="finance" title="Финансы">₿</div>
       <div class="btn" data-view="calendar" title="Календарь">▦</div>
-      <div class="btn" data-view="feed" title="Лента">≣</div>
       <div class="btn" data-view="terminal" title="Терминал">▣</div>
       <div class="btn" data-view="settings" title="Настройки">⚙</div>
     </aside>
@@ -263,7 +262,6 @@ body::after{content:"";position:fixed;inset:0;background:radial-gradient(circle 
         </section>
       </section>
 
-      <!-- ФИНАНСЫ -->
       <section class="view" id="view-finance">
         <section class="panel">
           <div class="panel-title"><span class="lbl">Finance // Market</span><button class="action" id="refreshFinance">обновить</button></div>
@@ -274,7 +272,6 @@ body::after{content:"";position:fixed;inset:0;background:radial-gradient(circle 
         </section>
       </section>
 
-      <!-- КАЛЕНДАРЬ -->
       <section class="view" id="view-calendar">
         <section class="panel">
           <div class="panel-title"><span class="lbl">Calendar // Notes</span></div>
@@ -283,19 +280,7 @@ body::after{content:"";position:fixed;inset:0;background:radial-gradient(circle 
             <div class="cal-title" id="calTitle">Месяц</div>
             <button class="cal-btn" id="nextMonth">▶</button>
           </div>
-          <div class="cal-grid" id="calGrid">
-            <!-- Генерируется через JS -->
-          </div>
-        </section>
-      </section>
-
-      <section class="view" id="view-feed">
-        <section class="panel">
-          <div class="panel-title">
-            <span class="lbl">Browser // Live Feed</span>
-            <button class="action" id="refreshFeed2">RSS ↻</button>
-          </div>
-          <div class="feed" id="feedBoxFull" style="max-height:none"><div class="feed-loading">СИНХРОНИЗАЦИЯ С СЕТЬЮ...</div></div>
+          <div class="cal-grid" id="calGrid"></div>
         </section>
       </section>
 
@@ -356,7 +341,6 @@ body::after{content:"";position:fixed;inset:0;background:radial-gradient(circle 
     <div class="btn active" data-view="overview">◈</div>
     <div class="btn" data-view="finance">₿</div>
     <div class="btn" data-view="calendar">▦</div>
-    <div class="btn" data-view="feed">≣</div>
     <div class="btn" data-view="terminal">▣</div>
     <div class="btn" data-view="settings">⚙</div>
   </nav>
@@ -420,7 +404,6 @@ function setView(name, fromHistory = false) {
   if (!fromHistory && name !== 'overview') pushHistory('view-' + name);
   beep(650, 0.04);
   
-  // Ленивая загрузка для финансов
   if (name === 'finance' && !window.financeLoaded) {
     initFinance();
     window.financeLoaded = true;
@@ -478,7 +461,6 @@ async function updateDeviceStatus() {
   const box = document.getElementById('deviceStatus');
   let html = '';
 
-  // Батарея
   if (navigator.getBattery) {
     try {
       const bat = await navigator.getBattery();
@@ -495,23 +477,20 @@ async function updateDeviceStatus() {
     html += `<div class="device-row"><span class="k">BATTERY</span><span class="v">N/A</span></div>`;
   }
 
-  // Сеть
   const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
   const netType = conn ? conn.effectiveType.toUpperCase() : 'N/A';
   html += `<div class="device-row"><span class="k">NETWORK</span><span class="v">${netType}</span></div>`;
 
-  // Ядра процессора
   const cpu = navigator.hardwareConcurrency || '?';
   html += `<div class="device-row"><span class="k">CPU CORES</span><span class="v">${cpu}</span></div>`;
 
-  // Экран
   const scr = `${window.screen.width}x${window.screen.height}`;
   html += `<div class="device-row"><span class="k">SCREEN</span><span class="v">${scr}</span></div>`;
 
   box.innerHTML = html;
 }
 updateDeviceStatus();
-setInterval(updateDeviceStatus, 30000); // Обновлять каждые 30 секунд
+setInterval(updateDeviceStatus, 30000);
 
 // ============ TODO LIST ============
 let todos = JSON.parse(localStorage.getItem('cyber_todos')) || [];
@@ -598,12 +577,10 @@ async function initFinance() {
   const ctx = document.getElementById('financeChart').getContext('2d');
   const info = document.getElementById('financeInfo');
   
-  // Настройка шрифтов и цветов для графика
   Chart.defaults.color = '#4a6272';
   Chart.defaults.font.family = "'JetBrains Mono', monospace";
 
   try {
-    // Получаем курсы валют (USD, EUR к RUB) и крипту (BTC, ETH к USD)
     const fiatRes = await fetch('https://open.er-api.com/v6/latest/USD');
     const fiatData = await fiatRes.json();
     const usdRub = fiatData.rates.RUB;
@@ -613,11 +590,9 @@ async function initFinance() {
     const cryptoData = await cryptoRes.json();
     const btcUsd = cryptoData.bitcoin.usd;
     const ethUsd = cryptoData.ethereum.usd;
-    const btcRub = cryptoData.bitcoin.rub;
 
     info.innerHTML = `USD: ${usdRub.toFixed(2)}₽ | EUR: ${eurRub.toFixed(2)}₽ | BTC: ${btcUsd}$ | ETH: ${ethUsd}$`;
 
-    // Рисуем график
     new Chart(ctx, {
       type: 'bar',
       data: {
@@ -626,49 +601,33 @@ async function initFinance() {
           label: 'Курс',
           data: [usdRub, eurRub, btcUsd, ethUsd],
           backgroundColor: [
-            'rgba(0, 240, 255, 0.4)', // cyan
-            'rgba(0, 240, 255, 0.4)',
-            'rgba(255, 43, 214, 0.4)', // magenta
-            'rgba(255, 43, 214, 0.4)'
+            'rgba(0, 240, 255, 0.4)', 'rgba(0, 240, 255, 0.4)',
+            'rgba(255, 43, 214, 0.4)', 'rgba(255, 43, 214, 0.4)'
           ],
-          borderColor: [
-            '#00f0ff', '#00f0ff', '#ff2bd6', '#ff2bd6'
-          ],
-          borderWidth: 1,
-          borderRadius: 4
+          borderColor: ['#00f0ff', '#00f0ff', '#ff2bd6', '#ff2bd6'],
+          borderWidth: 1, borderRadius: 4
         }]
       },
       options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: {
-          legend: { display: false }
-        },
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
         scales: {
-          y: {
-            beginAtZero: true,
-            grid: { color: 'rgba(0,240,255,0.1)' },
-            ticks: { color: '#4a6272' }
-          },
-          x: {
-            grid: { display: false },
-            ticks: { color: '#c8e6f0' }
-          }
+          y: { beginAtZero: true, grid: { color: 'rgba(0,240,255,0.1)' }, ticks: { color: '#4a6272' } },
+          x: { grid: { display: false }, ticks: { color: '#c8e6f0' } }
         }
       }
     });
   } catch (e) {
-    info.textContent = 'Ошибка загрузки финансовых данных. Попробуйте позже.';
+    info.textContent = 'Ошибка загрузки данных. Попробуйте позже.';
   }
 }
 document.getElementById('refreshFinance').addEventListener('click', () => {
-  document.getElementById('financeChart').remove(); // Удаляем старый canvas
+  document.getElementById('financeChart').remove();
   const container = document.querySelector('.chart-container');
   const newCanvas = document.createElement('canvas');
   newCanvas.id = 'financeChart';
   container.appendChild(newCanvas);
-  initFinance();
-  beep(600, 0.05);
+  initFinance(); beep(600, 0.05);
 });
 
 // ============ КАЛЕНДАРЬ ============
@@ -682,25 +641,20 @@ function renderCalendar() {
   const grid = document.getElementById('calGrid');
   const title = document.getElementById('calTitle');
   grid.innerHTML = '';
-  
   title.textContent = `${monthNames[currentMonth]} ${currentYear}`;
 
   const daysOfWeek = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
   daysOfWeek.forEach(d => {
     const el = document.createElement('div');
-    el.className = 'cal-day-name';
-    el.textContent = d;
+    el.className = 'cal-day-name'; el.textContent = d;
     grid.appendChild(el);
   });
 
-  // Первый день месяца (0 - Вс, 1 - Пн, и т.д.)
   let firstDay = new Date(currentYear, currentMonth, 1).getDay();
-  if (firstDay === 0) firstDay = 7; // Делаем Вс = 7
-  const offset = firstDay - 1; // Сдвиг для Пн=0, Вт=1...
-
+  if (firstDay === 0) firstDay = 7;
+  const offset = firstDay - 1;
   const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
 
-  // Пустые ячейки в начале
   for (let i = 0; i < offset; i++) {
     const el = document.createElement('div');
     el.className = 'cal-day empty';
@@ -709,56 +663,40 @@ function renderCalendar() {
 
   const today = new Date();
   
-  // Дни месяца
   for (let i = 1; i <= daysInMonth; i++) {
     const el = document.createElement('div');
-    el.className = 'cal-day';
-    el.textContent = i;
+    el.className = 'cal-day'; el.textContent = i;
 
-    // Проверяем, сегодня ли это
     if (i === today.getDate() && currentMonth === today.getMonth() && currentYear === today.getFullYear()) {
       el.classList.add('today');
     }
 
-    // Проверяем наличие заметки в localStorage
     const dateStr = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(i).padStart(2, '0')}`;
     const savedNote = localStorage.getItem('cyber_note_' + dateStr);
-    if (savedNote) {
-      el.classList.add('has-note');
-    }
+    if (savedNote) el.classList.add('has-note');
 
-    // Обработка клика
     el.addEventListener('click', () => {
       const currentNote = localStorage.getItem('cyber_note_' + dateStr) || '';
       const note = prompt(`Заметка на ${i} ${monthNames[currentMonth]} ${currentYear}:`, currentNote);
-      if (note !== null) { // Если не нажали "Отмена"
-        if (note.trim() === '') {
-          localStorage.removeItem('cyber_note_' + dateStr);
-        } else {
-          localStorage.setItem('cyber_note_' + dateStr, note);
-        }
-        renderCalendar(); // Перерисовываем, чтобы обновить точки
-        beep(600, 0.05);
+      if (note !== null) {
+        if (note.trim() === '') localStorage.removeItem('cyber_note_' + dateStr);
+        else localStorage.setItem('cyber_note_' + dateStr, note);
+        renderCalendar(); beep(600, 0.05);
       }
     });
-
     grid.appendChild(el);
   }
 }
 
 document.getElementById('prevMonth').addEventListener('click', () => {
-  currentMonth--;
-  if (currentMonth < 0) { currentMonth = 11; currentYear--; }
+  currentMonth--; if (currentMonth < 0) { currentMonth = 11; currentYear--; }
   renderCalendar(); beep(400, 0.04);
 });
-
 document.getElementById('nextMonth').addEventListener('click', () => {
-  currentMonth++;
-  if (currentMonth > 11) { currentMonth = 0; currentYear++; }
+  currentMonth++; if (currentMonth > 11) { currentMonth = 0; currentYear++; }
   renderCalendar(); beep(400, 0.04);
 });
-
-renderCalendar(); // Первичная отрисовка
+renderCalendar();
 
 // ============ РЕАЛЬНАЯ RSS-ЛЕНТА ============
 const RSS_SOURCES = [
@@ -777,12 +715,11 @@ function makeTime(dateStr) {
 
 function renderFeed(items, isOffline = false) {
   const feedBox = document.getElementById('feedBox');
-  const feedBoxFull = document.getElementById('feedBoxFull');
-  if (feedBox) feedBox.innerHTML = '';
-  if (feedBoxFull) feedBoxFull.innerHTML = '';
+  if (!feedBox) return;
+  feedBox.innerHTML = '';
+
   const offlineHTML = isOffline ? '<div class="feed-loading" style="color:var(--magenta);padding:5px;font-size:10px">[ АРХИВНЫЕ ДАННЫЕ - СЕТЬ НЕДОСТУПНА ]</div>' : '';
-  if (feedBox && isOffline) feedBox.innerHTML = offlineHTML;
-  if (feedBoxFull && isOffline) feedBoxFull.innerHTML = offlineHTML;
+  if (isOffline) feedBox.innerHTML = offlineHTML;
 
   items.forEach(item => {
     const timeStr = makeTime(item.date);
@@ -791,16 +728,14 @@ function renderFeed(items, isOffline = false) {
     el.target = '_blank'; el.rel = 'noopener noreferrer';
     el.innerHTML = `<span class="tag ${item.cls}">[${item.tag}]</span><span>${item.title}</span><span class="time">${timeStr}</span>`;
     el.addEventListener('click', () => beep(700, 0.04));
-    if (feedBox) feedBox.appendChild(el.cloneNode(true));
-    if (feedBoxFull) feedBoxFull.appendChild(el);
+    feedBox.appendChild(el);
   });
 }
 
 async function loadRSS() {
   const feedBox = document.getElementById('feedBox');
-  const feedBoxFull = document.getElementById('feedBoxFull');
-  if (feedBox) feedBox.innerHTML = '<div class="feed-loading">ПОЛУЧЕНИЕ RSS-СИГНАЛОВ...</div>';
-  if (feedBoxFull) feedBoxFull.innerHTML = '<div class="feed-loading">ПОЛУЧЕНИЕ RSS-СИГНАЛОВ...</div>';
+  if (!feedBox) return;
+  feedBox.innerHTML = '<div class="feed-loading">ПОЛУЧЕНИЕ RSS-СИГНАЛОВ...</div>';
 
   let allItems = [];
   const promises = RSS_SOURCES.map(async (source) => {
@@ -827,16 +762,13 @@ async function loadRSS() {
     const cached = localStorage.getItem('cyber_rss_cache');
     if (cached) renderFeed(JSON.parse(cached), true);
     else {
-      const errHTML = '<div class="feed-loading" style="color:var(--magenta)">ОШИБКА СЕТИ.</div>';
-      if (feedBox) feedBox.innerHTML = errHTML;
-      if (feedBoxFull) feedBoxFull.innerHTML = errHTML;
+      feedBox.innerHTML = '<div class="feed-loading" style="color:var(--magenta)">ОШИБКА СЕТИ.</div>';
     }
     beep(300, 0.2);
   }
 }
 
 document.getElementById('refreshFeed').addEventListener('click', loadRSS);
-document.getElementById('refreshFeed2').addEventListener('click', loadRSS);
 document.getElementById('resetFeed').addEventListener('click', () => {
   localStorage.removeItem('cyber_rss_cache'); loadRSS();
 });
@@ -854,7 +786,7 @@ function termPrint(text, cls = '') {
   termLog.appendChild(line); termLog.scrollTop = termLog.scrollHeight;
 }
 
-termPrint('CYBERSPACE Terminal v2.2 — инициализация...');
+termPrint('CYBERSPACE Terminal v2.3 — инициализация...');
 termPrint('Введи "help" для списка команд.');
 termPrint('');
 
