@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#04070c">
 <meta name="description" content="Личное киберпространство — боты, лента, терминал">
-<title>CYBERSPACE // v1.7</title>
+<title>CYBERSPACE // v1.8</title>
 
 <!-- PWA -->
 <link rel="manifest" href="manifest.json">
@@ -75,7 +75,9 @@ body::after{content:"";position:fixed;inset:0;background:radial-gradient(circle 
 .feed-item{display:flex;gap:8px;align-items:flex-start;padding:10px;border-left:2px solid var(--cyan);background:rgba(0,240,255,0.04);font-size:12px;line-height:1.4;border-radius:0 6px 6px 0;cursor:pointer;animation:fadeIn .3s;text-decoration:none;color:var(--text)}
 @keyframes fadeIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
 .feed-item:hover,.feed-item:active{background:rgba(0,240,255,0.12);border-left-color:var(--lime)}
-.feed-item .tag{color:var(--magenta);font-size:10px;flex-shrink:0}
+.feed-item .tag{color:var(--magenta);font-size:10px;flex-shrink:0;width:42px}
+.feed-item .tag.habr { color: var(--lime); }
+.feed-item .tag.lenta { color: var(--magenta); }
 .feed-item .time{margin-left:auto;color:var(--dim);font-size:10px;flex-shrink:0;white-space:nowrap}
 .feed-loading{text-align:center;padding:20px;font-size:11px;color:var(--dim);letter-spacing:1px;animation:pulse 1.5s infinite}
 
@@ -444,8 +446,11 @@ function randomizeStatus() {
 renderStatus();
 document.getElementById('refreshStatus').addEventListener('click', randomizeStatus);
 
-// ============ РЕАЛЬНАЯ RSS-ЛЕНТА (rss2json) ============
-const RSS_URL = 'https://habr.com/ru/rss/articles/?fl=ru';
+// ============ РЕАЛЬНАЯ RSS-ЛЕНТА (Хабр + Lenta) ============
+const RSS_SOURCES = [
+  { url: 'https://habr.com/ru/rss/articles/?fl=ru', tag: 'HABR', cls: 'habr' },
+  { url: 'https://lenta.ru/rss/news', tag: 'LENTA', cls: 'lenta' }
+];
 const PROXY = 'https://api.rss2json.com/v1/api.json?rss_url=';
 
 function makeTime(dateStr) {
@@ -475,7 +480,7 @@ function renderFeed(items, isOffline = false) {
     el.href = item.link || '#';
     el.target = '_blank';
     el.rel = 'noopener noreferrer';
-    el.innerHTML = `<span class="tag">[RSS]</span><span>${item.title}</span><span class="time">${timeStr}</span>`;
+    el.innerHTML = `<span class="tag ${item.cls}">[${item.tag}]</span><span>${item.title}</span><span class="time">${timeStr}</span>`;
     
     el.addEventListener('click', () => beep(700, 0.04));
     if (feedBox) feedBox.appendChild(el.cloneNode(true));
@@ -490,29 +495,50 @@ async function loadRSS() {
   if (feedBox) feedBox.innerHTML = '<div class="feed-loading">ПОЛУЧЕНИЕ RSS-СИГНАЛОВ...</div>';
   if (feedBoxFull) feedBoxFull.innerHTML = '<div class="feed-loading">ПОЛУЧЕНИЕ RSS-СИГНАЛОВ...</div>';
 
-  try {
-    const response = await fetch(PROXY + encodeURIComponent(RSS_URL));
-    if (!response.ok) throw new Error('Network error');
+  let allItems = [];
 
-    const data = await response.json();
-    if (data.status !== 'ok' || !data.items) throw new Error('Bad JSON');
+  // Запускаем запросы параллельно ко всем источникам
+  const promises = RSS_SOURCES.map(async (source) => {
+    try {
+      const response = await fetch(PROXY + encodeURIComponent(source.url));
+      if (!response.ok) throw new Error('Network error');
+      
+      const data = await response.json();
+      if (data.status !== 'ok' || !data.items) throw new Error('Bad JSON');
 
-    const items = data.items.slice(0, 15).map(item => ({
-      title: item.title || 'Без названия',
-      link: item.link || '#',
-      date: item.pubDate
-    }));
+      return data.items.map(item => ({
+        title: item.title || 'Без названия',
+        link: item.link || '#',
+        date: item.pubDate,
+        tag: source.tag,
+        cls: source.cls
+      }));
+    } catch (error) {
+      console.warn(`Ошибка загрузки ${source.tag}:`, error.message);
+      return []; // Возвращаем пустой массив, если упало
+    }
+  });
+
+  // Ждем ответа от всех источников
+  const results = await Promise.all(promises);
+  
+  // Склеиваем все новости в один массив
+  results.forEach(items => allItems = allItems.concat(items));
+
+  if (allItems.length > 0) {
+    // Сортируем по дате (сначала новые)
+    allItems.sort((a, b) => new Date(b.date) - new Date(a.date));
+    
+    // Берем первые 20 штук, чтобы не перегружать
+    const displayItems = allItems.slice(0, 20);
 
     // Сохраняем в память
-    localStorage.setItem('cyber_rss_cache', JSON.stringify(items));
+    localStorage.setItem('cyber_rss_cache', JSON.stringify(displayItems));
     
-    // Отрисовываем
-    renderFeed(items, false);
+    renderFeed(displayItems, false);
     beep(900, 0.06);
-
-  } catch (error) {
-    console.warn('Ошибка загрузки RSS:', error.message);
-    
+  } else {
+    // Если упали оба
     const cached = localStorage.getItem('cyber_rss_cache');
     if (cached) {
       renderFeed(JSON.parse(cached), true);
@@ -547,7 +573,7 @@ function termPrint(text, cls = '') {
   termLog.scrollTop = termLog.scrollHeight;
 }
 
-termPrint('CYBERSPACE Terminal v1.7 — инициализация...');
+termPrint('CYBERSPACE Terminal v1.8 — инициализация...');
 termPrint('Введи "help" для списка команд.');
 termPrint('');
 
@@ -591,7 +617,7 @@ function runCommand(raw) {
       Object.values(BOTS).forEach(b => termPrint(`  ${b.name.padEnd(10)} ${b.status}`));
       return;
     case 'rss':
-      termPrint('Запрос к RSS-шлюзу...');
+      termPrint('Запрос к RSS-шлюзам (HABR + LENTA)...');
       loadRSS().then(() => termPrint('Лента обновлена.'));
       return;
     case 'theme': {
