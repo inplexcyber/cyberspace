@@ -1,4 +1,4 @@
-const CACHE = 'cyberspace-v24';
+const CACHE = 'cyberspace-v25';
 const ASSETS = ['./', './index.html', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', e => {
@@ -18,7 +18,6 @@ self.addEventListener('activate', e => {
 
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
-  // Не кэшируем запросы к API
   if (e.request.url.includes('rss2json') || e.request.url.includes('open-meteo') || e.request.url.includes('pollinations') || e.request.url.includes('er-api') || e.request.url.includes('coingecko')) {
     return; 
   }
