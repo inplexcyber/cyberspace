@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#04070c">
 <meta name="description" content="Личное киберпространство — боты, лента, терминал">
-<title>CYBERSPACE // v1.2</title>
+<title>CYBERSPACE // v1.5</title>
 
 <!-- PWA -->
 <link rel="manifest" href="manifest.json">
@@ -63,7 +63,6 @@ body::after{content:"";position:fixed;inset:0;background:radial-gradient(circle 
 .panel-title .lbl::before{content:"//";color:var(--magenta)}
 .panel-title .action{font-size:10px;color:var(--dim);cursor:pointer;border:1px solid var(--dim);border-radius:4px;padding:3px 8px;background:transparent;font-family:var(--font);transition:.2s}
 .panel-title .action:active,.panel-title .action:hover{color:var(--cyan);border-color:var(--cyan);box-shadow:0 0 8px rgba(0,240,255,0.35)}
-.panel-title .update-time { font-size: 9px; color: var(--lime); letter-spacing: 0; text-transform: none; }
 
 .bots{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px}
 .bot{border:1px solid rgba(255,43,214,0.3);border-radius:8px;padding:10px 8px;text-align:center;transition:.2s;background:rgba(255,43,214,0.04);cursor:pointer;min-height:44px}
@@ -188,10 +187,7 @@ body::after{content:"";position:fixed;inset:0;background:radial-gradient(circle 
         <section class="panel feed-panel">
           <div class="panel-title">
             <span class="lbl">Browser // Live Feed</span>
-            <div style="display:flex; align-items:center; gap:8px;">
-              <span id="updateTime" class="update-time"></span>
-              <button class="action" id="refreshFeed">RSS ↻</button>
-            </div>
+            <button class="action" id="refreshFeed">RSS ↻</button>
           </div>
           <div class="feed" id="feedBox"><div class="feed-loading">СИНХРОНИЗАЦИЯ С СЕТЬЮ...</div></div>
         </section>
@@ -209,10 +205,7 @@ body::after{content:"";position:fixed;inset:0;background:radial-gradient(circle 
         <section class="panel">
           <div class="panel-title">
             <span class="lbl">Browser // Live Feed</span>
-            <div style="display:flex; align-items:center; gap:8px;">
-              <span id="updateTimeFull" class="update-time"></span>
-              <button class="action" id="refreshFeed2">RSS ↻</button>
-            </div>
+            <button class="action" id="refreshFeed2">RSS ↻</button>
           </div>
           <div class="feed" id="feedBoxFull" style="max-height:none"><div class="feed-loading">СИНХРОНИЗАЦИЯ С СЕТЬЮ...</div></div>
         </section>
@@ -451,14 +444,9 @@ function randomizeStatus() {
 renderStatus();
 document.getElementById('refreshStatus').addEventListener('click', randomizeStatus);
 
-// ============ РЕАЛЬНАЯ RSS-ЛЕНТА (Улучшенные прокси) ============
-const RSS_URL = 'https://lenta.ru/rss/news';
-// Используем три разных прокси, два из которых возвращают XML, один JSON
-const PROXIES = [
-  { url: 'https://api.codetabs.com/v1/proxy?quest=', type: 'xml' },
-  { url: 'https://api.allorigins.win/raw?url=', type: 'xml' },
-  { url: 'https://api.allorigins.win/get?url=', type: 'json' }
-];
+// ============ РЕАЛЬНАЯ RSS-ЛЕНТА (Стабильный AllOrigins) ============
+const RSS_URL = 'https://habr.com/ru/rss/articles/?fl=ru';
+const PROXY = 'https://api.allorigins.win/get?url=';
 
 function makeTime(dateStr) {
   try {
@@ -472,107 +460,66 @@ function makeTime(dateStr) {
 async function loadRSS() {
   const feedBox = document.getElementById('feedBox');
   const feedBoxFull = document.getElementById('feedBoxFull');
-  const timeEl = document.getElementById('updateTime');
-  const timeElFull = document.getElementById('updateTimeFull');
   
-  const loadingHTML = '<div class="feed-loading">ПОЛУЧЕНИЕ RSS-СИГНАЛОВ...</div>';
-  if (feedBox) feedBox.innerHTML = loadingHTML;
-  if (feedBoxFull) feedBoxFull.innerHTML = loadingHTML;
-  
-  const now = new Date();
-  const p = n => String(n).padStart(2, '0');
-  const timeStr = `${p(now.getHours())}:${p(now.getMinutes())}:${p(now.getSeconds())}`;
-  if (timeEl) timeEl.textContent = `upd: ${timeStr}`;
-  if (timeElFull) timeElFull.textContent = `upd: ${timeStr}`;
-
-  let success = false;
-  const finalUrl = RSS_URL + '?nocache=' + Date.now(); // Сносим кэш
-
-  for (let i = 0; i < PROXIES.length; i++) {
-    try {
-      const proxy = PROXIES[i];
-      const fetchUrl = proxy.url + encodeURIComponent(finalUrl);
-      
-      const response = await fetch(fetchUrl);
-      if (!response.ok) throw new Error('Network error');
-
-      let text = '';
-      if (proxy.type === 'json') {
-        const data = await response.json();
-        text = data.contents;
-      } else {
-        text = await response.text();
-      }
-
-      const parser = new DOMParser();
-      const xmlDoc = parser.parseFromString(text, "application/xml");
-      const xmlItems = xmlDoc.querySelectorAll("item");
-      
-      const items = Array.from(xmlItems).map(it => ({
-        title: it.querySelector("title")?.textContent || 'Без названия',
-        link: it.querySelector("link")?.textContent || '#',
-        date: it.querySelector("pubDate")?.textContent
-      }));
-
-      if (items.length > 0) {
-        if (feedBox) feedBox.innerHTML = '';
-        if (feedBoxFull) feedBoxFull.innerHTML = '';
-
-        items.slice(0, 15).forEach(item => {
-          const timeStr = makeTime(item.date);
-          const el = document.createElement('a');
-          el.className = 'feed-item';
-          el.href = item.link;
-          el.target = '_blank';
-          el.rel = 'noopener noreferrer';
-          el.innerHTML = `<span class="tag">[RSS]</span><span>${item.title}</span><span class="time">${timeStr}</span>`;
-          el.addEventListener('click', () => beep(700, 0.04));
-
-          if (feedBox) feedBox.appendChild(el.cloneNode(true));
-          if (feedBoxFull) feedBoxFull.appendChild(el);
-        });
-
-        beep(900, 0.06);
-        success = true;
-        break;
-      }
-    } catch (err) {
-      console.warn('Прокси не сработал:', PROXIES[i].url);
-    }
+  if (feedBox && feedBox.innerHTML.includes('СИНХРОНИЗАЦИЯ')) {
+    feedBox.innerHTML = '<div class="feed-loading">ПОЛУЧЕНИЕ RSS-СИГНАЛОВ...</div>';
+    feedBoxFull.innerHTML = '<div class="feed-loading">ПОЛУЧЕНИЕ RSS-СИГНАЛОВ...</div>';
   }
 
-  if (!success) {
-    const fallbackNews = [
-      { title: "Обнаружен разрыв в защитном периметре сектора 7G", link: "#", tag: "WARN" },
-      { title: "SENTINEL завершил анализ 4096 узлов сети", link: "#", tag: "AI" },
-      { title: "Новый пакет обновлений для ядра киберпространства", link: "#", tag: "SYS" },
-      { title: "Аномальный трафик из неизвестного шлюза", link: "#", tag: "NET" }
-    ];
+  try {
+    const response = await fetch(PROXY + encodeURIComponent(RSS_URL));
+    if (!response.ok) throw new Error('Network error');
+
+    const data = await response.json();
+    const parser = new DOMParser();
+    const xmlDoc = parser.parseFromString(data.contents, "application/xml");
+    const xmlItems = xmlDoc.querySelectorAll("item");
+    
+    if (xmlItems.length === 0) throw new Error('Пустой ответ');
 
     if (feedBox) feedBox.innerHTML = '';
     if (feedBoxFull) feedBoxFull.innerHTML = '';
 
-    fallbackNews.forEach((news, idx) => {
-      const timeStr = makeTime(new Date(Date.now() - idx * 600000));
+    // Берем первые 15 новостей
+    Array.from(xmlItems).slice(0, 15).forEach(item => {
+      const title = item.querySelector("title")?.textContent || 'Без названия';
+      const link = item.querySelector("link")?.textContent || '#';
+      const pubDate = item.querySelector("pubDate")?.textContent;
+      const timeStr = makeTime(pubDate);
+
       const el = document.createElement('a');
       el.className = 'feed-item';
-      el.href = news.link;
-      el.innerHTML = `<span class="tag">[${news.tag}]</span><span>${news.title}</span><span class="time">${timeStr}</span>`;
+      el.href = link;
+      el.target = '_blank';
+      el.rel = 'noopener noreferrer';
+      el.innerHTML = `<span class="tag">[RSS]</span><span>${title}</span><span class="time">${timeStr}</span>`;
       
+      el.addEventListener('click', () => beep(700, 0.04));
+
       if (feedBox) feedBox.appendChild(el.cloneNode(true));
       if (feedBoxFull) feedBoxFull.appendChild(el);
     });
 
-    if (feedBox) feedBox.innerHTML = '<div class="feed-loading" style="color:var(--lime);padding:5px">[ РЕЖИМ ЛОКАЛЬНОЙ СЕТИ ]</div>' + feedBox.innerHTML;
-    if (feedBoxFull) feedBoxFull.innerHTML = '<div class="feed-loading" style="color:var(--lime);padding:5px">[ РЕЖИМ ЛОКАЛЬНОЙ СЕТИ ]</div>' + feedBoxFull.innerHTML;
-    
-    beep(400, 0.1);
+    beep(900, 0.06);
+
+  } catch (error) {
+    console.error('RSS Error:', error);
+    // Если ошибка, но старые новости есть - не трогаем их
+    if (feedBox && feedBox.innerHTML.includes('СИНХРОНИЗАЦИЯ')) {
+      const errorHTML = '<div class="feed-loading" style="color:var(--magenta)">ОШИБКА СЕТИ. ПОПРОБУЙТЕ ПОЗЖЕ.</div>';
+      feedBox.innerHTML = errorHTML;
+      feedBoxFull.innerHTML = errorHTML;
+    }
+    beep(300, 0.2);
   }
 }
 
+// Привязка кнопок обновления
 document.getElementById('refreshFeed').addEventListener('click', loadRSS);
 document.getElementById('refreshFeed2').addEventListener('click', loadRSS);
 document.getElementById('resetFeed').addEventListener('click', loadRSS);
+
+// Запускаем при старте
 loadRSS();
 
 // ============ ТЕРМИНАЛ ============
@@ -588,7 +535,7 @@ function termPrint(text, cls = '') {
   termLog.scrollTop = termLog.scrollHeight;
 }
 
-termPrint('CYBERSPACE Terminal v1.2 — инициализация...');
+termPrint('CYBERSPACE Terminal v1.5 — инициализация...');
 termPrint('Введи "help" для списка команд.');
 termPrint('');
 
