@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#04070c">
 <meta name="description" content="Личное киберпространство — дашборд">
-<title>CYBERSPACE // v2.6</title>
+<title>CYBERSPACE // v2.7</title>
 
 <!-- PWA -->
 <link rel="manifest" href="manifest.json">
@@ -123,7 +123,7 @@ body::after{content:"";position:fixed;inset:0;background:radial-gradient(circle 
 .finance-item .v { font-size: 15px; font-weight: bold; color: var(--cyan); text-shadow: 0 0 5px rgba(0,240,255,0.4); }
 
 .feed{display:flex;flex-direction:column;gap:8px;max-height:340px;overflow-y:auto}
-.feed-item{display:flex;gap:8px;align-items:flex-start;padding:10px;border-left:2px solid var(--cyan);background:rgba(0,240,255,0.04);font-size:12px;line-height:1.4;border-radius:0 6px 6px 0;cursor:pointer;animation:fadeIn .3s;text-decoration:none;color:var(--text)}
+.feed-item{display:flex;gap:8px;align-items:flex-start;padding:10px;border-left:2px solid var(--cyan);background:rgba(0,240,255,0.04);font-size:12px;line-height:1.4;border-radius:0 6px 6px 0;cursor:pointer;animation:fadeIn .3s;text-decoration:none;color:var(--text);transition:.2s}
 @keyframes fadeIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
 .feed-item:hover,.feed-item:active{background:rgba(0,240,255,0.12);border-left-color:var(--lime)}
 .feed-item .tag{color:var(--magenta);font-size:10px;flex-shrink:0;width:42px}
@@ -192,6 +192,19 @@ body::after{content:"";position:fixed;inset:0;background:radial-gradient(circle 
 .note-btn.save { border-color: var(--cyan); color: var(--cyan); background: rgba(0,240,255,0.1); }
 .note-btn.save:hover { background: rgba(0,240,255,0.2); }
 
+/* Чтение статьи */
+#articleModal .modal { max-height: 90vh; }
+.article-body { padding: 16px; flex: 1; overflow-y: auto; font-size: 14px; line-height: 1.6; color: var(--text); }
+.article-body h1, .article-body h2, .article-body h3 { color: var(--cyan); margin: 15px 0 10px; font-size: 1.2em; }
+.article-body p { margin-bottom: 12px; }
+.article-body img { max-width: 100%; height: auto; border-radius: 6px; margin: 10px 0; border: 1px solid rgba(0,240,255,0.2); }
+.article-body a { color: var(--magenta); text-decoration: underline; }
+.article-body code { background: rgba(0,240,255,0.1); padding: 2px 4px; border-radius: 4px; font-family: monospace; color: var(--lime); }
+.article-body pre { background: rgba(0,0,0,0.5); padding: 10px; border-radius: 6px; overflow-x: auto; border: 1px solid var(--dim); }
+.article-actions { padding: 12px 16px; border-top: 1px solid rgba(0,240,255,0.25); background: rgba(0,240,255,0.04); text-align: center; }
+.article-actions button { background: transparent; border: 1px solid var(--cyan); color: var(--cyan); padding: 8px 16px; border-radius: 6px; cursor: pointer; font-family: var(--font); font-size: 12px; }
+.article-actions button:hover { background: rgba(0,240,255,0.1); }
+
 @media (min-width:700px){ .views{overflow-y:auto} }
 @media (min-width:900px){
   body{overflow:hidden;height:100vh}
@@ -214,7 +227,7 @@ body::after{content:"";position:fixed;inset:0;background:radial-gradient(circle 
 
   .bottom-nav{display:none}
   .modal-overlay{align-items:center}
-  .modal{border-radius:14px;border-bottom:1px solid var(--cyan);max-height:75vh}
+  .modal{border-radius:14px;border-bottom:1px solid var(--cyan);max-height:85vh}
 }
 </style>
 </head>
@@ -409,6 +422,22 @@ body::after{content:"";position:fixed;inset:0;background:radial-gradient(circle 
   </div>
 </div>
 
+<!-- МОДАЛКА ЧТЕНИЯ СТАТЬИ -->
+<div class="modal-overlay" id="articleModal">
+  <div class="modal">
+    <div class="modal-head">
+      <span id="articleTitle" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 80%;">Статья</span>
+      <button id="articleClose">✕</button>
+    </div>
+    <div class="article-body" id="articleContent">
+      <!-- Сюда вставляется текст -->
+    </div>
+    <div class="article-actions">
+      <button id="openOriginalBtn">Открыть оригинал в браузере</button>
+    </div>
+  </div>
+</div>
+
 <script>
 // ============ СИСТЕМА «НАЗАД» (ANDROID) ============
 history.replaceState({ screen: 'overview' }, '', '');
@@ -419,6 +448,8 @@ window.addEventListener('popstate', (e) => {
     closeChat(true);
   } else if (noteModal.classList.contains('open')) {
     closeNoteModal(true);
+  } else if (articleModal.classList.contains('open')) {
+    closeArticleModal(true);
   } else {
     const activeView = document.querySelector('.view.active').id.replace('view-', '');
     if (activeView !== 'overview') setView('overview', true);
@@ -788,6 +819,47 @@ document.getElementById('nextMonth').addEventListener('click', () => {
 });
 renderCalendar();
 
+// ============ ЧТЕНИЕ СТАТЕЙ ============
+const articleModal = document.getElementById('articleModal');
+const articleTitle = document.getElementById('articleTitle');
+const articleContent = document.getElementById('articleContent');
+let currentArticleLink = '';
+
+function openArticle(item) {
+  articleTitle.textContent = item.title;
+  currentArticleLink = item.link;
+  
+  // Очистка HTML от мусора (скриптов)
+  let cleanHtml = item.content || '<p>Текст статьи недоступен в RSS. Откройте оригинал.</p>';
+  
+  // Простой метод очистки через DOMParser
+  const doc = new DOMParser().parseFromString(cleanHtml, 'text/html');
+  doc.querySelectorAll('script, style, iframe').forEach(el => el.remove());
+  
+  // Делаем ссылки в тексте безопасными (открываются в новой вкладке)
+  doc.querySelectorAll('a').forEach(a => {
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+  });
+
+  articleContent.innerHTML = doc.body.innerHTML;
+  articleModal.classList.add('open');
+  pushHistory('article');
+  beep(700, 0.05);
+}
+
+function closeArticleModal(fromHistory = false) {
+  articleModal.classList.remove('open');
+  beep(400, 0.05);
+  if (!fromHistory) history.back();
+}
+
+document.getElementById('articleClose').addEventListener('click', () => closeArticleModal(false));
+articleModal.addEventListener('click', e => { if (e.target === articleModal) closeArticleModal(false); });
+document.getElementById('openOriginalBtn').addEventListener('click', () => {
+  if (currentArticleLink) window.open(currentArticleLink, '_blank');
+});
+
 // ============ РЕАЛЬНАЯ RSS-ЛЕНТА ============
 const RSS_SOURCES = [
   { url: 'https://habr.com/ru/rss/articles/?fl=ru', tag: 'HABR', cls: 'habr' },
@@ -813,11 +885,15 @@ function renderFeed(items, isOffline = false) {
 
   items.forEach(item => {
     const timeStr = makeTime(item.date);
-    const el = document.createElement('a');
-    el.className = 'feed-item'; el.href = item.link || '#';
-    el.target = '_blank'; el.rel = 'noopener noreferrer';
+    const el = document.createElement('div'); // Теперь div, а не <a>
+    el.className = 'feed-item';
     el.innerHTML = `<span class="tag ${item.cls}">[${item.tag}]</span><span>${item.title}</span><span class="time">${timeStr}</span>`;
-    el.addEventListener('click', () => beep(700, 0.04));
+    
+    el.addEventListener('click', () => {
+      beep(700, 0.04);
+      openArticle(item);
+    });
+    
     feedBox.appendChild(el);
   });
 }
@@ -834,8 +910,12 @@ async function loadRSS() {
       const data = await response.json();
       if (data.status !== 'ok') return [];
       return data.items.map(item => ({
-        title: item.title || 'Без названия', link: item.link || '#',
-        date: item.pubDate, tag: source.tag, cls: source.cls
+        title: item.title || 'Без названия', 
+        link: item.link || '#',
+        date: item.pubDate, 
+        tag: source.tag, 
+        cls: source.cls,
+        content: item.content || item.description // Сохраняем контент
       }));
     } catch (error) { return []; }
   });
@@ -876,7 +956,7 @@ function termPrint(text, cls = '') {
   termLog.appendChild(line); termLog.scrollTop = termLog.scrollHeight;
 }
 
-termPrint('CYBERSPACE Terminal v2.6 — инициализация...');
+termPrint('CYBERSPACE Terminal v2.7 — инициализация...');
 termPrint('Введи "help" для списка команд.');
 termPrint('');
 
@@ -904,7 +984,6 @@ function runCommand(raw) {
     case 'rss': termPrint('Запрос к RSS-шлюзам...'); loadRSS().then(() => termPrint('Лента обновлена.')); return;
     case 'update': termPrint('Запуск жесткого обновления...'); document.getElementById('forceUpdateBtn').click(); return;
     
-    // ПОИСКОВЫЕ КОМАНДЫ
     case 'google':
       if (!arg) { termPrint('Использование: google <текст запроса>', 'err'); return; }
       termPrint(`Поиск в Google: "${arg}"...`);
@@ -1034,6 +1113,7 @@ forceUpdateBtn.addEventListener('click', async () => {
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && chatModal.classList.contains('open')) closeChat(false);
   if (e.key === 'Escape' && noteModal.classList.contains('open')) closeNoteModal(false);
+  if (e.key === 'Escape' && articleModal.classList.contains('open')) closeArticleModal(false);
 });
 </script>
 
