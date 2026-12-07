@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#04070c">
 <meta name="description" content="Личное киберпространство — боты, лента, терминал">
-<title>CYBERSPACE // v0.4</title>
+<title>CYBERSPACE // v0.5</title>
 
 <!-- PWA -->
 <link rel="manifest" href="manifest.json">
@@ -277,8 +277,31 @@ body::after{content:"";position:fixed;inset:0;background:radial-gradient(circle 
 </div>
 
 <script>
+// ============ СИСТЕМА «НАЗАД» (ANDROID) ============
+// Создаем базовую запись в истории, чтобы перехватывать кнопку Назад
+history.replaceState({ screen: 'overview' }, '', '');
+
+function pushHistory(state) {
+  history.pushState({ screen: state }, '', '');
+}
+
+window.addEventListener('popstate', (e) => {
+  // Если открыт чат - закрываем его
+  if (chatModal.classList.contains('open')) {
+    closeChat(true); // true = не вызывать history.back() заново
+  } 
+  // Если мы не на главном экране - возвращаемся на главный
+  else {
+    const activeView = document.querySelector('.view.active').id.replace('view-', '');
+    if (activeView !== 'overview') {
+      setView('overview', true); // true = не пушить новую историю
+    }
+  }
+});
+
 // ============ ЗВУК ============
-let soundOn = true, audioCtx = null;
+let soundOn = localStorage.getItem('cyber_sound') !== 'false';
+let audioCtx = null;
 function beep(freq = 700, dur = 0.05) {
   if (!soundOn) return;
   try {
@@ -301,9 +324,12 @@ function tick() {
 tick(); setInterval(tick, 1000);
 
 // ============ НАВИГАЦИЯ ============
-function setView(name) {
+function setView(name, fromHistory = false) {
   document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + name));
   document.querySelectorAll('.bottom-nav .btn, .rail .btn').forEach(b => b.classList.toggle('active', b.dataset.view === name));
+  if (!fromHistory && name !== 'overview') {
+    pushHistory('view-' + name);
+  }
   beep(650, 0.04);
 }
 document.querySelectorAll('.bottom-nav .btn, .rail .btn').forEach(btn => {
@@ -344,13 +370,22 @@ function openChat(botId) {
   chatLog.innerHTML = '';
   addMsg('bot', `Соединение установлено. Я ${BOTS[botId].name}. Чем помочь, оператор?`);
   chatModal.classList.add('open');
+  pushHistory('chat'); // Записываем в историю открытие чата
   beep(800, 0.06);
   setTimeout(() => document.getElementById('chatInput').focus(), 200);
 }
-function closeChat() { chatModal.classList.remove('open'); beep(400, 0.06); }
 
-document.getElementById('chatClose').addEventListener('click', closeChat);
-chatModal.addEventListener('click', e => { if (e.target === chatModal) closeChat(); });
+function closeChat(fromHistory = false) {
+  chatModal.classList.remove('open'); 
+  beep(400, 0.06);
+  if (!fromHistory) {
+    // Если нажали крестик, нужно отмотать историю назад, чтобы при след. нажатии "Назад" приложение закрылось
+    history.back(); 
+  }
+}
+
+document.getElementById('chatClose').addEventListener('click', () => closeChat(false));
+chatModal.addEventListener('click', e => { if (e.target === chatModal) closeChat(false); });
 
 function addMsg(who, text) {
   const m = document.createElement('div');
@@ -472,7 +507,7 @@ function termPrint(text, cls = '') {
   termLog.scrollTop = termLog.scrollHeight;
 }
 
-termPrint('CYBERSPACE Terminal v0.4 — инициализация...');
+termPrint('CYBERSPACE Terminal v0.5 — инициализация...');
 termPrint('Введи "help" для списка команд.');
 termPrint('');
 
@@ -550,26 +585,49 @@ document.getElementById('termForm').addEventListener('submit', e => {
   beep(650, 0.03);
 });
 
-// ============ НАСТРОЙКИ ============
+// ============ НАСТРОЙКИ И LOCALSTORAGE ============
 const root = document.documentElement;
-function setTheme(color) {
+
+function setTheme(color, save = true) {
   root.style.setProperty('--cyan', color);
   document.querySelectorAll('.swatch').forEach(s => s.classList.toggle('active', s.dataset.color === color));
+  if (save) localStorage.setItem('cyber_theme', color);
 }
+
+// Загрузка темы
+const savedTheme = localStorage.getItem('cyber_theme');
+if (savedTheme) setTheme(savedTheme, false);
+
 document.querySelectorAll('.swatch').forEach(s => {
   s.addEventListener('click', () => { setTheme(s.dataset.color); beep(700, 0.05); });
 });
 
-document.getElementById('swScan').addEventListener('click', function () {
+// Сканлайны
+const swScan = document.getElementById('swScan');
+const savedScan = localStorage.getItem('cyber_scan');
+if (savedScan === 'false') {
+  swScan.classList.remove('on');
+  document.getElementById('scanlines').classList.add('off');
+}
+swScan.addEventListener('click', function () {
   this.classList.toggle('on');
-  document.getElementById('scanlines').classList.toggle('off', !this.classList.contains('on'));
+  const isOn = this.classList.contains('on');
+  document.getElementById('scanlines').classList.toggle('off', !isOn);
+  localStorage.setItem('cyber_scan', isOn);
   beep(600, 0.05);
 });
-document.getElementById('swSound').addEventListener('click', function () {
+
+// Звук
+const swSound = document.getElementById('swSound');
+if (!soundOn) swSound.classList.remove('on');
+swSound.addEventListener('click', function () {
   this.classList.toggle('on');
   soundOn = this.classList.contains('on');
+  localStorage.setItem('cyber_sound', soundOn);
   if (soundOn) beep(800, 0.06);
 });
+
+// Сброс ленты
 document.getElementById('resetFeed').addEventListener('click', () => {
   document.getElementById('feedBox').innerHTML = '';
   document.getElementById('feedBoxFull').innerHTML = '';
@@ -631,9 +689,9 @@ window.addEventListener('appinstalled', () => {
   beep(1000, 0.1);
 });
 
-// Esc закрывает чат
+// Esc закрывает чат (на всякий случай для ПК)
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape' && chatModal.classList.contains('open')) closeChat();
+  if (e.key === 'Escape' && chatModal.classList.contains('open')) closeChat(false);
 });
 </script>
 
