@@ -1,4 +1,4 @@
-const CACHE = 'cyberspace-v10';
+const CACHE = 'cyberspace-v11';
 const ASSETS = ['./', './index.html', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', e => {
@@ -24,7 +24,6 @@ self.addEventListener('fetch', e => {
     return; 
   }
 
-  // Всё остальное кэшируем как обычно
   e.respondWith(
     caches.match(e.request).then(cached => {
       if (cached) return cached;
