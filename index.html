@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#04070c">
 <meta name="description" content="Личное киберпространство — боты, лента, терминал">
-<title>CYBERSPACE // v1.8</title>
+<title>CYBERSPACE // v1.9</title>
 
 <!-- PWA -->
 <link rel="manifest" href="manifest.json">
@@ -252,6 +252,10 @@ body::after{content:"";position:fixed;inset:0;background:radial-gradient(circle 
             <span class="k">PWA статус</span>
             <span id="pwaStatus" style="font-size:11px;color:var(--dim)">проверка…</span>
           </div>
+          <div class="setting-row" style="border-bottom:1px dashed rgba(255,43,214,0.3); margin-bottom:10px;">
+            <span class="k" style="color:var(--magenta)">Принудительное обновление</span>
+            <button class="action" id="forceUpdateBtn" style="color:var(--magenta);border-color:var(--magenta);">сбросить кэш</button>
+          </div>
           <div class="setting-row">
             <span class="k">Сброс ленты</span>
             <button class="action" id="resetFeed">очистить</button>
@@ -497,7 +501,6 @@ async function loadRSS() {
 
   let allItems = [];
 
-  // Запускаем запросы параллельно ко всем источникам
   const promises = RSS_SOURCES.map(async (source) => {
     try {
       const response = await fetch(PROXY + encodeURIComponent(source.url));
@@ -515,30 +518,21 @@ async function loadRSS() {
       }));
     } catch (error) {
       console.warn(`Ошибка загрузки ${source.tag}:`, error.message);
-      return []; // Возвращаем пустой массив, если упало
+      return []; 
     }
   });
 
-  // Ждем ответа от всех источников
   const results = await Promise.all(promises);
-  
-  // Склеиваем все новости в один массив
   results.forEach(items => allItems = allItems.concat(items));
 
   if (allItems.length > 0) {
-    // Сортируем по дате (сначала новые)
     allItems.sort((a, b) => new Date(b.date) - new Date(a.date));
-    
-    // Берем первые 20 штук, чтобы не перегружать
     const displayItems = allItems.slice(0, 20);
 
-    // Сохраняем в память
     localStorage.setItem('cyber_rss_cache', JSON.stringify(displayItems));
-    
     renderFeed(displayItems, false);
     beep(900, 0.06);
   } else {
-    // Если упали оба
     const cached = localStorage.getItem('cyber_rss_cache');
     if (cached) {
       renderFeed(JSON.parse(cached), true);
@@ -551,7 +545,6 @@ async function loadRSS() {
   }
 }
 
-// Запуск при старте и привязка кнопок
 document.getElementById('refreshFeed').addEventListener('click', loadRSS);
 document.getElementById('refreshFeed2').addEventListener('click', loadRSS);
 document.getElementById('resetFeed').addEventListener('click', () => {
@@ -573,7 +566,7 @@ function termPrint(text, cls = '') {
   termLog.scrollTop = termLog.scrollHeight;
 }
 
-termPrint('CYBERSPACE Terminal v1.8 — инициализация...');
+termPrint('CYBERSPACE Terminal v1.9 — инициализация...');
 termPrint('Введи "help" для списка команд.');
 termPrint('');
 
@@ -595,7 +588,7 @@ function runCommand(raw) {
       termPrint('  theme <color>     — cyan|magenta|lime|orange');
       termPrint('  echo <text>       — повторить текст');
       termPrint('  whoami            — кто ты');
-      termPrint('  install           — установить как приложение');
+      termPrint('  update            — жесткое обновление приложения');
       return;
     case 'clear':
       termLog.innerHTML = '';
@@ -617,8 +610,12 @@ function runCommand(raw) {
       Object.values(BOTS).forEach(b => termPrint(`  ${b.name.padEnd(10)} ${b.status}`));
       return;
     case 'rss':
-      termPrint('Запрос к RSS-шлюзам (HABR + LENTA)...');
+      termPrint('Запрос к RSS-шлюзам...');
       loadRSS().then(() => termPrint('Лента обновлена.'));
+      return;
+    case 'update':
+      termPrint('Запуск жесткого обновления...');
+      document.getElementById('forceUpdateBtn').click();
       return;
     case 'theme': {
       const map = { cyan:'#00f0ff', magenta:'#ff2bd6', lime:'#b6ff3b', orange:'#ff9f1c' };
@@ -631,10 +628,6 @@ function runCommand(raw) {
       return;
     case 'whoami':
       termPrint('operator@cyberspace');
-      return;
-    case 'install':
-      if (deferredPrompt) { document.getElementById('installBtn').click(); }
-      else termPrint('Установка недоступна. На iOS: Поделиться → На экран «Домой».', 'err');
       return;
     default:
       termPrint('unknown command: ' + cmd + '. Введи "help".', 'err');
@@ -690,10 +683,11 @@ swSound.addEventListener('click', function () {
   if (soundOn) beep(800, 0.06);
 });
 
-// ============ PWA ============
+// ============ PWA И ЖЕСТКОЕ ОБНОВЛЕНИЕ ============
 const pwaStatus = document.getElementById('pwaStatus');
 const installRow = document.getElementById('installRow');
 const installBtn = document.getElementById('installBtn');
+const forceUpdateBtn = document.getElementById('forceUpdateBtn');
 
 const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
 const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
@@ -732,6 +726,33 @@ window.addEventListener('appinstalled', () => {
   if (installRow) installRow.style.display = 'none';
   if (pwaStatus) { pwaStatus.textContent = 'установлено ✓'; pwaStatus.style.color = 'var(--lime)'; }
   beep(1000, 0.1);
+});
+
+// МАГИЯ ЖЕСТКОГО ОБНОВЛЕНИЯ
+forceUpdateBtn.addEventListener('click', async () => {
+  if (confirm('Приложение удалит старый кэш и скачает самую свежую версию с GitHub. Продолжить?')) {
+    beep(600, 0.1);
+    try {
+      // 1. Сносим все кэши
+      if ('caches' in window) {
+        const keys = await caches.keys();
+        for (let key of keys) {
+          await caches.delete(key);
+        }
+      }
+      // 2. Удаляем регистрацию Service Worker
+      if ('serviceWorker' in navigator) {
+        const regs = await navigator.serviceWorker.getRegistrations();
+        for (let reg of regs) {
+          await reg.unregister();
+        }
+      }
+      // 3. Перезагружаем страницу
+      window.location.reload();
+    } catch (e) {
+      alert('Ошибка при обновлении: ' + e.message);
+    }
+  }
 });
 
 document.addEventListener('keydown', e => {
