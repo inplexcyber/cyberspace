@@ -1,4 +1,4 @@
-const CACHE = 'cyberspace-v20';
+const CACHE = 'cyberspace-v21';
 const ASSETS = ['./', './index.html', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', e => {
