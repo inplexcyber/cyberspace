@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#04070c">
 <meta name="description" content="Личное киберпространство — дашборд">
-<title>CYBERSPACE // v2.8</title>
+<title>CYBERSPACE // v2.9</title>
 
 <!-- PWA -->
 <link rel="manifest" href="manifest.json">
@@ -450,15 +450,21 @@ history.replaceState({ screen: 'overview' }, '', '');
 function pushHistory(state) { history.pushState({ screen: state }, '', ''); }
 
 window.addEventListener('popstate', (e) => {
-  if (chatModal.classList.contains('open')) {
-    closeChat(true);
-  } else if (noteModal.classList.contains('open')) {
-    closeNoteModal(true);
-  } else if (articleModal.classList.contains('open')) {
-    closeArticleModal(true);
+  // 1. Принудительно закрываем все модалки, если они открыты
+  if (chatModal.classList.contains('open')) closeChat(true);
+  if (noteModal.classList.contains('open')) closeNoteModal(true);
+  if (articleModal.classList.contains('open')) closeArticleModal(true);
+
+  // 2. Смотрим, на какое состояние истории мы вернулись
+  const state = e.state;
+  
+  if (state && state.screen && state.screen.startsWith('view-')) {
+    // Если вернулись на какую-то вкладку (например, view-calendar)
+    const viewName = state.screen.replace('view-', '');
+    setView(viewName, true);
   } else {
-    const activeView = document.querySelector('.view.active').id.replace('view-', '');
-    if (activeView !== 'overview') setView('overview', true);
+    // Если истории нет или это главная
+    setView('overview', true);
   }
 });
 
@@ -965,7 +971,7 @@ function termPrint(text, cls = '') {
   termLog.appendChild(line); termLog.scrollTop = termLog.scrollHeight;
 }
 
-termPrint('CYBERSPACE Terminal v2.8 — инициализация...');
+termPrint('CYBERSPACE Terminal v2.9 — инициализация...');
 termPrint('Введи "help" для списка команд.');
 termPrint('');
 
