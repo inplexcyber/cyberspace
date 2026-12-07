@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#04070c">
 <meta name="description" content="Личное киберпространство — дашборд">
-<title>CYBERSPACE // v2.7</title>
+<title>CYBERSPACE // v2.8</title>
 
 <!-- PWA -->
 <link rel="manifest" href="manifest.json">
@@ -129,6 +129,12 @@ body::after{content:"";position:fixed;inset:0;background:radial-gradient(circle 
 .feed-item .tag{color:var(--magenta);font-size:10px;flex-shrink:0;width:42px}
 .feed-item .tag.habr { color: var(--lime); }
 .feed-item .tag.lenta { color: var(--magenta); }
+.feed-item .tag.nplus { color: var(--cyan); }
+.feed-item .tag.ixbt { color: #ff9f1c; }
+.feed-item .tag.tproger { color: #8a2be2; }
+.feed-item .tag.cnews { color: #ff6b6b; }
+.feed-item .tag.trv { color: #4ecdc4; }
+.feed-item .tag.gazeta { color: #ffe66d; }
 .feed-item .time{margin-left:auto;color:var(--dim);font-size:10px;flex-shrink:0;white-space:nowrap}
 .feed-loading{text-align:center;padding:20px;font-size:11px;color:var(--dim);letter-spacing:1px;animation:pulse 1.5s infinite}
 
@@ -829,14 +835,11 @@ function openArticle(item) {
   articleTitle.textContent = item.title;
   currentArticleLink = item.link;
   
-  // Очистка HTML от мусора (скриптов)
   let cleanHtml = item.content || '<p>Текст статьи недоступен в RSS. Откройте оригинал.</p>';
   
-  // Простой метод очистки через DOMParser
   const doc = new DOMParser().parseFromString(cleanHtml, 'text/html');
   doc.querySelectorAll('script, style, iframe').forEach(el => el.remove());
   
-  // Делаем ссылки в тексте безопасными (открываются в новой вкладке)
   doc.querySelectorAll('a').forEach(a => {
     a.target = '_blank';
     a.rel = 'noopener noreferrer';
@@ -860,10 +863,16 @@ document.getElementById('openOriginalBtn').addEventListener('click', () => {
   if (currentArticleLink) window.open(currentArticleLink, '_blank');
 });
 
-// ============ РЕАЛЬНАЯ RSS-ЛЕНТА ============
+// ============ РАСШИРЕННАЯ RSS-ЛЕНТА ============
 const RSS_SOURCES = [
   { url: 'https://habr.com/ru/rss/articles/?fl=ru', tag: 'HABR', cls: 'habr' },
-  { url: 'https://lenta.ru/rss/news', tag: 'LENTA', cls: 'lenta' }
+  { url: 'https://lenta.ru/rss/news', tag: 'LENTA', cls: 'lenta' },
+  { url: 'https://www.ixbt.com/export/news.rss', tag: 'iXBT', cls: 'ixbt' },
+  { url: 'https://tproger.ru/feed/', tag: 'TPROGER', cls: 'tproger' },
+  { url: 'https://www.cnews.ru/inc/rss/news_top.xml', tag: 'CNEWS', cls: 'cnews' },
+  { url: 'https://nplus1.ru/rss', tag: 'N+1', cls: 'nplus' },
+  { url: 'https://trv-science.ru/feed/', tag: 'TRV', cls: 'trv' },
+  { url: 'https://www.gazeta.ru/export/rss/lenta.xml', tag: 'GAZETA', cls: 'gazeta' }
 ];
 const PROXY = 'https://api.rss2json.com/v1/api.json?rss_url=';
 
@@ -885,7 +894,7 @@ function renderFeed(items, isOffline = false) {
 
   items.forEach(item => {
     const timeStr = makeTime(item.date);
-    const el = document.createElement('div'); // Теперь div, а не <a>
+    const el = document.createElement('div');
     el.className = 'feed-item';
     el.innerHTML = `<span class="tag ${item.cls}">[${item.tag}]</span><span>${item.title}</span><span class="time">${timeStr}</span>`;
     
@@ -915,7 +924,7 @@ async function loadRSS() {
         date: item.pubDate, 
         tag: source.tag, 
         cls: source.cls,
-        content: item.content || item.description // Сохраняем контент
+        content: item.content || item.description
       }));
     } catch (error) { return []; }
   });
@@ -925,7 +934,7 @@ async function loadRSS() {
 
   if (allItems.length > 0) {
     allItems.sort((a, b) => new Date(b.date) - new Date(a.date));
-    const displayItems = allItems.slice(0, 20);
+    const displayItems = allItems.slice(0, 30);
     localStorage.setItem('cyber_rss_cache', JSON.stringify(displayItems));
     renderFeed(displayItems, false); beep(900, 0.06);
   } else {
@@ -956,7 +965,7 @@ function termPrint(text, cls = '') {
   termLog.appendChild(line); termLog.scrollTop = termLog.scrollHeight;
 }
 
-termPrint('CYBERSPACE Terminal v2.7 — инициализация...');
+termPrint('CYBERSPACE Terminal v2.8 — инициализация...');
 termPrint('Введи "help" для списка команд.');
 termPrint('');
 
