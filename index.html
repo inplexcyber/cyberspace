@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#04070c">
 <meta name="description" content="Личное киберпространство — боты, лента, терминал">
-<title>CYBERSPACE // v0.9</title>
+<title>CYBERSPACE // v1.2</title>
 
 <!-- PWA -->
 <link rel="manifest" href="manifest.json">
@@ -63,6 +63,7 @@ body::after{content:"";position:fixed;inset:0;background:radial-gradient(circle 
 .panel-title .lbl::before{content:"//";color:var(--magenta)}
 .panel-title .action{font-size:10px;color:var(--dim);cursor:pointer;border:1px solid var(--dim);border-radius:4px;padding:3px 8px;background:transparent;font-family:var(--font);transition:.2s}
 .panel-title .action:active,.panel-title .action:hover{color:var(--cyan);border-color:var(--cyan);box-shadow:0 0 8px rgba(0,240,255,0.35)}
+.panel-title .update-time { font-size: 9px; color: var(--lime); letter-spacing: 0; text-transform: none; }
 
 .bots{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px}
 .bot{border:1px solid rgba(255,43,214,0.3);border-radius:8px;padding:10px 8px;text-align:center;transition:.2s;background:rgba(255,43,214,0.04);cursor:pointer;min-height:44px}
@@ -185,7 +186,13 @@ body::after{content:"";position:fixed;inset:0;background:radial-gradient(circle 
           <div class="status-list" id="statusList"></div>
         </section>
         <section class="panel feed-panel">
-          <div class="panel-title"><span class="lbl">Browser // Live Feed</span><button class="action" id="refreshFeed">RSS ↻</button></div>
+          <div class="panel-title">
+            <span class="lbl">Browser // Live Feed</span>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span id="updateTime" class="update-time"></span>
+              <button class="action" id="refreshFeed">RSS ↻</button>
+            </div>
+          </div>
           <div class="feed" id="feedBox"><div class="feed-loading">СИНХРОНИЗАЦИЯ С СЕТЬЮ...</div></div>
         </section>
       </section>
@@ -200,7 +207,13 @@ body::after{content:"";position:fixed;inset:0;background:radial-gradient(circle 
 
       <section class="view" id="view-feed">
         <section class="panel">
-          <div class="panel-title"><span class="lbl">Browser // Live Feed</span><button class="action" id="refreshFeed2">RSS ↻</button></div>
+          <div class="panel-title">
+            <span class="lbl">Browser // Live Feed</span>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span id="updateTimeFull" class="update-time"></span>
+              <button class="action" id="refreshFeed2">RSS ↻</button>
+            </div>
+          </div>
           <div class="feed" id="feedBoxFull" style="max-height:none"><div class="feed-loading">СИНХРОНИЗАЦИЯ С СЕТЬЮ...</div></div>
         </section>
       </section>
@@ -438,12 +451,13 @@ function randomizeStatus() {
 renderStatus();
 document.getElementById('refreshStatus').addEventListener('click', randomizeStatus);
 
-// ============ РЕАЛЬНАЯ RSS-ЛЕНТА (Lenta.ru с обходом кэша) ============
+// ============ РЕАЛЬНАЯ RSS-ЛЕНТА (Улучшенные прокси) ============
 const RSS_URL = 'https://lenta.ru/rss/news';
+// Используем три разных прокси, два из которых возвращают XML, один JSON
 const PROXIES = [
-  'https://api.codetabs.com/v1/proxy?quest=',
-  'https://api.allorigins.win/raw?url=',
-  'https://api.rss2json.com/v1/api.json?rss_url='
+  { url: 'https://api.codetabs.com/v1/proxy?quest=', type: 'xml' },
+  { url: 'https://api.allorigins.win/raw?url=', type: 'xml' },
+  { url: 'https://api.allorigins.win/get?url=', type: 'json' }
 ];
 
 function makeTime(dateStr) {
@@ -458,41 +472,47 @@ function makeTime(dateStr) {
 async function loadRSS() {
   const feedBox = document.getElementById('feedBox');
   const feedBoxFull = document.getElementById('feedBoxFull');
+  const timeEl = document.getElementById('updateTime');
+  const timeElFull = document.getElementById('updateTimeFull');
   
   const loadingHTML = '<div class="feed-loading">ПОЛУЧЕНИЕ RSS-СИГНАЛОВ...</div>';
   if (feedBox) feedBox.innerHTML = loadingHTML;
   if (feedBoxFull) feedBoxFull.innerHTML = loadingHTML;
+  
+  const now = new Date();
+  const p = n => String(n).padStart(2, '0');
+  const timeStr = `${p(now.getHours())}:${p(now.getMinutes())}:${p(now.getSeconds())}`;
+  if (timeEl) timeEl.textContent = `upd: ${timeStr}`;
+  if (timeElFull) timeElFull.textContent = `upd: ${timeStr}`;
 
   let success = false;
-
-  // Создаем "снос кэша" (cache buster) - добавляем текущее время в URL
-  const cacheBuster = RSS_URL.includes('?') ? '&_cb=' + Date.now() : '?_cb=' + Date.now();
-  const finalUrl = RSS_URL + cacheBuster;
+  const finalUrl = RSS_URL + '?nocache=' + Date.now(); // Сносим кэш
 
   for (let i = 0; i < PROXIES.length; i++) {
     try {
       const proxy = PROXIES[i];
-      const response = await fetch(proxy + encodeURIComponent(finalUrl));
+      const fetchUrl = proxy.url + encodeURIComponent(finalUrl);
+      
+      const response = await fetch(fetchUrl);
       if (!response.ok) throw new Error('Network error');
 
-      let items = [];
-
-      if (proxy.includes('rss2json')) {
+      let text = '';
+      if (proxy.type === 'json') {
         const data = await response.json();
-        if (data.status === 'ok') {
-          items = data.items.map(it => ({ title: it.title, link: it.link, date: it.pubDate }));
-        } else { throw new Error('Bad JSON'); }
+        text = data.contents;
       } else {
-        const text = await response.text();
-        const parser = new DOMParser();
-        const xmlDoc = parser.parseFromString(text, "application/xml");
-        const xmlItems = xmlDoc.querySelectorAll("item");
-        items = Array.from(xmlItems).map(it => ({
-          title: it.querySelector("title")?.textContent || 'Без названия',
-          link: it.querySelector("link")?.textContent || '#',
-          date: it.querySelector("pubDate")?.textContent
-        }));
+        text = await response.text();
       }
+
+      const parser = new DOMParser();
+      const xmlDoc = parser.parseFromString(text, "application/xml");
+      const xmlItems = xmlDoc.querySelectorAll("item");
+      
+      const items = Array.from(xmlItems).map(it => ({
+        title: it.querySelector("title")?.textContent || 'Без названия',
+        link: it.querySelector("link")?.textContent || '#',
+        date: it.querySelector("pubDate")?.textContent
+      }));
 
       if (items.length > 0) {
         if (feedBox) feedBox.innerHTML = '';
@@ -517,7 +537,7 @@ async function loadRSS() {
         break;
       }
     } catch (err) {
-      console.warn('Прокси не сработал:', PROXIES[i]);
+      console.warn('Прокси не сработал:', PROXIES[i].url);
     }
   }
 
@@ -526,9 +546,7 @@ async function loadRSS() {
       { title: "Обнаружен разрыв в защитном периметре сектора 7G", link: "#", tag: "WARN" },
       { title: "SENTINEL завершил анализ 4096 узлов сети", link: "#", tag: "AI" },
       { title: "Новый пакет обновлений для ядра киберпространства", link: "#", tag: "SYS" },
-      { title: "Аномальный трафик из неизвестного шлюза", link: "#", tag: "NET" },
-      { title: "Фрагмент зашифрованного архива успешно расшифрован", link: "#", tag: "DATA" },
-      { title: "Восстановлен доступ к резервному серверу", link: "#", tag: "SYS" }
+      { title: "Аномальный трафик из неизвестного шлюза", link: "#", tag: "NET" }
     ];
 
     if (feedBox) feedBox.innerHTML = '';
@@ -570,7 +588,7 @@ function termPrint(text, cls = '') {
   termLog.scrollTop = termLog.scrollHeight;
 }
 
-termPrint('CYBERSPACE Terminal v0.9 — инициализация...');
+termPrint('CYBERSPACE Terminal v1.2 — инициализация...');
 termPrint('Введи "help" для списка команд.');
 termPrint('');
 
