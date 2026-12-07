@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#04070c">
 <meta name="description" content="Личное киберпространство — боты, лента, терминал">
-<title>CYBERSPACE // v1.9</title>
+<title>CYBERSPACE // v2.0</title>
 
 <!-- PWA -->
 <link rel="manifest" href="manifest.json">
@@ -64,12 +64,32 @@ body::after{content:"";position:fixed;inset:0;background:radial-gradient(circle 
 .panel-title .action{font-size:10px;color:var(--dim);cursor:pointer;border:1px solid var(--dim);border-radius:4px;padding:3px 8px;background:transparent;font-family:var(--font);transition:.2s}
 .panel-title .action:active,.panel-title .action:hover{color:var(--cyan);border-color:var(--cyan);box-shadow:0 0 8px rgba(0,240,255,0.35)}
 
-.bots{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px}
-.bot{border:1px solid rgba(255,43,214,0.3);border-radius:8px;padding:10px 8px;text-align:center;transition:.2s;background:rgba(255,43,214,0.04);cursor:pointer;min-height:44px}
-.bot:hover,.bot:active{border-color:var(--magenta);box-shadow:0 0 14px rgba(255,43,214,0.35);transform:translateY(-2px)}
-.bot .avatar{width:32px;height:32px;margin:0 auto 6px;border-radius:50%;border:1px solid var(--magenta);display:grid;place-items:center;color:var(--magenta);box-shadow:0 0 10px rgba(255,43,214,0.4);font-size:14px}
-.bot .name{font-size:11px;color:var(--text)}
-.bot .status{font-size:9px;color:var(--lime);margin-top:3px}
+/* Погода */
+.weather-box{display:flex;align-items:center;justify-content:space-between;}
+.weather-temp{font-size:32px;font-weight:700;color:var(--lime);text-shadow:0 0 10px rgba(182,255,59,0.5);}
+.weather-desc{font-size:12px;color:var(--text);margin-top:4px;}
+.weather-city{font-size:10px;color:var(--dim);margin-top:6px;}
+.weather-icon{font-size:36px;}
+
+/* Бот */
+.bot-single{border:1px solid rgba(255,43,214,0.4);border-radius:8px;padding:14px;text-align:center;transition:.2s;background:rgba(255,43,214,0.05);cursor:pointer;display:flex;align-items:center;gap:14px;}
+.bot-single:hover,.bot-single:active{border-color:var(--magenta);box-shadow:0 0 14px rgba(255,43,214,0.35);transform:translateY(-2px);}
+.bot-single .avatar{width:44px;height:44px;border-radius:50%;border:1px solid var(--magenta);display:grid;place-items:center;color:var(--magenta);box-shadow:0 0 10px rgba(255,43,214,0.4);font-size:20px;flex-shrink:0;}
+.bot-single .info{text-align:left;}
+.bot-single .name{font-size:13px;font-weight:700;color:var(--text);}
+.bot-single .status{font-size:10px;color:var(--lime);margin-top:4px;}
+
+/* TODO */
+.todo-input-row{display:flex;gap:8px;margin-bottom:10px;}
+.todo-input-row input{flex:1;background:rgba(0,0,0,0.3);border:1px solid var(--dim);border-radius:6px;padding:8px 12px;color:var(--text);font-family:var(--font);font-size:12px;outline:none;}
+.todo-input-row input:focus{border-color:var(--cyan);}
+.todo-input-row button{background:rgba(0,240,255,0.15);border:1px solid var(--cyan);color:var(--cyan);border-radius:6px;padding:0 12px;cursor:pointer;font-size:16px;font-weight:bold;}
+.todo-list{display:flex;flex-direction:column;gap:8px;max-height:180px;overflow-y:auto;padding-right:4px;}
+.todo-item{display:flex;align-items:center;gap:10px;padding:8px;border-left:2px solid var(--dim);background:rgba(255,255,255,0.02);border-radius:0 4px 4px 0;font-size:12px;transition:.2s;}
+.todo-item.done{border-left-color:var(--lime);opacity:0.5;text-decoration:line-through;}
+.todo-item input[type="checkbox"]{cursor:pointer;accent-color:var(--lime);}
+.todo-item span{flex:1;word-break:break-word;}
+.todo-item .del-btn{color:var(--magenta);cursor:pointer;padding:4px;font-size:14px;}
 
 .feed{display:flex;flex-direction:column;gap:8px;max-height:340px;overflow-y:auto}
 .feed-item{display:flex;gap:8px;align-items:flex-start;padding:10px;border-left:2px solid var(--cyan);background:rgba(0,240,255,0.04);font-size:12px;line-height:1.4;border-radius:0 6px 6px 0;cursor:pointer;animation:fadeIn .3s;text-decoration:none;color:var(--text)}
@@ -146,6 +166,8 @@ body::after{content:"";position:fixed;inset:0;background:radial-gradient(circle 
   .rail .btn:hover,.rail .btn.active{color:var(--cyan);border-color:var(--cyan);box-shadow:0 0 12px rgba(0,240,255,0.45),inset 0 0 8px rgba(0,240,255,0.15)}
   #view-overview.active{display:grid;grid-template-columns:1fr 1fr;gap:14px}
   #view-overview .feed-panel{grid-column:1 / 3}
+  #view-overview .todo-panel{grid-column: 1 / 2;}
+  #view-overview .status-panel{grid-column: 2 / 3;}
   .bottom-nav{display:none}
   .modal-overlay{align-items:center}
   .modal{border-radius:14px;border-bottom:1px solid var(--cyan);max-height:75vh}
@@ -169,7 +191,6 @@ body::after{content:"";position:fixed;inset:0;background:radial-gradient(circle 
   <main class="content">
     <aside class="rail">
       <div class="btn active" data-view="overview" title="Обзор">◈</div>
-      <div class="btn" data-view="bots" title="ИИ">✦</div>
       <div class="btn" data-view="feed" title="Лента">≣</div>
       <div class="btn" data-view="terminal" title="Терминал">▣</div>
       <div class="btn" data-view="settings" title="Настройки">⚙</div>
@@ -178,28 +199,55 @@ body::after{content:"";position:fixed;inset:0;background:radial-gradient(circle 
     <div class="views">
 
       <section class="view active" id="view-overview">
+        
+        <!-- Погода -->
         <section class="panel">
-          <div class="panel-title"><span class="lbl">AI Bots</span><button class="action" onclick="setView('bots')">все →</button></div>
-          <div class="bots" id="botsGrid"></div>
+          <div class="panel-title"><span class="lbl">Weather</span></div>
+          <div class="weather-box" id="weatherBox">
+            <div>
+              <div class="weather-temp" id="wTemp">--°</div>
+              <div class="weather-desc" id="wDesc">загрузка...</div>
+              <div class="weather-city" id="wCity">определение...</div>
+            </div>
+            <div class="weather-icon" id="wIcon">⏳</div>
+          </div>
         </section>
+
+        <!-- ИИ Бот -->
         <section class="panel">
+          <div class="panel-title"><span class="lbl">AI Assistant</span></div>
+          <div class="bot-single" id="aiBotBtn">
+            <div class="avatar">◉</div>
+            <div class="info">
+              <div class="name">SENTINEL</div>
+              <div class="status">● готов к диалогу</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TODO -->
+        <section class="panel todo-panel">
+          <div class="panel-title"><span class="lbl">Tasks // TODO</span></div>
+          <form class="todo-input-row" id="todoForm">
+            <input type="text" id="todoInput" placeholder="Новая задача..." autocomplete="off">
+            <button type="submit">+</button>
+          </form>
+          <div class="todo-list" id="todoList"></div>
+        </section>
+
+        <!-- Статус -->
+        <section class="panel status-panel">
           <div class="panel-title"><span class="lbl">System Status</span><button class="action" id="refreshStatus">обновить</button></div>
           <div class="status-list" id="statusList"></div>
         </section>
+
+        <!-- Лента -->
         <section class="panel feed-panel">
           <div class="panel-title">
             <span class="lbl">Browser // Live Feed</span>
             <button class="action" id="refreshFeed">RSS ↻</button>
           </div>
           <div class="feed" id="feedBox"><div class="feed-loading">СИНХРОНИЗАЦИЯ С СЕТЬЮ...</div></div>
-        </section>
-      </section>
-
-      <section class="view" id="view-bots">
-        <section class="panel">
-          <div class="panel-title"><span class="lbl">AI Bots</span><button class="action" onclick="setView('overview')">← назад</button></div>
-          <div class="bots" id="botsGridFull"></div>
-          <p style="margin-top:14px;font-size:11px;color:var(--dim);line-height:1.5">Тапни по боту, чтобы открыть чат. Боты отвечают на ключевые слова: <span style="color:var(--cyan)">привет, статус, новости, помощь</span>.</p>
         </section>
       </section>
 
@@ -268,7 +316,6 @@ body::after{content:"";position:fixed;inset:0;background:radial-gradient(circle 
 
   <nav class="bottom-nav">
     <div class="btn active" data-view="overview">◈</div>
-    <div class="btn" data-view="bots">✦</div>
     <div class="btn" data-view="feed">≣</div>
     <div class="btn" data-view="terminal">▣</div>
     <div class="btn" data-view="settings">⚙</div>
@@ -278,12 +325,12 @@ body::after{content:"";position:fixed;inset:0;background:radial-gradient(circle 
 <div class="modal-overlay" id="chatModal">
   <div class="modal">
     <div class="modal-head">
-      <span id="chatTitle">BOT</span>
+      <span id="chatTitle">SENTINEL</span>
       <button id="chatClose">✕</button>
     </div>
     <div class="chat-log" id="chatLog"></div>
     <form class="chat-form" id="chatForm">
-      <input id="chatInput" placeholder="сообщение..." autocomplete="off">
+      <input id="chatInput" placeholder="задай вопрос..." autocomplete="off">
       <button type="submit">→</button>
     </form>
   </div>
@@ -337,39 +384,128 @@ document.querySelectorAll('.bottom-nav .btn, .rail .btn').forEach(btn => {
   btn.addEventListener('click', () => setView(btn.dataset.view));
 });
 
-// ============ БОТЫ ============
-const BOTS = {
-  sentinel:  { name: 'SENTINEL',  avatar: '◉', status: '● online' },
-  archivist: { name: 'ARCHIVIST', avatar: '✧', status: '● online' },
-  scout:     { name: 'SCOUT',     avatar: '⌁', status: '● idle'   }
-};
+// ============ ПОГОДА ============
+async function fetchWeather() {
+  const tempEl = document.getElementById('wTemp');
+  const descEl = document.getElementById('wDesc');
+  const cityEl = document.getElementById('wCity');
+  const iconEl = document.getElementById('wIcon');
 
-function renderBots(container) {
-  if (!container) return;
-  container.innerHTML = '';
-  for (const id in BOTS) {
-    const b = BOTS[id];
-    const el = document.createElement('div');
-    el.className = 'bot';
-    el.innerHTML = `<div class="avatar">${b.avatar}</div><div class="name">${b.name}</div><div class="status">${b.status}</div>`;
-    el.addEventListener('click', () => openChat(id));
-    container.appendChild(el);
+  const getPos = () => new Promise((resolve, reject) => {
+    navigator.geolocation.getCurrentPosition(resolve, reject, { timeout: 5000 });
+  });
+
+  try {
+    let lat = 55.75, lon = 37.61; // Москва по умолчанию
+    let isMoscow = true;
+
+    try {
+      const pos = await getPos();
+      lat = pos.coords.latitude;
+      lon = pos.coords.longitude;
+      isMoscow = false;
+    } catch (e) {
+      console.log('Геолокация недоступна, используем Москву');
+    }
+
+    const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true`);
+    const data = await res.json();
+    const t = data.current_weather.temperature;
+    const wcode = data.current_weather.weathercode;
+
+    tempEl.textContent = `${Math.round(t)}°C`;
+    
+    // Расшифровка кодов погоды
+    let desc = 'Ясно';
+    let icon = '☀️';
+    if (wcode > 0 && wcode <= 3) { desc = 'Облачно'; icon = '⛅'; }
+    if (wcode >= 45 && wcode <= 48) { desc = 'Туман'; icon = '🌫️'; }
+    if (wcode >= 51 && wcode <= 67) { desc = 'Дождь'; icon = '🌧️'; }
+    if (wcode >= 71 && wcode <= 77) { desc = 'Снег'; icon = '❄️'; }
+    if (wcode >= 95) { desc = 'Гроза'; icon = '⛈️'; }
+
+    descEl.textContent = desc;
+    iconEl.textContent = icon;
+    cityEl.textContent = isMoscow ? 'Москва (по умолч.)' : 'Ваше местоположение';
+
+  } catch (e) {
+    tempEl.textContent = '--°';
+    descEl.textContent = 'Ошибка сети';
+    iconEl.textContent = '⚠️';
+    cityEl.textContent = 'Нет данных';
   }
 }
-renderBots(document.getElementById('botsGrid'));
-renderBots(document.getElementById('botsGridFull'));
+fetchWeather();
+setInterval(fetchWeather, 600000); // Обновлять каждые 10 минут
 
-// ============ ЧАТ ============
+// ============ TODO LIST ============
+let todos = JSON.parse(localStorage.getItem('cyber_todos')) || [];
+const todoForm = document.getElementById('todoForm');
+const todoInput = document.getElementById('todoInput');
+const todoList = document.getElementById('todoList');
+
+function renderTodos() {
+  todoList.innerHTML = '';
+  todos.forEach((task, index) => {
+    const div = document.createElement('div');
+    div.className = 'todo-item' + (task.done ? ' done' : '');
+    
+    const cb = document.createElement('input');
+    cb.type = 'checkbox';
+    cb.checked = task.done;
+    cb.onchange = () => toggleTodo(index);
+
+    const span = document.createElement('span');
+    span.textContent = task.text;
+
+    const del = document.createElement('div');
+    del.className = 'del-btn';
+    del.textContent = '×';
+    del.onclick = () => deleteTodo(index);
+
+    div.appendChild(cb);
+    div.appendChild(span);
+    div.appendChild(del);
+    todoList.appendChild(div);
+  });
+}
+
+function addTodo(e) {
+  e.preventDefault();
+  const text = todoInput.value.trim();
+  if (!text) return;
+  todos.push({ text, done: false });
+  todoInput.value = '';
+  saveTodos();
+}
+
+function toggleTodo(index) {
+  todos[index].done = !todos[index].done;
+  saveTodos();
+}
+
+function deleteTodo(index) {
+  todos.splice(index, 1);
+  saveTodos();
+}
+
+function saveTodos() {
+  localStorage.setItem('cyber_todos', JSON.stringify(todos));
+  renderTodos();
+  beep(600, 0.05);
+}
+
+todoForm.addEventListener('submit', addTodo);
+renderTodos();
+
+// ============ ИИ-БОТ (SENTINEL) ============
 const chatModal = document.getElementById('chatModal');
 const chatLog = document.getElementById('chatLog');
-const chatTitle = document.getElementById('chatTitle');
-let currentBot = null;
+const aiBotBtn = document.getElementById('aiBotBtn');
 
-function openChat(botId) {
-  currentBot = botId;
-  chatTitle.textContent = BOTS[botId].name;
+function openChat() {
   chatLog.innerHTML = '';
-  addMsg('bot', `Соединение установлено. Я ${BOTS[botId].name}. Чем помочь, оператор?`);
+  addMsg('bot', 'Соединение установлено. Я SENTINEL. Чем помочь, оператор?');
   chatModal.classList.add('open');
   pushHistory('chat');
   beep(800, 0.06);
@@ -382,6 +518,7 @@ function closeChat(fromHistory = false) {
   if (!fromHistory) history.back(); 
 }
 
+aiBotBtn.addEventListener('click', openChat);
 document.getElementById('chatClose').addEventListener('click', () => closeChat(false));
 chatModal.addEventListener('click', e => { if (e.target === chatModal) closeChat(false); });
 
@@ -394,35 +531,35 @@ function addMsg(who, text) {
   return m;
 }
 
-function botReply(botId, userText) {
-  const t = userText.toLowerCase();
-  const name = BOTS[botId].name;
-  if (/привет|здоров|hi|hello/.test(t)) return `Приветствую, оператор. ${name} на связи.`;
-  if (/статус|status|состояни/.test(t)) return 'Все узлы стабильны. Пинг 14 ms. CPU 37%. Аномалий не обнаружено.';
-  if (/новост|news|сигнал/.test(t)) return `В ленте отображаются актуальные RSS-сигналы из сети.`;
-  if (/помощ|help|что уме/.test(t)) return 'Доступные запросы: привет / статус / новости / помощь / кто ты / время / скан.';
-  if (/кто ты|who/.test(t)) return `Я ${name} — автономный агент в сети. Работаю на тебя, оператор.`;
-  if (/время|time/.test(t)) { const d = new Date(); return `Локальное время узла: ${d.toLocaleTimeString()}.`; }
-  if (/скан|scan/.test(t)) return `Сканирую сектор... найдено ${2 + Math.floor(Math.random()*6)} узлов рядом.`;
-  if (/\?/.test(t)) return 'Обрабатываю запрос... данных недостаточно. Уточни, пожалуйста.';
-  return ['Принято.', 'Анализирую...', 'Сигнал получен.', 'Информация занесена в архив.'][Math.floor(Math.random()*4)];
-}
-
-document.getElementById('chatForm').addEventListener('submit', e => {
+document.getElementById('chatForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   const input = document.getElementById('chatInput');
   const txt = input.value.trim();
   if (!txt) return;
+  
   addMsg('user', txt);
   input.value = '';
   beep(900, 0.04);
+  
   const typing = addMsg('bot', 'печатает...');
   typing.classList.add('typing');
-  setTimeout(() => {
+
+  try {
+    // Бесплатный API без ключей (Pollinations)
+    const prompt = `Ты - SENTINEL, бортовой ИИ киберпространства. Отвечай кратко, по делу, в стиле киберпанк. Вопрос оператора: ${txt}`;
+    const res = await fetch(`https://text.pollinations.ai/${encodeURIComponent(prompt)}`);
+    if (!res.ok) throw new Error('Network error');
+    
+    const aiText = await res.text();
     typing.remove();
-    addMsg('bot', botReply(currentBot, txt));
+    addMsg('bot', aiText);
     beep(750, 0.05);
-  }, 500 + Math.random() * 700);
+
+  } catch (error) {
+    typing.remove();
+    addMsg('bot', 'Ошибка связи с ядром ИИ. Проверьте сеть или попробуйте позже.');
+    beep(300, 0.2);
+  }
 });
 
 // ============ СТАТУС ============
@@ -450,7 +587,7 @@ function randomizeStatus() {
 renderStatus();
 document.getElementById('refreshStatus').addEventListener('click', randomizeStatus);
 
-// ============ РЕАЛЬНАЯ RSS-ЛЕНТА (Хабр + Lenta) ============
+// ============ РЕАЛЬНАЯ RSS-ЛЕНТА ============
 const RSS_SOURCES = [
   { url: 'https://habr.com/ru/rss/articles/?fl=ru', tag: 'HABR', cls: 'habr' },
   { url: 'https://lenta.ru/rss/news', tag: 'LENTA', cls: 'lenta' }
@@ -500,15 +637,11 @@ async function loadRSS() {
   if (feedBoxFull) feedBoxFull.innerHTML = '<div class="feed-loading">ПОЛУЧЕНИЕ RSS-СИГНАЛОВ...</div>';
 
   let allItems = [];
-
   const promises = RSS_SOURCES.map(async (source) => {
     try {
       const response = await fetch(PROXY + encodeURIComponent(source.url));
-      if (!response.ok) throw new Error('Network error');
-      
       const data = await response.json();
-      if (data.status !== 'ok' || !data.items) throw new Error('Bad JSON');
-
+      if (data.status !== 'ok') return [];
       return data.items.map(item => ({
         title: item.title || 'Без названия',
         link: item.link || '#',
@@ -516,10 +649,7 @@ async function loadRSS() {
         tag: source.tag,
         cls: source.cls
       }));
-    } catch (error) {
-      console.warn(`Ошибка загрузки ${source.tag}:`, error.message);
-      return []; 
-    }
+    } catch (error) { return []; }
   });
 
   const results = await Promise.all(promises);
@@ -528,16 +658,14 @@ async function loadRSS() {
   if (allItems.length > 0) {
     allItems.sort((a, b) => new Date(b.date) - new Date(a.date));
     const displayItems = allItems.slice(0, 20);
-
     localStorage.setItem('cyber_rss_cache', JSON.stringify(displayItems));
     renderFeed(displayItems, false);
     beep(900, 0.06);
   } else {
     const cached = localStorage.getItem('cyber_rss_cache');
-    if (cached) {
-      renderFeed(JSON.parse(cached), true);
-    } else {
-      const errHTML = '<div class="feed-loading" style="color:var(--magenta)">ОШИБКА СЕТИ. ПОПРОБУЙТЕ ПОЗЖЕ.</div>';
+    if (cached) renderFeed(JSON.parse(cached), true);
+    else {
+      const errHTML = '<div class="feed-loading" style="color:var(--magenta)">ОШИБКА СЕТИ.</div>';
       if (feedBox) feedBox.innerHTML = errHTML;
       if (feedBoxFull) feedBoxFull.innerHTML = errHTML;
     }
@@ -566,7 +694,7 @@ function termPrint(text, cls = '') {
   termLog.scrollTop = termLog.scrollHeight;
 }
 
-termPrint('CYBERSPACE Terminal v1.9 — инициализация...');
+termPrint('CYBERSPACE Terminal v2.0 — инициализация...');
 termPrint('Введи "help" для списка команд.');
 termPrint('');
 
@@ -583,12 +711,11 @@ function runCommand(raw) {
       termPrint('  time              — текущее время');
       termPrint('  status            — статус системы');
       termPrint('  scan              — сканировать сеть');
-      termPrint('  bots              — список ботов');
       termPrint('  rss               — обновить RSS-ленту');
       termPrint('  theme <color>     — cyan|magenta|lime|orange');
       termPrint('  echo <text>       — повторить текст');
       termPrint('  whoami            — кто ты');
-      termPrint('  update            — жесткое обновление приложения');
+      termPrint('  update            — жесткое обновление');
       return;
     case 'clear':
       termLog.innerHTML = '';
@@ -605,9 +732,6 @@ function runCommand(raw) {
         termPrint(`Найдено узлов: ${3 + Math.floor(Math.random()*7)}`);
         termPrint(`Пинг: ${8 + Math.floor(Math.random()*40)} ms`);
       }, 600);
-      return;
-    case 'bots':
-      Object.values(BOTS).forEach(b => termPrint(`  ${b.name.padEnd(10)} ${b.status}`));
       return;
     case 'rss':
       termPrint('Запрос к RSS-шлюзам...');
@@ -728,26 +852,18 @@ window.addEventListener('appinstalled', () => {
   beep(1000, 0.1);
 });
 
-// МАГИЯ ЖЕСТКОГО ОБНОВЛЕНИЯ
 forceUpdateBtn.addEventListener('click', async () => {
   if (confirm('Приложение удалит старый кэш и скачает самую свежую версию с GitHub. Продолжить?')) {
     beep(600, 0.1);
     try {
-      // 1. Сносим все кэши
       if ('caches' in window) {
         const keys = await caches.keys();
-        for (let key of keys) {
-          await caches.delete(key);
-        }
+        for (let key of keys) await caches.delete(key);
       }
-      // 2. Удаляем регистрацию Service Worker
       if ('serviceWorker' in navigator) {
         const regs = await navigator.serviceWorker.getRegistrations();
-        for (let reg of regs) {
-          await reg.unregister();
-        }
+        for (let reg of regs) await reg.unregister();
       }
-      // 3. Перезагружаем страницу
       window.location.reload();
     } catch (e) {
       alert('Ошибка при обновлении: ' + e.message);
