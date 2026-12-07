@@ -461,7 +461,7 @@ async function loadRSS() {
   if (feedBoxFull) feedBoxFull.innerHTML = loadingHTML;
 
   try {
-    const response = await fetch(PROXY_URL + encodeURIComponent(RSS_URL));
+    const response = await fetch(proxy + encodeURIComponent(RSS_URL), { cache: 'no-store' });
     if (!response.ok) throw new Error('Network error');
     const data = await response.json();
     
