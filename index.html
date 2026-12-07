@@ -438,7 +438,7 @@ function randomizeStatus() {
 renderStatus();
 document.getElementById('refreshStatus').addEventListener('click', randomizeStatus);
 
-// ============ РЕАЛЬНАЯ RSS-ЛЕНТА (Multi-Proxy + Fallback) ============
+// ============ РЕАЛЬНАЯ RSS-ЛЕНТА (Lenta.ru) ============
 const RSS_URL = 'https://lenta.ru/rss/news';
 const PROXIES = [
   'https://api.codetabs.com/v1/proxy?quest=',
@@ -566,7 +566,7 @@ function termPrint(text, cls = '') {
   termLog.scrollTop = termLog.scrollHeight;
 }
 
-termPrint('CYBERSPACE Terminal v0.7 — инициализация...');
+termPrint('CYBERSPACE Terminal v0.8 — инициализация...');
 termPrint('Введи "help" для списка команд.');
 termPrint('');
 
