@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="12" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <linearGradient id="edge" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00f0ff"/>
+      <stop offset="100%" stop-color="#ff2bd6"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="96" ry="96" fill="#04070c"/>
+  <rect x="16" y="16" width="480" height="480" rx="80" ry="80"
+        fill="none" stroke="#00f0ff" stroke-opacity="0.15" stroke-width="2"/>
+  <g filter="url(#glow)">
+    <polygon points="130,256 256,130 382,256 256,382"
+             fill="none" stroke="url(#edge)" stroke-width="14" stroke-linejoin="round"/>
+    <circle cx="256" cy="256" r="34" fill="#00f0ff"/>
+  </g>
+  <circle cx="256" cy="256" r="12" fill="#04070c"/>
+  <g fill="#b6ff3b">
+    <circle cx="128" cy="128" r="6"/>
+    <circle cx="384" cy="128" r="6"/>
+    <circle cx="128" cy="384" r="6"/>
+    <circle cx="384" cy="384" r="6"/>
+  </g>
+</svg>

@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#04070c">
+<meta name="description" content="Личное киберпространство — боты, лента, терминал">
+<title>CYBERSPACE // v0.4</title>
+
+<!-- PWA -->
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Cyberspace">
+
+<style>
+:root{
+  --bg:#04070c;
+  --bg-panel:rgba(10,18,28,0.72);
+  --cyan:#00f0ff;
+  --magenta:#ff2bd6;
+  --lime:#b6ff3b;
+  --dim:#4a6272;
+  --text:#c8e6f0;
+  --grid:rgba(0,240,255,0.06);
+  --font:'JetBrains Mono','Fira Code','Consolas',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);color:var(--text);font-family:var(--font);min-height:100%}
+body::before{
+  content:"";position:fixed;inset:0;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:32px 32px;pointer-events:none;z-index:0;
+}
+body::after{content:"";position:fixed;inset:0;background:radial-gradient(circle at 50% 30%,rgba(0,240,255,0.10),transparent 60%);pointer-events:none;z-index:0}
+.scanlines{position:fixed;inset:0;background:repeating-linear-gradient(to bottom,rgba(0,0,0,0) 0,rgba(0,0,0,0) 2px,rgba(0,0,0,0.12) 3px);pointer-events:none;z-index:999;animation:scanmove 10s linear infinite}
+.scanlines.off{display:none}
+@keyframes scanmove{from{background-position-y:0}to{background-position-y:100px}}
+
+.app{position:relative;z-index:1;min-height:100dvh;display:flex;flex-direction:column}
+
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:0 14px;height:52px;border-bottom:1px solid rgba(0,240,255,0.25);background:linear-gradient(180deg,rgba(0,240,255,0.06),transparent);padding-top:env(safe-area-inset-top)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:2px;font-size:14px;color:var(--cyan);text-shadow:0 0 8px rgba(0,240,255,0.7)}
+.logo .dot{width:9px;height:9px;border-radius:50%;background:var(--lime);box-shadow:0 0 10px var(--lime);animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.75)}}
+.topbar-right{display:flex;gap:12px;font-size:12px;color:var(--dim)}
+#clock{color:var(--cyan);text-shadow:0 0 6px rgba(0,240,255,0.6)}
+
+.content{flex:1;padding:12px;padding-bottom:calc(80px + env(safe-area-inset-bottom));overflow-y:auto}
+.views{display:flex;flex-direction:column;gap:12px}
+.view{display:none;flex-direction:column;gap:12px}
+.view.active{display:flex}
+
+.panel{position:relative;border:1px solid rgba(0,240,255,0.22);border-radius:10px;background:var(--bg-panel);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:14px 16px;overflow:hidden}
+.panel::before,.panel::after{content:"";position:absolute;width:12px;height:12px;border:2px solid var(--cyan);opacity:.6}
+.panel::before{top:-1px;left:-1px;border-right:none;border-bottom:none}
+.panel::after{bottom:-1px;right:-1px;border-left:none;border-top:none}
+.panel-title{font-size:11px;letter-spacing:2px;color:var(--cyan);text-transform:uppercase;margin-bottom:12px;display:flex;align-items:center;gap:8px;justify-content:space-between}
+.panel-title .lbl{display:flex;align-items:center;gap:8px}
+.panel-title .lbl::before{content:"//";color:var(--magenta)}
+.panel-title .action{font-size:10px;color:var(--dim);cursor:pointer;border:1px solid var(--dim);border-radius:4px;padding:3px 8px;background:transparent;font-family:var(--font);transition:.2s}
+.panel-title .action:active,.panel-title .action:hover{color:var(--cyan);border-color:var(--cyan);box-shadow:0 0 8px rgba(0,240,255,0.35)}
+
+.bots{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px}
+.bot{border:1px solid rgba(255,43,214,0.3);border-radius:8px;padding:10px 8px;text-align:center;transition:.2s;background:rgba(255,43,214,0.04);cursor:pointer;min-height:44px}
+.bot:hover,.bot:active{border-color:var(--magenta);box-shadow:0 0 14px rgba(255,43,214,0.35);transform:translateY(-2px)}
+.bot .avatar{width:32px;height:32px;margin:0 auto 6px;border-radius:50%;border:1px solid var(--magenta);display:grid;place-items:center;color:var(--magenta);box-shadow:0 0 10px rgba(255,43,214,0.4);font-size:14px}
+.bot .name{font-size:11px;color:var(--text)}
+.bot .status{font-size:9px;color:var(--lime);margin-top:3px}
+
+.feed{display:flex;flex-direction:column;gap:8px;max-height:340px;overflow-y:auto}
+.feed-item{display:flex;gap:8px;align-items:flex-start;padding:10px;border-left:2px solid var(--cyan);background:rgba(0,240,255,0.04);font-size:12px;line-height:1.4;border-radius:0 6px 6px 0;cursor:pointer;animation:fadeIn .3s}
+@keyframes fadeIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.feed-item:hover,.feed-item:active{background:rgba(0,240,255,0.12);border-left-color:var(--lime)}
+.feed-item .tag{color:var(--magenta);font-size:10px;flex-shrink:0}
+.feed-item .time{margin-left:auto;color:var(--dim);font-size:10px;flex-shrink:0}
+
+.status-list{display:flex;flex-direction:column;gap:12px;font-size:12px}
+.status-row{display:flex;align-items:center;gap:10px}
+.status-row .label{width:80px;color:var(--dim);flex-shrink:0}
+.bar{flex:1;height:6px;background:rgba(0,240,255,0.1);border-radius:3px;overflow:hidden}
+.bar span{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--magenta));box-shadow:0 0 8px var(--cyan);transition:width .8s ease}
+.status-row .val{width:40px;text-align:right;color:var(--cyan);flex-shrink:0}
+
+.term-panel{padding:0;display:flex;flex-direction:column;min-height:55vh}
+.term-head{padding:12px 16px;border-bottom:1px solid rgba(0,240,255,0.25);font-size:11px;letter-spacing:2px;color:var(--cyan);display:flex;justify-content:space-between}
+.term-log{flex:1;overflow-y:auto;padding:14px 16px;font-size:12px;line-height:1.55;max-height:60vh}
+.term-line{white-space:pre-wrap;word-break:break-word;margin-bottom:4px}
+.term-line .prompt{color:var(--lime)}
+.term-line .err{color:var(--magenta)}
+.term-input-row{display:flex;border-top:1px solid rgba(0,240,255,0.25);padding:10px 16px;gap:8px;align-items:center;background:rgba(0,240,255,0.04)}
+.term-input-row .prompt{color:var(--lime);font-size:13px}
+.term-input-row input{flex:1;background:transparent;border:none;outline:none;color:var(--text);font-family:var(--font);font-size:13px;min-width:0}
+
+.setting-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px dashed rgba(0,240,255,0.15);font-size:13px;gap:10px}
+.setting-row:last-child{border-bottom:none}
+.setting-row .k{color:var(--dim)}
+.theme-swatches{display:flex;gap:8px}
+.swatch{width:26px;height:26px;border-radius:6px;border:2px solid transparent;cursor:pointer;transition:.2s}
+.swatch.active{border-color:#fff;box-shadow:0 0 10px currentColor}
+.switch{width:44px;height:24px;border-radius:12px;background:rgba(255,255,255,0.1);position:relative;cursor:pointer;border:1px solid rgba(0,240,255,0.3);transition:.2s;flex-shrink:0}
+.switch::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:var(--dim);transition:.2s}
+.switch.on{background:rgba(0,240,255,0.2);border-color:var(--cyan)}
+.switch.on::after{left:22px;background:var(--cyan);box-shadow:0 0 8px var(--cyan)}
+
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:space-around;align-items:center;height:64px;padding-bottom:env(safe-area-inset-bottom);background:rgba(4,7,12,0.95);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid rgba(0,240,255,0.25);z-index:500}
+.bottom-nav .btn{width:52px;height:52px;display:grid;place-items:center;border-radius:10px;color:var(--dim);font-size:20px;cursor:pointer;transition:.2s;border:1px solid transparent}
+.bottom-nav .btn.active{color:var(--cyan);border-color:var(--cyan);box-shadow:0 0 12px rgba(0,240,255,0.45),inset 0 0 8px rgba(0,240,255,0.15)}
+
+.rail{display:none}
+
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.75);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);display:none;align-items:flex-end;justify-content:center;z-index:1000}
+.modal-overlay.open{display:flex}
+.modal{width:100%;max-width:560px;background:#060b12;border:1px solid var(--cyan);border-bottom:none;border-radius:14px 14px 0 0;box-shadow:0 0 30px rgba(0,240,255,0.25);display:flex;flex-direction:column;max-height:85vh;padding-bottom:env(safe-area-inset-bottom);animation:slideUp .25s ease}
+@keyframes slideUp{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
+.modal-head{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid rgba(0,240,255,0.3);font-size:13px;letter-spacing:2px;color:var(--cyan)}
+.modal-head button{background:transparent;border:1px solid var(--dim);color:var(--dim);width:30px;height:30px;border-radius:6px;cursor:pointer;font-family:var(--font);font-size:14px}
+.modal-head button:hover{color:var(--magenta);border-color:var(--magenta)}
+.chat-log{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;font-size:13px;min-height:200px}
+.msg{max-width:85%;padding:8px 12px;border-radius:8px;line-height:1.4;animation:fadeIn .2s}
+.msg.bot{align-self:flex-start;border:1px solid rgba(0,240,255,0.3);background:rgba(0,240,255,0.05)}
+.msg.user{align-self:flex-end;background:rgba(255,43,214,0.15);border:1px solid rgba(255,43,214,0.4)}
+.msg.typing{color:var(--dim);font-style:italic}
+.chat-form{display:flex;gap:8px;padding:10px 14px;border-top:1px solid rgba(0,240,255,0.25);background:rgba(0,240,255,0.04)}
+.chat-form input{flex:1;background:transparent;border:1px solid rgba(0,240,255,0.3);border-radius:6px;padding:10px 12px;color:var(--text);font-family:var(--font);font-size:13px;outline:none;min-width:0}
+.chat-form input:focus{border-color:var(--cyan);box-shadow:0 0 8px rgba(0,240,255,0.3)}
+.chat-form button{background:rgba(0,240,255,0.15);border:1px solid var(--cyan);color:var(--cyan);padding:0 16px;border-radius:6px;cursor:pointer;font-family:var(--font);font-size:16px}
+.chat-form button:hover{background:rgba(0,240,255,0.25)}
+
+@media (min-width:700px){
+  .views{overflow-y:auto}
+}
+@media (min-width:900px){
+  body{overflow:hidden;height:100vh}
+  .app{height:100vh}
+  .content{display:grid;grid-template-columns:72px 1fr;grid-template-rows:1fr;gap:14px;padding:14px;padding-bottom:14px;overflow:hidden}
+  .views{overflow-y:auto;min-height:0}
+  .rail{display:flex;flex-direction:column;gap:14px;align-items:center;padding:14px 0;border:1px solid rgba(0,240,255,0.2);border-radius:10px;background:var(--bg-panel);backdrop-filter:blur(6px)}
+  .rail .btn{width:42px;height:42px;display:grid;place-items:center;border:1px solid rgba(0,240,255,0.25);border-radius:8px;color:var(--dim);cursor:pointer;transition:.25s;font-size:18px}
+  .rail .btn:hover,.rail .btn.active{color:var(--cyan);border-color:var(--cyan);box-shadow:0 0 12px rgba(0,240,255,0.45),inset 0 0 8px rgba(0,240,255,0.15)}
+  #view-overview.active{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  #view-overview .feed-panel{grid-column:1 / 3}
+  .bottom-nav{display:none}
+  .modal-overlay{align-items:center}
+  .modal{border-radius:14px;border-bottom:1px solid var(--cyan);max-height:75vh}
+}
+@media (min-width:700px) and (max-width:899px){
+  #view-overview.active{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  #view-overview .feed-panel{grid-column:1 / 3}
+}
+</style>
+</head>
+<body>
+
+<div class="scanlines" id="scanlines"></div>
+
+<div class="app">
+  <header class="topbar">
+    <div class="logo"><span class="dot"></span>CYBERSPACE</div>
+    <div class="topbar-right"><span id="clock">--:--:--</span></div>
+  </header>
+
+  <main class="content">
+    <aside class="rail">
+      <div class="btn active" data-view="overview" title="Обзор">◈</div>
+      <div class="btn" data-view="bots" title="ИИ">✦</div>
+      <div class="btn" data-view="feed" title="Лента">≣</div>
+      <div class="btn" data-view="terminal" title="Терминал">▣</div>
+      <div class="btn" data-view="settings" title="Настройки">⚙</div>
+    </aside>
+
+    <div class="views">
+
+      <section class="view active" id="view-overview">
+        <section class="panel">
+          <div class="panel-title"><span class="lbl">AI Bots</span><button class="action" onclick="setView('bots')">все →</button></div>
+          <div class="bots" id="botsGrid"></div>
+        </section>
+        <section class="panel">
+          <div class="panel-title"><span class="lbl">System Status</span><button class="action" id="refreshStatus">обновить</button></div>
+          <div class="status-list" id="statusList"></div>
+        </section>
+        <section class="panel feed-panel">
+          <div class="panel-title"><span class="lbl">Browser // Live Feed</span><button class="action" id="refreshFeed">+ сигнал</button></div>
+          <div class="feed" id="feedBox"></div>
+        </section>
+      </section>
+
+      <section class="view" id="view-bots">
+        <section class="panel">
+          <div class="panel-title"><span class="lbl">AI Bots</span><button class="action" onclick="setView('overview')">← назад</button></div>
+          <div class="bots" id="botsGridFull"></div>
+          <p style="margin-top:14px;font-size:11px;color:var(--dim);line-height:1.5">Тапни по боту, чтобы открыть чат. Боты отвечают на ключевые слова: <span style="color:var(--cyan)">привет, статус, новости, помощь</span>.</p>
+        </section>
+      </section>
+
+      <section class="view" id="view-feed">
+        <section class="panel">
+          <div class="panel-title"><span class="lbl">Browser // Live Feed</span><button class="action" id="refreshFeed2">+ сигнал</button></div>
+          <div class="feed" id="feedBoxFull" style="max-height:none"></div>
+        </section>
+      </section>
+
+      <section class="view" id="view-terminal">
+        <section class="panel term-panel">
+          <div class="term-head"><span>TERMINAL // NODE-01</span><span id="termStatus">● ready</span></div>
+          <div class="term-log" id="termLog"></div>
+          <form class="term-input-row" id="termForm">
+            <span class="prompt">❯</span>
+            <input id="termInput" placeholder="введи help..." autocomplete="off" spellcheck="false">
+          </form>
+        </section>
+      </section>
+
+      <section class="view" id="view-settings">
+        <section class="panel">
+          <div class="panel-title"><span class="lbl">Settings</span></div>
+          <div class="setting-row">
+            <span class="k">Тема</span>
+            <div class="theme-swatches" id="themeSwatches">
+              <div class="swatch active" data-color="#00f0ff" style="background:#00f0ff;color:#00f0ff"></div>
+              <div class="swatch" data-color="#ff2bd6" style="background:#ff2bd6;color:#ff2bd6"></div>
+              <div class="swatch" data-color="#b6ff3b" style="background:#b6ff3b;color:#b6ff3b"></div>
+              <div class="swatch" data-color="#ff9f1c" style="background:#ff9f1c;color:#ff9f1c"></div>
+            </div>
+          </div>
+          <div class="setting-row">
+            <span class="k">Сканлайны</span>
+            <div class="switch on" id="swScan"></div>
+          </div>
+          <div class="setting-row">
+            <span class="k">Звук</span>
+            <div class="switch on" id="swSound"></div>
+          </div>
+          <div class="setting-row" id="installRow" style="display:none">
+            <span class="k">Установить приложение</span>
+            <button class="action" id="installBtn">установить</button>
+          </div>
+          <div class="setting-row">
+            <span class="k">PWA статус</span>
+            <span id="pwaStatus" style="font-size:11px;color:var(--dim)">проверка…</span>
+          </div>
+          <div class="setting-row">
+            <span class="k">Сброс счётчика сигналов</span>
+            <button class="action" id="resetFeed">сброс</button>
+          </div>
+        </section>
+      </section>
+
+    </div>
+  </main>
+
+  <nav class="bottom-nav">
+    <div class="btn active" data-view="overview">◈</div>
+    <div class="btn" data-view="bots">✦</div>
+    <div class="btn" data-view="feed">≣</div>
+    <div class="btn" data-view="terminal">▣</div>
+    <div class="btn" data-view="settings">⚙</div>
+  </nav>
+</div>
+
+<div class="modal-overlay" id="chatModal">
+  <div class="modal">
+    <div class="modal-head">
+      <span id="chatTitle">BOT</span>
+      <button id="chatClose">✕</button>
+    </div>
+    <div class="chat-log" id="chatLog"></div>
+    <form class="chat-form" id="chatForm">
+      <input id="chatInput" placeholder="сообщение..." autocomplete="off">
+      <button type="submit">→</button>
+    </form>
+  </div>
+</div>
+
+<script>
+// ============ ЗВУК ============
+let soundOn = true, audioCtx = null;
+function beep(freq = 700, dur = 0.05) {
+  if (!soundOn) return;
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.frequency.value = freq;
+    o.type = 'sine';
+    o.connect(g); g.connect(audioCtx.destination);
+    g.gain.setValueAtTime(0.04, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+    o.start(); o.stop(audioCtx.currentTime + dur);
+  } catch (e) {}
+}
+
+// ============ ЧАСЫ ============
+function tick() {
+  const d = new Date(), p = n => String(n).padStart(2, '0');
+  document.getElementById('clock').textContent = `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+}
+tick(); setInterval(tick, 1000);
+
+// ============ НАВИГАЦИЯ ============
+function setView(name) {
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + name));
+  document.querySelectorAll('.bottom-nav .btn, .rail .btn').forEach(b => b.classList.toggle('active', b.dataset.view === name));
+  beep(650, 0.04);
+}
+document.querySelectorAll('.bottom-nav .btn, .rail .btn').forEach(btn => {
+  btn.addEventListener('click', () => setView(btn.dataset.view));
+});
+
+// ============ БОТЫ ============
+const BOTS = {
+  sentinel:  { name: 'SENTINEL',  avatar: '◉', status: '● online' },
+  archivist: { name: 'ARCHIVIST', avatar: '✧', status: '● online' },
+  scout:     { name: 'SCOUT',     avatar: '⌁', status: '● idle'   }
+};
+
+function renderBots(container) {
+  if (!container) return;
+  container.innerHTML = '';
+  for (const id in BOTS) {
+    const b = BOTS[id];
+    const el = document.createElement('div');
+    el.className = 'bot';
+    el.innerHTML = `<div class="avatar">${b.avatar}</div><div class="name">${b.name}</div><div class="status">${b.status}</div>`;
+    el.addEventListener('click', () => openChat(id));
+    container.appendChild(el);
+  }
+}
+renderBots(document.getElementById('botsGrid'));
+renderBots(document.getElementById('botsGridFull'));
+
+// ============ ЧАТ ============
+const chatModal = document.getElementById('chatModal');
+const chatLog = document.getElementById('chatLog');
+const chatTitle = document.getElementById('chatTitle');
+let currentBot = null;
+
+function openChat(botId) {
+  currentBot = botId;
+  chatTitle.textContent = BOTS[botId].name;
+  chatLog.innerHTML = '';
+  addMsg('bot', `Соединение установлено. Я ${BOTS[botId].name}. Чем помочь, оператор?`);
+  chatModal.classList.add('open');
+  beep(800, 0.06);
+  setTimeout(() => document.getElementById('chatInput').focus(), 200);
+}
+function closeChat() { chatModal.classList.remove('open'); beep(400, 0.06); }
+
+document.getElementById('chatClose').addEventListener('click', closeChat);
+chatModal.addEventListener('click', e => { if (e.target === chatModal) closeChat(); });
+
+function addMsg(who, text) {
+  const m = document.createElement('div');
+  m.className = 'msg ' + who;
+  m.textContent = text;
+  chatLog.appendChild(m);
+  chatLog.scrollTop = chatLog.scrollHeight;
+  return m;
+}
+
+function botReply(botId, userText) {
+  const t = userText.toLowerCase();
+  const name = BOTS[botId].name;
+  if (/привет|здоров|hi|hello/.test(t)) return `Приветствую, оператор. ${name} на связи.`;
+  if (/статус|status|состояни/.test(t)) return 'Все узлы стабильны. Пинг 14 ms. CPU 37%. Аномалий не обнаружено.';
+  if (/новост|news|сигнал/.test(t)) return `Обнаружено ${3 + Math.floor(Math.random()*8)} новых сигналов в ленте. Уровень шума в норме.`;
+  if (/помощ|help|что уме/.test(t)) return 'Доступные запросы: привет / статус / новости / помощь / кто ты / время / скан.';
+  if (/кто ты|who/.test(t)) return `Я ${name} — автономный агент в сети. Работаю на тебя, оператор.`;
+  if (/время|time/.test(t)) { const d = new Date(); return `Локальное время узла: ${d.toLocaleTimeString()}.`; }
+  if (/скан|scan/.test(t)) return `Сканирую сектор... найдено ${2 + Math.floor(Math.random()*6)} узлов рядом.`;
+  if (/\?/.test(t)) return 'Обрабатываю запрос... данных недостаточно. Уточни, пожалуйста.';
+  return ['Принято.', 'Анализирую...', 'Сигнал получен.', 'Информация занесена в архив.'][Math.floor(Math.random()*4)];
+}
+
+document.getElementById('chatForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const input = document.getElementById('chatInput');
+  const txt = input.value.trim();
+  if (!txt) return;
+  addMsg('user', txt);
+  input.value = '';
+  beep(900, 0.04);
+  const typing = addMsg('bot', 'печатает...');
+  typing.classList.add('typing');
+  setTimeout(() => {
+    typing.remove();
+    addMsg('bot', botReply(currentBot, txt));
+    beep(750, 0.05);
+  }, 500 + Math.random() * 700);
+});
+
+// ============ СТАТУС ============
+const STATUSES = [
+  { key: 'NETWORK', val: 92 },
+  { key: 'CPU',     val: 37 },
+  { key: 'MEMORY',  val: 64 },
+  { key: 'UPTIME',  val: 100, label: '∞' }
+];
+function renderStatus() {
+  const box = document.getElementById('statusList');
+  box.innerHTML = '';
+  STATUSES.forEach(s => {
+    const row = document.createElement('div');
+    row.className = 'status-row';
+    row.innerHTML = `<span class="label">${s.key}</span><div class="bar"><span style="width:${s.val}%"></span></div><span class="val">${s.label || s.val + '%'}</span>`;
+    box.appendChild(row);
+  });
+}
+function randomizeStatus() {
+  STATUSES.forEach(s => { if (s.key !== 'UPTIME') s.val = 20 + Math.floor(Math.random() * 75); });
+  renderStatus();
+  beep(550, 0.05);
+}
+renderStatus();
+document.getElementById('refreshStatus').addEventListener('click', randomizeStatus);
+
+// ============ ЛЕНТА ============
+const FEED_POOL = [
+  { tag: 'NEWS', text: () => `Новый сигнал из сектора ${Math.random().toString(36).slice(2, 6).toUpperCase()}` },
+  { tag: 'AI',   text: () => `${Object.values(BOTS)[Math.floor(Math.random()*3)].name} завершил анализ ${50 + Math.floor(Math.random()*200)} источников.` },
+  { tag: 'SYS',  text: () => `Пакет данных синхронизирован. Потерь: 0%.` },
+  { tag: 'WEB',  text: () => `Найден фрагмент неизвестной сети — добавлен в архив.` },
+  { tag: 'NET',  text: () => `Пинг до шлюза: ${8 + Math.floor(Math.random()*40)} ms.` },
+  { tag: 'WARN', text: () => `Обнаружена попытка входа с неизвестного узла. Отражено.` },
+  { tag: 'DATA', text: () => `Загружено ${Math.floor(Math.random()*900)+100} КБ из ядра.` }
+];
+
+function makeTime() {
+  const d = new Date(), p = n => String(n).padStart(2, '0');
+  return `${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+function createFeedItem() {
+  const src = FEED_POOL[Math.floor(Math.random() * FEED_POOL.length)];
+  const el = document.createElement('div');
+  el.className = 'feed-item';
+  el.innerHTML = `<span class="tag">[${src.tag}]</span><span>${src.text()}</span><span class="time">${makeTime()}</span>`;
+  el.addEventListener('click', () => {
+    beep(700, 0.04);
+    el.style.background = 'rgba(182,255,59,0.15)';
+    setTimeout(() => el.style.background = '', 400);
+  });
+  return el;
+}
+function addFeed() {
+  const a = document.getElementById('feedBox');
+  const b = document.getElementById('feedBoxFull');
+  if (a) { a.prepend(createFeedItem()); if (a.children.length > 30) a.lastChild.remove(); }
+  if (b) { b.prepend(createFeedItem()); if (b.children.length > 50) b.lastChild.remove(); }
+  beep(820, 0.04);
+}
+for (let i = 0; i < 5; i++) {
+  document.getElementById('feedBox').appendChild(createFeedItem());
+  document.getElementById('feedBoxFull').appendChild(createFeedItem());
+}
+document.getElementById('refreshFeed').addEventListener('click', addFeed);
+document.getElementById('refreshFeed2').addEventListener('click', addFeed);
+setInterval(addFeed, 12000);
+
+// ============ ТЕРМИНАЛ ============
+const termLog = document.getElementById('termLog');
+const termInput = document.getElementById('termInput');
+
+function termPrint(text, cls = '') {
+  const line = document.createElement('div');
+  line.className = 'term-line';
+  if (cls) line.innerHTML = `<span class="${cls}">${text}</span>`;
+  else line.textContent = text;
+  termLog.appendChild(line);
+  termLog.scrollTop = termLog.scrollHeight;
+}
+
+termPrint('CYBERSPACE Terminal v0.4 — инициализация...');
+termPrint('Введи "help" для списка команд.');
+termPrint('');
+
+function runCommand(raw) {
+  const parts = raw.trim().split(/\s+/);
+  const cmd = (parts[0] || '').toLowerCase();
+  const arg = parts.slice(1).join(' ');
+  switch (cmd) {
+    case '': return;
+    case 'help':
+      termPrint('Доступные команды:');
+      termPrint('  help              — этот список');
+      termPrint('  clear             — очистить экран');
+      termPrint('  time              — текущее время');
+      termPrint('  status            — статус системы');
+      termPrint('  scan              — сканировать сеть');
+      termPrint('  bots              — список ботов');
+      termPrint('  feed              — добавить сигнал в ленту');
+      termPrint('  theme <color>     — cyan|magenta|lime|orange');
+      termPrint('  echo <text>       — повторить текст');
+      termPrint('  whoami            — кто ты');
+      termPrint('  install           — установить как приложение');
+      return;
+    case 'clear':
+      termLog.innerHTML = '';
+      return;
+    case 'time':
+      termPrint(new Date().toLocaleString());
+      return;
+    case 'status':
+      STATUSES.forEach(s => termPrint(`  ${s.key.padEnd(8)} ${s.label || s.val + '%'}`));
+      return;
+    case 'scan':
+      termPrint('Сканирую сеть...');
+      setTimeout(() => {
+        termPrint(`Найдено узлов: ${3 + Math.floor(Math.random()*7)}`);
+        termPrint(`Пинг: ${8 + Math.floor(Math.random()*40)} ms`);
+      }, 600);
+      return;
+    case 'bots':
+      Object.values(BOTS).forEach(b => termPrint(`  ${b.name.padEnd(10)} ${b.status}`));
+      return;
+    case 'feed':
+      addFeed();
+      termPrint('Сигнал добавлен в ленту.');
+      return;
+    case 'theme': {
+      const map = { cyan:'#00f0ff', magenta:'#ff2bd6', lime:'#b6ff3b', orange:'#ff9f1c' };
+      if (map[arg]) { setTheme(map[arg]); termPrint('Тема изменена на ' + arg + '.'); }
+      else termPrint('Неизвестный цвет. Доступно: cyan, magenta, lime, orange.', 'err');
+      return;
+    }
+    case 'echo':
+      termPrint(arg || '');
+      return;
+    case 'whoami':
+      termPrint('operator@cyberspace');
+      return;
+    case 'install':
+      if (deferredPrompt) { document.getElementById('installBtn').click(); }
+      else termPrint('Установка недоступна. На iOS: Поделиться → На экран «Домой».', 'err');
+      return;
+    default:
+      termPrint('unknown command: ' + cmd + '. Введи "help".', 'err');
+  }
+}
+
+document.getElementById('termForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const txt = termInput.value;
+  if (!txt.trim()) return;
+  termPrint('❯ ' + txt, 'prompt');
+  runCommand(txt);
+  termInput.value = '';
+  beep(650, 0.03);
+});
+
+// ============ НАСТРОЙКИ ============
+const root = document.documentElement;
+function setTheme(color) {
+  root.style.setProperty('--cyan', color);
+  document.querySelectorAll('.swatch').forEach(s => s.classList.toggle('active', s.dataset.color === color));
+}
+document.querySelectorAll('.swatch').forEach(s => {
+  s.addEventListener('click', () => { setTheme(s.dataset.color); beep(700, 0.05); });
+});
+
+document.getElementById('swScan').addEventListener('click', function () {
+  this.classList.toggle('on');
+  document.getElementById('scanlines').classList.toggle('off', !this.classList.contains('on'));
+  beep(600, 0.05);
+});
+document.getElementById('swSound').addEventListener('click', function () {
+  this.classList.toggle('on');
+  soundOn = this.classList.contains('on');
+  if (soundOn) beep(800, 0.06);
+});
+document.getElementById('resetFeed').addEventListener('click', () => {
+  document.getElementById('feedBox').innerHTML = '';
+  document.getElementById('feedBoxFull').innerHTML = '';
+  for (let i = 0; i < 3; i++) {
+    document.getElementById('feedBox').appendChild(createFeedItem());
+    document.getElementById('feedBoxFull').appendChild(createFeedItem());
+  }
+  beep(500, 0.08);
+});
+
+// ============ PWA ============
+const pwaStatus = document.getElementById('pwaStatus');
+const installRow = document.getElementById('installRow');
+const installBtn = document.getElementById('installBtn');
+
+const isStandalone = window.matchMedia('(display-mode: standalone)').matches
+                  || window.navigator.standalone === true;
+const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js')
+      .then(r => console.log('[PWA] SW зарегистрирован:', r.scope))
+      .catch(e => console.error('[PWA] SW ошибка:', e));
+  });
+}
+
+if (pwaStatus) {
+  if (isStandalone) { pwaStatus.textContent = 'установлено ✓'; pwaStatus.style.color = 'var(--lime)'; }
+  else if (isIOS) pwaStatus.textContent = 'iOS: Поделиться → На экран «Домой»';
+  else if ('serviceWorker' in navigator) pwaStatus.textContent = 'готово к установке';
+  else pwaStatus.textContent = 'не поддерживается';
+}
+
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  if (installRow) installRow.style.display = 'flex';
+});
+
+if (installBtn) {
+  installBtn.addEventListener('click', async () => {
+    if (!deferredPrompt) {
+      alert('Установка недоступна. На iOS используй "Поделиться → На экран Домой".');
+      return;
+    }
+    deferredPrompt.prompt();
+    const { outcome } = await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    if (installRow) installRow.style.display = 'none';
+    beep(outcome === 'accepted' ? 900 : 400, 0.08);
+  });
+}
+
+window.addEventListener('appinstalled', () => {
+  if (installRow) installRow.style.display = 'none';
+  if (pwaStatus) { pwaStatus.textContent = 'установлено ✓'; pwaStatus.style.color = 'var(--lime)'; }
+  beep(1000, 0.1);
+});
+
+// Esc закрывает чат
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && chatModal.classList.contains('open')) closeChat();
+});
+</script>
+
+</body>
+</html>
