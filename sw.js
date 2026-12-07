@@ -1,4 +1,4 @@
-const CACHE = 'cyberspace-v14';
+const CACHE = 'cyberspace-v17';
 const ASSETS = ['./', './index.html', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', e => {
@@ -18,7 +18,8 @@ self.addEventListener('activate', e => {
 
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
-  if (e.request.url.includes('corsproxy') || e.request.url.includes('codetabs') || e.request.url.includes('allorigins')) {
+  // Не кэшируем запросы к новостям
+  if (e.request.url.includes('allorigins')) {
     return; 
   }
   e.respondWith(
