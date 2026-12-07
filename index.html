@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#04070c">
 <meta name="description" content="Личное киберпространство — дашборд">
-<title>CYBERSPACE // v2.4</title>
+<title>CYBERSPACE // v2.5</title>
 
 <!-- PWA -->
 <link rel="manifest" href="manifest.json">
@@ -159,6 +159,7 @@ body::after{content:"";position:fixed;inset:0;background:radial-gradient(circle 
 
 .rail{display:none}
 
+/* Модальные окна (общие) */
 .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.75);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);display:none;align-items:flex-end;justify-content:center;z-index:1000}
 .modal-overlay.open{display:flex}
 .modal{width:100%;max-width:560px;background:#060b12;border:1px solid var(--cyan);border-bottom:none;border-radius:14px 14px 0 0;box-shadow:0 0 30px rgba(0,240,255,0.25);display:flex;flex-direction:column;max-height:85vh;padding-bottom:env(safe-area-inset-bottom);animation:slideUp .25s ease}
@@ -166,6 +167,8 @@ body::after{content:"";position:fixed;inset:0;background:radial-gradient(circle 
 .modal-head{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid rgba(0,240,255,0.3);font-size:13px;letter-spacing:2px;color:var(--cyan)}
 .modal-head button{background:transparent;border:1px solid var(--dim);color:var(--dim);width:30px;height:30px;border-radius:6px;cursor:pointer;font-family:var(--font);font-size:14px}
 .modal-head button:hover{color:var(--magenta);border-color:var(--magenta)}
+
+/* Чат */
 .chat-log{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;font-size:13px;min-height:200px}
 .msg{max-width:85%;padding:8px 12px;border-radius:8px;line-height:1.4;animation:fadeIn .2s}
 .msg.bot{align-self:flex-start;border:1px solid rgba(0,240,255,0.3);background:rgba(0,240,255,0.05)}
@@ -175,6 +178,19 @@ body::after{content:"";position:fixed;inset:0;background:radial-gradient(circle 
 .chat-form input{flex:1;background:transparent;border:1px solid rgba(0,240,255,0.3);border-radius:6px;padding:10px 12px;color:var(--text);font-family:var(--font);font-size:13px;outline:none;min-width:0}
 .chat-form input:focus{border-color:var(--cyan);box-shadow:0 0 8px rgba(0,240,255,0.3)}
 .chat-form button{background:rgba(0,240,255,0.15);border:1px solid var(--cyan);color:var(--cyan);padding:0 16px;border-radius:6px;cursor:pointer;font-family:var(--font);font-size:16px}
+
+/* Заметки календаря */
+#noteModal .modal { max-height: 70vh; }
+.note-body { padding: 16px; display: flex; flex-direction: column; flex: 1; gap: 12px; overflow: hidden; }
+.note-textarea { flex: 1; min-height: 150px; background: rgba(0,0,0,0.3); border: 1px solid var(--dim); border-radius: 6px; padding: 12px; color: var(--text); font-family: var(--font); font-size: 13px; outline: none; resize: none; line-height: 1.5; }
+.note-textarea:focus { border-color: var(--cyan); box-shadow: 0 0 8px rgba(0,240,255,0.3); }
+.note-actions { display: flex; justify-content: flex-end; gap: 10px; }
+.note-btn { font-family: var(--font); font-size: 12px; padding: 8px 16px; border-radius: 6px; cursor: pointer; background: transparent; border: 1px solid var(--dim); color: var(--text); transition: .2s; }
+.note-btn:hover { border-color: var(--cyan); color: var(--cyan); }
+.note-btn.delete { border-color: rgba(255,43,214,0.5); color: var(--magenta); }
+.note-btn.delete:hover { background: rgba(255,43,214,0.1); border-color: var(--magenta); }
+.note-btn.save { border-color: var(--cyan); color: var(--cyan); background: rgba(0,240,255,0.1); }
+.note-btn.save:hover { background: rgba(0,240,255,0.2); }
 
 @media (min-width:700px){ .views{overflow-y:auto} }
 @media (min-width:900px){
@@ -224,7 +240,6 @@ body::after{content:"";position:fixed;inset:0;background:radial-gradient(circle 
 
       <!-- ОБЗОР -->
       <section class="view active" id="view-overview">
-        
         <section class="panel">
           <div class="panel-title"><span class="lbl">Weather</span></div>
           <div class="weather-box" id="weatherBox">
@@ -362,6 +377,7 @@ body::after{content:"";position:fixed;inset:0;background:radial-gradient(circle 
   </nav>
 </div>
 
+<!-- ЧАТ С ИИ -->
 <div class="modal-overlay" id="chatModal">
   <div class="modal">
     <div class="modal-head">
@@ -376,6 +392,23 @@ body::after{content:"";position:fixed;inset:0;background:radial-gradient(circle 
   </div>
 </div>
 
+<!-- МОДАЛКА ЗАМЕТОК КАЛЕНДАРЯ -->
+<div class="modal-overlay" id="noteModal">
+  <div class="modal">
+    <div class="modal-head">
+      <span id="noteDateTitle">Заметка</span>
+      <button id="noteClose">✕</button>
+    </div>
+    <div class="note-body">
+      <textarea id="noteText" class="note-textarea" placeholder="Введите текст заметки..."></textarea>
+      <div class="note-actions">
+        <button id="noteDelete" class="note-btn delete">Удалить</button>
+        <button id="noteSave" class="note-btn save">Сохранить</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <script>
 // ============ СИСТЕМА «НАЗАД» (ANDROID) ============
 history.replaceState({ screen: 'overview' }, '', '');
@@ -384,6 +417,8 @@ function pushHistory(state) { history.pushState({ screen: state }, '', ''); }
 window.addEventListener('popstate', (e) => {
   if (chatModal.classList.contains('open')) {
     closeChat(true);
+  } else if (noteModal.classList.contains('open')) {
+    closeNoteModal(true);
   } else {
     const activeView = document.querySelector('.view.active').id.replace('view-', '');
     if (activeView !== 'overview') setView('overview', true);
@@ -649,12 +684,57 @@ document.getElementById('refreshFinance').addEventListener('click', () => {
   beep(600, 0.05);
 });
 
-// ============ КАЛЕНДАРЬ ============
+// ============ КАЛЕНДАРЬ И ЗАМЕТКИ ============
 let currentDate = new Date();
 let currentMonth = currentDate.getMonth();
 let currentYear = currentDate.getFullYear();
+let currentNoteDateStr = '';
 
 const monthNames = ["Январь", "Февраль", "Март", "Апрель", "Май", "Июнь", "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"];
+
+const noteModal = document.getElementById('noteModal');
+const noteText = document.getElementById('noteText');
+const noteDateTitle = document.getElementById('noteDateTitle');
+
+function openNoteModal(dateStr, dayNum) {
+  currentNoteDateStr = dateStr;
+  noteDateTitle.textContent = `${dayNum} ${monthNames[currentMonth]} ${currentYear}`;
+  noteText.value = localStorage.getItem('cyber_note_' + dateStr) || '';
+  noteModal.classList.add('open');
+  pushHistory('note');
+  beep(700, 0.05);
+  setTimeout(() => noteText.focus(), 200);
+}
+
+function closeNoteModal(fromHistory = false) {
+  noteModal.classList.remove('open');
+  beep(400, 0.05);
+  if (!fromHistory) history.back();
+}
+
+document.getElementById('noteClose').addEventListener('click', () => closeNoteModal(false));
+noteModal.addEventListener('click', e => { if (e.target === noteModal) closeNoteModal(false); });
+
+document.getElementById('noteSave').addEventListener('click', () => {
+  const val = noteText.value.trim();
+  if (val === '') {
+    localStorage.removeItem('cyber_note_' + currentNoteDateStr);
+  } else {
+    localStorage.setItem('cyber_note_' + currentNoteDateStr, val);
+  }
+  closeNoteModal(false);
+  renderCalendar(); // Обновить точки
+  beep(800, 0.05);
+});
+
+document.getElementById('noteDelete').addEventListener('click', () => {
+  if (confirm('Удалить эту заметку?')) {
+    localStorage.removeItem('cyber_note_' + currentNoteDateStr);
+    closeNoteModal(false);
+    renderCalendar();
+    beep(300, 0.1);
+  }
+});
 
 function renderCalendar() {
   const grid = document.getElementById('calGrid');
@@ -694,15 +774,7 @@ function renderCalendar() {
     const savedNote = localStorage.getItem('cyber_note_' + dateStr);
     if (savedNote) el.classList.add('has-note');
 
-    el.addEventListener('click', () => {
-      const currentNote = localStorage.getItem('cyber_note_' + dateStr) || '';
-      const note = prompt(`Заметка на ${i} ${monthNames[currentMonth]} ${currentYear}:`, currentNote);
-      if (note !== null) {
-        if (note.trim() === '') localStorage.removeItem('cyber_note_' + dateStr);
-        else localStorage.setItem('cyber_note_' + dateStr, note);
-        renderCalendar(); beep(600, 0.05);
-      }
-    });
+    el.addEventListener('click', () => openNoteModal(dateStr, i));
     grid.appendChild(el);
   }
 }
@@ -805,7 +877,7 @@ function termPrint(text, cls = '') {
   termLog.appendChild(line); termLog.scrollTop = termLog.scrollHeight;
 }
 
-termPrint('CYBERSPACE Terminal v2.4 — инициализация...');
+termPrint('CYBERSPACE Terminal v2.5 — инициализация...');
 termPrint('Введи "help" для списка команд.');
 termPrint('');
 
@@ -940,6 +1012,7 @@ forceUpdateBtn.addEventListener('click', async () => {
 
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && chatModal.classList.contains('open')) closeChat(false);
+  if (e.key === 'Escape' && noteModal.classList.contains('open')) closeNoteModal(false);
 });
 </script>
 
