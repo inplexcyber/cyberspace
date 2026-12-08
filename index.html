@@ -2,9 +2,9 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#030508">
-<title>CYBERSPACE // v5.2</title>
+<title>STONE AGE // RPG</title>
 
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
@@ -12,758 +12,814 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Cyberspace">
+<meta name="apple-mobile-web-app-title" content="Stone Age">
 
 <style>
 :root{
   --bg: #030508;
-  --bg-panel: rgba(13, 20, 30, 0.6);
   --cyan: #00f0ff;
   --magenta: #ff2bd6;
   --lime: #b6ff3b;
   --dim: #556b7a;
   --text: #e2f1f8;
-  --border: rgba(0, 240, 255, 0.15);
-  --font: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
+  --font: 'JetBrains Mono', monospace;
 }
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{background:var(--bg);color:var(--text);font-family:var(--font);height:100vh;height:100dvh;overflow:hidden}
 
-*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{background:var(--bg);color:var(--text);font-family:var(--font);min-height:100%;overflow-x:hidden;}
+#app{position:fixed;inset:0;display:flex;flex-direction:column}
 
-/* Анимированный фон */
-body::before{
-  content:"";position:fixed;inset:0;
-  background-image:linear-gradient(rgba(0, 240, 255, 0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0, 240, 255, 0.03) 1px,transparent 1px);
-  background-size:40px 40px;pointer-events:none;z-index:0;
+/* START MENU */
+#startMenu{
+  position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background: radial-gradient(circle at 50% 50%, #0a1520, #030508);
+  z-index:100;
+  padding:20px;
+}
+#startMenu::before{
+  content:"";position:absolute;inset:0;
+  background-image:linear-gradient(rgba(0, 240, 255, 0.05) 1px,transparent 1px),linear-gradient(90deg,rgba(0, 240, 255, 0.05) 1px,transparent 1px);
+  background-size:40px 40px;
   animation: bgPan 20s linear infinite;
+  pointer-events:none;
 }
 @keyframes bgPan { 0% { background-position: 0 0; } 100% { background-position: 40px 40px; } }
-body::after{content:"";position:fixed;inset:0;background:radial-gradient(circle at 50% 0%,rgba(0,240,255,0.08),transparent 60%);pointer-events:none;z-index:0}
 
-/* Сканлайны */
-.scanlines{position:fixed;inset:0;background:repeating-linear-gradient(to bottom,rgba(0,0,0,0) 0,rgba(0,0,0,0) 2px,rgba(0,0,0,0.08) 3px);pointer-events:none;z-index:999;animation:scanmove 12s linear infinite}
-.scanlines.off{display:none}
-@keyframes scanmove{from{background-position-y:0}to{background-position-y:100px}}
-
-/* Заставка */
-#splash { position: fixed; inset: 0; background: #000; z-index: 9999; display: flex; align-items: center; justify-content: center; transition: opacity 0.8s ease, visibility 0.8s; }
-#splash.hidden { opacity: 0; visibility: hidden; }
-#matrixCanvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.splash-content { position: relative; z-index: 10; text-align: center; color: var(--lime); font-size: 24px; font-weight: bold; letter-spacing: 4px; text-shadow: 0 0 20px var(--lime); animation: pulse 2s infinite; }
-
-.app{position:relative;z-index:1;min-height:100dvh;display:flex;flex-direction:column}
-
-/* ВЕРХНЯЯ ПАНЕЛЬ */
-.topbar{display:flex;align-items:center;justify-content:space-between;padding:0 16px;height:56px;border-bottom:1px solid var(--border);background:rgba(3, 5, 8, 0.8);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding-top:env(safe-area-inset-top);position:sticky;top:0;z-index:100}
-.logo{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:2px;font-size:14px;color:var(--cyan);text-shadow:0 0 8px rgba(0,240,255,0.5)}
-.logo .dot{width:8px;height:8px;border-radius:50%;background:var(--lime);box-shadow:0 0 10px var(--lime);animation:pulse 1.6s ease-in-out infinite}
-@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.8)}}
-#clock{color:var(--dim);font-size:12px;letter-spacing:1px}
-
-/* КОНТЕНТ */
-.content{flex:1;padding:16px;padding-bottom:calc(80px + env(safe-area-inset-bottom));overflow-y:auto}
-.views{display:flex;flex-direction:column;gap:16px;max-width: 800px; margin: 0 auto; width: 100%;}
-.view{display:none;flex-direction:column;gap:16px}
-.view.active{display:flex; animation: fadeIn 0.3s ease}
-@keyframes fadeIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
-
-/* ПАНЕЛИ */
-.panel {
-  position:relative;
-  border:1px solid var(--border);
-  border-radius:12px;
-  background: linear-gradient(145deg, rgba(15, 25, 40, 0.7), rgba(5, 10, 15, 0.8));
-  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-  padding: 0; overflow:hidden;
-  box-shadow: 0 8px 32px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.05);
+.title{
+  font-size:48px;font-weight:900;letter-spacing:6px;
+  color:var(--cyan);
+  text-shadow:0 0 30px rgba(0,240,255,0.5), 0 0 60px rgba(0,240,255,0.3);
+  margin-bottom:10px;z-index:1;text-align:center;
 }
-.panel-title {
-  font-size:12px; letter-spacing:1.5px; color:var(--cyan); text-transform:uppercase;
-  display:flex; align-items:center; justify-content:space-between;
-  background: linear-gradient(90deg, rgba(0, 240, 255, 0.15) 0%, rgba(0, 240, 255, 0.02) 100%);
-  border-bottom: 1px solid rgba(0, 240, 255, 0.2);
-  padding: 12px 16px; position: relative;
-  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 8px), calc(100% - 16px) 100%, 0 100%);
-  margin-bottom: 16px;
+.subtitle{
+  font-size:13px;letter-spacing:4px;color:var(--dim);
+  margin-bottom:60px;z-index:1;text-align:center;
 }
-.panel-title::before { content:""; position:absolute; left:0; top:0; bottom:0; width:3px; background:var(--cyan); box-shadow:0 0 10px var(--cyan); }
-.panel-title .lbl { display:flex; align-items:center; gap:8px; z-index: 2; margin-left: 4px;}
-.panel-title .lbl::before { content:"//"; color:var(--magenta); opacity:0.8; font-weight:bold; }
-.panel-title .action { font-size:10px; color:var(--cyan); cursor:pointer; border:1px solid rgba(0,240,255,0.3); border-radius:4px; padding:3px 8px; background:rgba(0,0,0,0.3); font-family:var(--font); transition:.2s; z-index: 2;}
-.panel-title .action:hover { background:rgba(0,240,255,0.2); box-shadow:0 0 10px rgba(0,240,255,0.2); }
-.panel-content { padding: 0 16px 16px 16px; }
-
-/* ПОГОДА И ВАЛЮТА */
-.dashboard-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-@media (max-width: 600px) { .dashboard-row{grid-template-columns:1fr} }
-.weather-main{display:flex;align-items:center;justify-content:space-between;}
-.weather-temp{font-size:36px;font-weight:700;color:var(--lime);text-shadow:0 0 15px rgba(182,255,59,0.3);line-height:1.1}
-.weather-desc{font-size:13px;color:var(--text);margin-top:6px;}
-.weather-city{font-size:11px;color:var(--dim);margin-top:4px;}
-.weather-icon{font-size:48px;filter: drop-shadow(0 0 10px rgba(255,255,255,0.2));}
-.finance-rates{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
-.finance-item{background:rgba(0,0,0,0.3);border:1px solid rgba(255,255,255,0.05);border-radius:8px;padding:10px;text-align:center;}
-.finance-item .k{font-size:10px;color:var(--dim);display:block;margin-bottom:6px;letter-spacing:1px}
-.finance-item .v{font-size:14px;font-weight:bold;color:var(--cyan);}
-
-/* ИИ-БОТ */
-.bot-btn{ display:flex;align-items:center;gap:16px;padding:16px 20px;border-radius:12px; background:linear-gradient(135deg, rgba(255,43,214,0.1), rgba(0,240,255,0.05)); border:1px solid rgba(255,43,214,0.4); cursor:pointer;transition:all 0.3s; }
-.bot-btn:hover{border-color:var(--magenta);box-shadow:0 0 20px rgba(255,43,214,0.2);transform:translateY(-2px)}
-.bot-avatar{width:50px;height:50px;border-radius:50%;background:rgba(255,43,214,0.1);border:2px solid var(--magenta);display:grid;place-items:center;color:var(--magenta);font-size:24px;box-shadow:0 0 15px rgba(255,43,214,0.3);flex-shrink:0}
-.bot-info{flex:1}
-.bot-name{font-size:15px;font-weight:700;color:var(--text);letter-spacing:1px}
-.bot-status{font-size:11px;color:var(--lime);margin-top:4px;display:flex;align-items:center;gap:6px}
-.bot-status::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--lime);box-shadow:0 0 8px var(--lime)}
-
-/* TODO */
-.todo-input-row{display:flex;gap:10px;margin-bottom:16px;}
-.todo-input-row input{flex:1;background:rgba(0,0,0,0.3);border:1px solid rgba(255,255,255,0.1);border-radius:8px;padding:12px 16px;color:var(--text);font-family:var(--font);font-size:13px;outline:none;transition:0.2s}
-.todo-input-row input:focus{border-color:var(--cyan);box-shadow:0 0 10px rgba(0,240,255,0.15)}
-.todo-input-row button{background:rgba(0,240,255,0.1);border:1px solid var(--cyan);color:var(--cyan);border-radius:8px;width:46px;cursor:pointer;font-size:20px;transition:0.2s;display:grid;place-items:center}
-.todo-input-row button:hover{background:rgba(0,240,255,0.2)}
-.todo-list{display:flex;flex-direction:column;gap:8px;max-height:250px;overflow-y:auto;padding-right:4px;}
-.todo-item{display:flex;align-items:center;gap:12px;padding:12px;border-left:3px solid var(--dim);background:rgba(255,255,255,0.02);border-radius:0 8px 8px 0;font-size:13px;transition:.2s;}
-.todo-item.done{border-left-color:var(--lime);opacity:0.5;text-decoration:line-through;}
-.todo-item input[type="checkbox"]{cursor:pointer;accent-color:var(--lime);width:18px;height:18px}
-.todo-item span{flex:1;word-break:break-word;}
-.todo-item .del-btn{color:var(--magenta);cursor:pointer;padding:4px 8px;font-size:18px;opacity:0.7}
-.todo-item .del-btn:hover{opacity:1}
-
-/* КАЛЕНДАРЬ, ЛЕНТА */
-.cal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
-.cal-title { font-size: 16px; font-weight: bold; color: var(--text); text-transform: uppercase; letter-spacing: 2px; }
-.cal-btn { background: rgba(0,240,255,0.05); border: 1px solid var(--border); color: var(--cyan); border-radius: 8px; width: 36px; height: 36px; cursor: pointer; transition:0.2s}
-.cal-btn:hover { background: rgba(0,240,255,0.15); border-color:var(--cyan) }
-.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
-.cal-day-name { text-align: center; font-size: 10px; color: var(--dim); margin-bottom: 6px; text-transform:uppercase }
-.cal-day { aspect-ratio: 1; display: grid; place-items: center; border: 1px solid rgba(255,255,255,0.05); border-radius: 8px; font-size: 14px; cursor: pointer; position: relative; transition: .2s; background:rgba(0,0,0,0.1) }
-.cal-day:hover { border-color: var(--cyan); background: rgba(0,240,255,0.05); }
-.cal-day.today { border-color: var(--lime); color: var(--lime); box-shadow: inset 0 0 10px rgba(182,255,59,0.1); font-weight:bold }
-.cal-day.empty { border: none; cursor: default; background:transparent }
-.cal-day.has-note::after { content: ''; position: absolute; bottom: 5px; width: 4px; height: 4px; background: var(--magenta); border-radius: 50%; box-shadow: 0 0 6px var(--magenta); }
-
-.feed{display:flex;flex-direction:column;gap:10px}
-.feed-item{display:flex;gap:10px;align-items:flex-start;padding:14px;border-left:3px solid var(--cyan);background:rgba(255,255,255,0.02);border-radius:0 8px 8px 0;font-size:13px;line-height:1.5;cursor:pointer;transition:.2s;text-decoration:none;color:var(--text)}
-.feed-item:hover{background:rgba(0,240,255,0.08);border-left-color:var(--lime);transform:translateX(4px)}
-.feed-item .tag{color:var(--magenta);font-size:10px;flex-shrink:0;width:50px;font-weight:bold}
-.feed-item .tag.habr { color: var(--lime); }
-.feed-item .tag.lenta { color: var(--magenta); }
-.feed-item .tag.nplus { color: var(--cyan); }
-.feed-item .tag.ixbt { color: #ff9f1c; }
-.feed-item .tag.tproger { color: #8a2be2; }
-.feed-item .tag.cnews { color: #ff6b6b; }
-.feed-item .tag.trv { color: #4ecdc4; }
-.feed-item .tag.gazeta { color: #ffe66d; }
-.feed-item .time{margin-left:auto;color:var(--dim);font-size:11px;flex-shrink:0;}
-.feed-loading{text-align:center;padding:30px;font-size:12px;color:var(--dim);letter-spacing:1px;animation:pulse 1.5s infinite}
-
-/* РПГ ИГРА */
-.rpg-container { display: flex; flex-direction: column; gap: 16px; height: 100%; }
-.rpg-stats { display: flex; justify-content: space-between; background: rgba(0,0,0,0.5); padding: 12px; border-radius: 8px; border: 1px solid var(--border); font-size: 13px; font-weight: bold; }
-.rpg-stats span.hp { color: var(--magenta); text-shadow: 0 0 5px rgba(255,43,214,0.5); }
-.rpg-stats span.ram { color: var(--cyan); text-shadow: 0 0 5px rgba(0,240,255,0.5); }
-.rpg-stats span.cred { color: var(--lime); text-shadow: 0 0 5px rgba(182,255,59,0.5); }
-.rpg-text-box { background: #000; border: 1px solid var(--border); border-radius: 8px; padding: 16px; min-height: 180px; font-size: 14px; line-height: 1.6; color: var(--text); overflow-y: auto; font-family: var(--font); }
-.rpg-choices { display: flex; flex-direction: column; gap: 10px; }
-.rpg-btn { background: rgba(0,0,0,0.3); border: 1px solid var(--dim); color: var(--text); padding: 14px; border-radius: 8px; text-align: left; font-family: var(--font); font-size: 13px; cursor: pointer; transition: 0.2s; display: flex; align-items: center; gap: 10px; }
-.rpg-btn::before { content: ">"; color: var(--cyan); font-weight: bold; }
-.rpg-btn:hover { border-color: var(--cyan); background: rgba(0,240,255,0.1); transform: translateX(5px); }
-.rpg-btn.danger:hover { border-color: var(--magenta); background: rgba(255,43,214,0.1); }
-.rpg-btn.danger::before { color: var(--magenta); }
-.rpg-btn.restart { justify-content: center; border-color: var(--lime); color: var(--lime); margin-top: 10px; }
-.rpg-btn.restart:hover { background: rgba(182,255,59,0.1); }
-
-/* СИСТЕМА / ТЕРМИНАЛ */
-.term-panel{padding:0;display:flex;flex-direction:column;min-height:300px; border-color:var(--dim)}
-.term-head{padding:14px 16px;border-bottom:1px solid rgba(255,255,255,0.1);font-size:11px;letter-spacing:2px;color:var(--cyan);display:flex;justify-content:space-between;background:rgba(0,0,0,0.3)}
-.term-log{flex:1;overflow-y:auto;padding:16px;font-size:12px;line-height:1.6;max-height:40vh;background:rgba(0,0,0,0.5)}
-.term-line{white-space:pre-wrap;word-break:break-word;margin-bottom:6px}
-.term-line .prompt{color:var(--lime)}
-.term-line .err{color:var(--magenta)}
-.term-line .success{color:var(--lime); font-weight:bold; text-shadow: 0 0 5px var(--lime);}
-.term-line .info{color:var(--cyan)}
-.term-input-row{display:flex;border-top:1px solid rgba(255,255,255,0.1);padding:12px 16px;gap:10px;align-items:center;background:rgba(0,0,0,0.4)}
-.term-input-row .prompt{color:var(--lime);font-size:14px}
-.term-input-row input{flex:1;background:transparent;border:none;outline:none;color:var(--text);font-family:var(--font);font-size:13px;min-width:0}
-
-.setting-row{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid rgba(255,255,255,0.05);font-size:14px;gap:10px}
-.setting-row:last-child{border-bottom:none}
-.setting-row .k{color:var(--text)}
-.theme-swatches{display:flex;gap:10px}
-.swatch{width:28px;height:28px;border-radius:8px;border:2px solid transparent;cursor:pointer;transition:.2s}
-.swatch.active{border-color:#fff;box-shadow:0 0 10px currentColor}
-.switch{width:48px;height:26px;border-radius:14px;background:rgba(255,255,255,0.1);position:relative;cursor:pointer;border:1px solid rgba(255,255,255,0.1);transition:.2s;flex-shrink:0}
-.switch::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:var(--dim);transition:.2s}
-.switch.on{background:rgba(0,240,255,0.2);border-color:var(--cyan)}
-.switch.on::after{left:24px;background:var(--cyan);box-shadow:0 0 8px var(--cyan)}
-
-.bottom-nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:space-around;align-items:center;height:72px;padding-bottom:env(safe-area-inset-bottom);background:rgba(3, 5, 8, 0.95);backdrop-filter:blur(15px);-webkit-backdrop-filter:blur(15px);border-top:1px solid var(--border);z-index:500}
-.bottom-nav .btn{width:56px;height:56px;display:grid;place-items:center;border-radius:12px;color:var(--dim);font-size:22px;cursor:pointer;transition:.2s;border:1px solid transparent}
-.bottom-nav .btn.active{color:var(--cyan);background:rgba(0,240,255,0.08);border-color:rgba(0,240,255,0.3);box-shadow:0 0 15px rgba(0,240,255,0.15) inset}
-.bottom-nav .btn:active{transform:scale(0.92)}
-
-.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.8);backdrop-filter:blur(5px);display:none;align-items:flex-end;justify-content:center;z-index:1000}
-.modal-overlay.open{display:flex}
-.modal{width:100%;max-width:600px;background:var(--bg-panel);border:1px solid var(--border);border-bottom:none;border-radius:20px 20px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,0.5);display:flex;flex-direction:column;max-height:90vh;padding-bottom:env(safe-area-inset-bottom);animation:slideUp .3s cubic-bezier(0.16, 1, 0.3, 1)}
-@keyframes slideUp{from{transform:translateY(50px);opacity:0}to{transform:none;opacity:1}}
-.modal-head{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid rgba(255,255,255,0.1);font-size:14px;font-weight:bold;letter-spacing:1px;color:var(--cyan)}
-.modal-head button{background:rgba(255,255,255,0.05);border:none;color:var(--dim);width:32px;height:32px;border-radius:8px;cursor:pointer;font-size:16px;transition:0.2s}
-.modal-head button:hover{color:var(--magenta);background:rgba(255,43,214,0.1)}
-
-.chat-log{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:12px;font-size:14px;min-height:250px}
-.msg{max-width:85%;padding:12px 16px;border-radius:12px;line-height:1.5;animation:fadeIn .2s}
-.msg.bot{align-self:flex-start;border:1px solid rgba(0,240,255,0.2);background:rgba(0,240,255,0.05);border-bottom-left-radius:4px}
-.msg.user{align-self:flex-end;background:rgba(255,43,214,0.15);border:1px solid rgba(255,43,214,0.3);border-bottom-right-radius:4px}
-.msg.typing{color:var(--dim);font-style:italic}
-.chat-form{display:flex;gap:10px;padding:16px 20px;border-top:1px solid rgba(255,255,255,0.1);background:rgba(0,0,0,0.2)}
-.chat-form input{flex:1;background:rgba(0,0,0,0.3);border:1px solid rgba(255,255,255,0.1);border-radius:10px;padding:12px 16px;color:var(--text);font-family:var(--font);font-size:14px;outline:none}
-.chat-form input:focus{border-color:var(--cyan)}
-.chat-form button{background:rgba(0,240,255,0.15);border:1px solid var(--cyan);color:var(--cyan);padding:0 20px;border-radius:10px;cursor:pointer;font-size:18px}
-
-.note-body { padding: 20px; display: flex; flex-direction: column; flex: 1; gap: 16px; overflow: hidden; }
-.note-textarea { flex: 1; min-height: 200px; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 16px; color: var(--text); font-family: var(--font); font-size: 14px; outline: none; resize: none; line-height: 1.5; }
-.note-textarea:focus { border-color: var(--cyan); }
-.note-actions { display: flex; justify-content: flex-end; gap: 12px; }
-.note-btn { font-family: var(--font); font-size: 13px; padding: 10px 20px; border-radius: 8px; cursor: pointer; background: transparent; border: 1px solid var(--dim); color: var(--text); transition: .2s; }
-.note-btn.save { border-color: var(--cyan); color: var(--cyan); background: rgba(0,240,255,0.1); }
-.note-btn.delete { border-color: rgba(255,43,214,0.5); color: var(--magenta); }
-
-.article-body { padding: 20px; flex: 1; overflow-y: auto; font-size: 15px; line-height: 1.6; color: var(--text); }
-.article-body h1, .article-body h2, .article-body h3 { color: var(--cyan); margin: 20px 0 12px; }
-.article-body p { margin-bottom: 16px; }
-.article-body img { max-width: 100%; border-radius: 8px; margin: 12px 0; }
-.article-body a { color: var(--magenta); text-decoration: none; border-bottom:1px dashed var(--magenta) }
-.article-body code { background: rgba(0,240,255,0.1); padding: 2px 6px; border-radius: 4px; color: var(--lime); }
-.article-body pre { background: rgba(0,0,0,0.5); padding: 12px; border-radius: 8px; overflow-x: auto; }
-.article-actions { padding: 16px 20px; border-top: 1px solid rgba(255,255,255,0.1); text-align: center; }
-.article-actions button { background: transparent; border: 1px solid var(--cyan); color: var(--cyan); padding: 10px 20px; border-radius: 8px; cursor: pointer; font-family: var(--font); font-size: 13px; }
-
-::-webkit-scrollbar { width:6px; height:6px; }
-::-webkit-scrollbar-track { background:rgba(0,0,0,0.2); }
-::-webkit-scrollbar-thumb { background:rgba(0,240,255,0.2); border-radius:3px; }
-::-webkit-scrollbar-thumb:hover { background:rgba(0,240,255,0.4); }
-
-@media (min-width:900px){
-  #view-overview.active { display:grid; grid-template-columns:1fr 1fr; gap:20px; align-content:start; }
-  #view-overview .panel:nth-child(3) { grid-column:1 / -1; }
-  #view-overview .panel:nth-child(4) { grid-column:1 / -1; }
-  #view-settings.active { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
-  #view-settings .settings-panel { grid-column:1 / 2; }
-  #view-settings .term-panel { grid-column:2 / 3; margin-top:0; }
-  .modal-overlay { align-items:center; }
-  .modal { border-radius:16px; border-bottom:1px solid var(--border); max-height:85vh; }
-  .bottom-nav { justify-content: center; gap: 40px; }
+.menu-btn{
+  width:100%;max-width:300px;padding:18px;margin:8px 0;
+  background:rgba(0,0,0,0.5);
+  border:1px solid var(--cyan);
+  color:var(--cyan);
+  font-family:var(--font);font-size:15px;letter-spacing:2px;
+  cursor:pointer;transition:.2s;text-transform:uppercase;
+  z-index:1;position:relative;overflow:hidden;
 }
+.menu-btn::before{
+  content:"";position:absolute;left:0;top:0;bottom:0;width:3px;
+  background:var(--cyan);box-shadow:0 0 10px var(--cyan);
+}
+.menu-btn:active{background:rgba(0,240,255,0.2)}
+.menu-btn:disabled{opacity:0.3;cursor:not-allowed;border-color:var(--dim);color:var(--dim)}
+.menu-btn:disabled::before{background:var(--dim);box-shadow:none}
+
+/* GAME AREA */
+#gameArea{position:absolute;inset:0;display:none;flex-direction:column}
+#gameArea.active{display:flex}
+#gameCanvas{flex:1;display:block;background:#0a0a0a;touch-action:none}
+
+/* HUD */
+#hud{
+  position:absolute;top:0;left:0;right:0;
+  padding:12px;padding-top:calc(12px + env(safe-area-inset-top));
+  display:flex;justify-content:space-between;align-items:flex-start;
+  pointer-events:none;z-index:10;gap:8px;
+}
+.hud-box{
+  background:rgba(0,0,0,0.8);border:1px solid var(--cyan);
+  padding:6px 10px;font-size:11px;color:var(--cyan);
+  border-radius:4px;pointer-events:auto;backdrop-filter:blur(5px);
+}
+.hud-box .lbl{color:var(--dim); font-size:9px; letter-spacing:2px; display:block; margin-bottom:2px;}
+.hud-box .val{font-size:16px; font-weight:bold; color:var(--lime)}
+#questTracker{
+  background:rgba(0,0,0,0.85);border:1px solid var(--magenta);
+  padding:8px 12px;font-size:11px;color:var(--text);
+  border-radius:4px;max-width:180px;pointer-events:auto;
+}
+#questTracker .q-title{color:var(--magenta); font-weight:bold; margin-bottom:4px; font-size:9px; letter-spacing:2px;}
+#questText{font-size:11px;line-height:1.4}
+
+/* WEAPON */
+#weaponHUD{
+  position:absolute;bottom:calc(130px + env(safe-area-inset-bottom));right:20px;
+  background:rgba(0,0,0,0.8);border:1px solid var(--lime);
+  color:var(--lime);padding:6px 12px;border-radius:20px;
+  font-size:11px;font-weight:bold;pointer-events:auto;z-index:15;
+}
+
+/* CONTROLS */
+#controls{position:absolute;inset:0;pointer-events:none;z-index:20}
+#joystick{
+  position:absolute;bottom:calc(20px + env(safe-area-inset-bottom));left:20px;
+  width:120px;height:120px;border-radius:50%;
+  background:rgba(0,0,0,0.3);border:2px solid rgba(0,240,255,0.4);
+  pointer-events:auto;touch-action:none;
+}
+#joystickKnob{
+  position:absolute;top:50%;left:50%;width:50px;height:50px;
+  margin:-25px 0 0 -25px;border-radius:50%;
+  background:rgba(0,240,255,0.3);border:2px solid var(--cyan);
+  box-shadow:0 0 15px rgba(0,240,255,0.5);
+}
+#joystickKnob.active{background:rgba(0,240,255,0.6)}
+.action-btn{
+  position:absolute;bottom:calc(30px + env(safe-area-inset-bottom));right:20px;
+  width:80px;height:80px;border-radius:50%;
+  background:rgba(0,0,0,0.5);border:2px solid var(--lime);color:var(--lime);
+  font-family:var(--font);font-size:10px;font-weight:bold;letter-spacing:1px;
+  pointer-events:auto;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;text-align:center;
+  box-shadow:0 0 20px rgba(182,255,59,0.3);touch-action:none;padding:4px;
+}
+.action-btn:active{background:rgba(182,255,59,0.3);transform:scale(0.95)}
+.small-btn{
+  position:absolute;top:80px;right:12px;width:48px;height:48px;
+  border-radius:8px;background:rgba(0,0,0,0.6);border:1px solid var(--magenta);
+  color:var(--magenta);font-family:var(--font);font-size:20px;
+  pointer-events:auto;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+}
+.small-btn:active{background:rgba(255,43,214,0.2)}
+#btnSave{top:140px}
+
+/* PANELS */
+.panel-overlay{
+  position:absolute;inset:0;background:rgba(0,0,0,0.92);
+  backdrop-filter:blur(8px);display:none;z-index:50;
+  padding:20px;padding-top:calc(20px + env(safe-area-inset-top));
+  padding-bottom:calc(20px + env(safe-area-inset-bottom));overflow-y:auto;
+}
+.panel-overlay.open{display:flex;flex-direction:column}
+.panel-head{
+  display:flex;justify-content:space-between;align-items:center;
+  border-bottom:1px solid var(--cyan);padding-bottom:12px;margin-bottom:16px;
+}
+.panel-head h2{color:var(--cyan);font-size:16px;letter-spacing:2px;text-transform:uppercase}
+.panel-close{
+  background:transparent;border:1px solid var(--dim);color:var(--dim);
+  width:36px;height:36px;border-radius:6px;font-family:var(--font);
+  font-size:16px;cursor:pointer;
+}
+.panel-close:active{color:var(--magenta);border-color:var(--magenta)}
+
+/* CRAFTING */
+.craft-item{
+  background:rgba(0,0,0,0.5);border:1px solid var(--border);
+  padding:14px;margin-bottom:10px;
+  display:flex;justify-content:space-between;align-items:center;gap:12px;
+  border-radius:8px;
+}
+.craft-info{flex:1}
+.craft-name{color:var(--text);font-size:14px;font-weight:bold;margin-bottom:4px}
+.craft-cost{color:var(--dim);font-size:11px}
+.craft-cost .ok{color:var(--lime)}
+.craft-cost .no{color:var(--magenta)}
+.craft-btn{
+  background:rgba(0,240,255,0.1);border:1px solid var(--cyan);color:var(--cyan);
+  padding:8px 16px;border-radius:6px;font-family:var(--font);font-size:11px;
+  font-weight:bold;cursor:pointer;white-space:nowrap;
+}
+.craft-btn:disabled{opacity:0.3;cursor:not-allowed;border-color:var(--dim);color:var(--dim);background:transparent}
+
+/* DIALOG */
+#dialogBox{
+  position:absolute;bottom:0;left:0;right:0;
+  background:rgba(0,0,0,0.97);border-top:2px solid var(--cyan);
+  padding:16px;padding-bottom:calc(16px + env(safe-area-inset-bottom));
+  z-index:60;display:none;box-shadow:0 -10px 30px rgba(0,240,255,0.2);
+  border-radius:12px 12px 0 0;
+}
+#dialogBox.open{display:block}
+#dialogName{color:var(--magenta);font-size:11px;letter-spacing:3px;text-transform:uppercase;margin-bottom:8px;font-weight:bold}
+#dialogText{color:var(--text);font-size:13px;line-height:1.5;margin-bottom:14px;min-height:40px}
+#dialogChoices{display:flex;flex-direction:column;gap:8px}
+.dialog-btn{
+  background:rgba(0,0,0,0.3);border:1px solid var(--dim);color:var(--text);
+  padding:12px 14px;text-align:left;font-family:var(--font);font-size:13px;
+  cursor:pointer;border-radius:6px;
+}
+.dialog-btn:active{border-color:var(--cyan);background:rgba(0,240,255,0.1)}
+
+/* SAVE NOTIFY */
+#saveNotify{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  background:rgba(0,240,255,0.15);border:2px solid var(--cyan);color:var(--cyan);
+  padding:16px 30px;border-radius:8px;font-size:14px;letter-spacing:2px;
+  display:none;z-index:200;backdrop-filter:blur(10px);font-weight:bold;
+}
+#saveNotify.show{display:block; animation: popIn 0.3s ease}
+@keyframes popIn{from{transform:translate(-50%,-50%) scale(0.8);opacity:0}to{transform:translate(-50%,-50%) scale(1);opacity:1}}
 </style>
 </head>
 <body>
 
-<div id="splash">
-  <canvas id="matrixCanvas"></canvas>
-  <div class="splash-content">CYBERSPACE</div>
-</div>
-
-<div class="scanlines" id="scanlines"></div>
-
-<div class="app">
-  <header class="topbar">
-    <div class="logo"><span class="dot"></span>CYBERSPACE</div>
-    <div id="clock">--:--:--</div>
-  </header>
-
-  <main class="content">
-    <div class="views">
-
-      <!-- ОБЗОР -->
-      <section class="view active" id="view-overview">
-        <div class="dashboard-row">
-          <section class="panel">
-            <div class="panel-title"><span class="lbl">Погода</span></div>
-            <div class="panel-content">
-              <div class="weather-main" id="weatherBox">
-                <div>
-                  <div class="weather-temp" id="wTemp">--°</div>
-                  <div class="weather-desc" id="wDesc">загрузка...</div>
-                  <div class="weather-city" id="wCity">определение...</div>
-                </div>
-                <div class="weather-icon" id="wIcon">⏳</div>
-              </div>
-            </div>
-          </section>
-
-          <section class="panel">
-            <div class="panel-title"><span class="lbl">Валюты</span><button class="action" id="refreshFinance">↻</button></div>
-            <div class="panel-content">
-              <div class="finance-rates">
-                <div class="finance-item"><span class="k">USD/RUB</span><span class="v" id="valUsd">--</span></div>
-                <div class="finance-item"><span class="k">EUR/RUB</span><span class="v" id="valEur">--</span></div>
-                <div class="finance-item"><span class="k">BTC/USD</span><span class="v" id="valBtc">--</span></div>
-                <div class="finance-item"><span class="k">ETH/USD</span><span class="v" id="valEth">--</span></div>
-              </div>
-            </div>
-          </section>
-        </div>
-
-        <section class="panel">
-          <div class="panel-title"><span class="lbl">ИИ-Помощник</span></div>
-          <div class="panel-content">
-            <div class="bot-btn" id="aiBotBtn">
-              <div class="bot-avatar">◉</div>
-              <div class="bot-info">
-                <div class="bot-name">SENTINEL</div>
-                <div class="bot-status">готов к диалогу</div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section class="panel">
-          <div class="panel-title"><span class="lbl">Задачи</span></div>
-          <div class="panel-content">
-            <form class="todo-input-row" id="todoForm">
-              <input type="text" id="todoInput" placeholder="Что нужно сделать?" autocomplete="off">
-              <button type="submit">+</button>
-            </form>
-            <div class="todo-list" id="todoList"></div>
-          </div>
-        </section>
-      </section>
-
-      <!-- НОВОСТИ -->
-      <section class="view" id="view-news">
-        <section class="panel">
-          <div class="panel-title">
-            <span class="lbl">Новости</span>
-            <button class="action" id="refreshFeed">RSS ↻</button>
-          </div>
-          <div class="panel-content">
-            <div class="feed" id="feedBox"><div class="feed-loading">СИНХРОНИЗАЦИЯ...</div></div>
-          </div>
-        </section>
-      </section>
-
-      <!-- КАЛЕНДАРЬ -->
-      <section class="view" id="view-calendar">
-        <section class="panel">
-          <div class="panel-title"><span class="lbl">Календарь</span></div>
-          <div class="panel-content">
-            <div class="cal-header">
-              <button class="cal-btn" id="prevMonth">◀</button>
-              <div class="cal-title" id="calTitle">Месяц</div>
-              <button class="cal-btn" id="nextMonth">▶</button>
-            </div>
-            <div class="cal-grid" id="calGrid"></div>
-          </div>
-        </section>
-      </section>
-
-      <!-- РПГ ИГРА -->
-      <section class="view" id="view-game">
-        <section class="panel">
-          <div class="panel-title"><span class="lbl">Проект "Черный Лед"</span><button class="action" id="btnRestartRPG" style="display:none;">Заново</button></div>
-          <div class="panel-content">
-            <div class="rpg-container">
-              <div class="rpg-stats" id="rpgStats" style="display:none;">
-                <span class="hp">HP: <span id="statHp">100</span></span>
-                <span class="ram">RAM: <span id="statRam">50</span></span>
-                <span class="cred">CR: <span id="statCred">0</span></span>
-              </div>
-              <div class="rpg-text-box" id="rpgText">
-                <!-- Сюда выводится текст -->
-              </div>
-              <div class="rpg-choices" id="rpgChoices">
-                <!-- Сюда выводятся кнопки -->
-              </div>
-            </div>
-          </div>
-        </section>
-      </section>
-
-      <!-- СИСТЕМА -->
-      <section class="view" id="view-settings">
-        <section class="panel settings-panel">
-          <div class="panel-title"><span class="lbl">Настройки</span></div>
-          <div class="panel-content">
-            <div class="setting-row">
-              <span class="k">Цветовая тема</span>
-              <div class="theme-swatches" id="themeSwatches">
-                <div class="swatch active" data-color="#00f0ff" style="background:#00f0ff;color:#00f0ff"></div>
-                <div class="swatch" data-color="#ff2bd6" style="background:#ff2bd6;color:#ff2bd6"></div>
-                <div class="swatch" data-color="#b6ff3b" style="background:#b6ff3b;color:#b6ff3b"></div>
-                <div class="swatch" data-color="#ff9f1c" style="background:#ff9f1c;color:#ff9f1c"></div>
-              </div>
-            </div>
-            <div class="setting-row">
-              <span class="k">Эффект сканлайнов</span>
-              <div class="switch on" id="swScan"></div>
-            </div>
-            <div class="setting-row">
-              <span class="k">Звуки интерфейса</span>
-              <div class="switch on" id="swSound"></div>
-            </div>
-            <div class="setting-row" id="installRow" style="display:none">
-              <span class="k">Установить на экран</span>
-              <button class="action" id="installBtn">установить</button>
-            </div>
-            <div class="setting-row">
-              <span class="k">PWA статус</span>
-              <span id="pwaStatus" style="font-size:12px;color:var(--lime)">проверка…</span>
-            </div>
-            <div class="setting-row" style="border-bottom:1px dashed rgba(255,43,214,0.3); margin-top:10px; padding-top:20px;">
-              <span class="k" style="color:var(--magenta)">Сброс кэша</span>
-              <button class="action" id="forceUpdateBtn" style="color:var(--magenta);border-color:var(--magenta);">обновить</button>
-            </div>
-          </div>
-        </section>
-
-        <section class="panel term-panel">
-          <div class="term-head"><span>ТЕРМИНАЛ // УЗЕЛ-01</span><span id="termStatus">● готов</span></div>
-          <div class="term-log" id="termLog"></div>
-          <form class="term-input-row" id="termForm">
-            <span class="prompt">❯</span>
-            <input id="termInput" placeholder="введи help..." autocomplete="off" spellcheck="false">
-          </form>
-        </section>
-      </section>
-
-    </div>
-  </main>
-
-  <nav class="bottom-nav">
-    <div class="btn active" data-view="overview">◈</div>
-    <div class="btn" data-view="news">≣</div>
-    <div class="btn" data-view="calendar">▦</div>
-    <div class="btn" data-view="game">🎮</div>
-    <div class="btn" data-view="settings">⚙</div>
-  </nav>
-</div>
-
-<!-- ЧАТ С ИИ -->
-<div class="modal-overlay" id="chatModal">
-  <div class="modal">
-    <div class="modal-head"><span id="chatTitle">SENTINEL</span><button id="chatClose">✕</button></div>
-    <div class="chat-log" id="chatLog"></div>
-    <form class="chat-form" id="chatForm"><input id="chatInput" placeholder="Задай вопрос..." autocomplete="off"><button type="submit">→</button></form>
+<div id="app">
+  <!-- START MENU -->
+  <div id="startMenu">
+    <div class="title">STONE AGE</div>
+    <div class="subtitle">// CYBERSPACE RPG</div>
+    <button class="menu-btn" id="btnNewGame">Новая игра</button>
+    <button class="menu-btn" id="btnContinue" disabled>Продолжить</button>
   </div>
-</div>
 
-<!-- МОДАЛКА ЗАМЕТОК -->
-<div class="modal-overlay" id="noteModal">
-  <div class="modal">
-    <div class="modal-head"><span id="noteDateTitle">Заметка</span><button id="noteClose">✕</button></div>
-    <div class="note-body">
-      <textarea id="noteText" class="note-textarea" placeholder="Введите текст заметки..."></textarea>
-      <div class="note-actions"><button id="noteDelete" class="note-btn delete">Удалить</button><button id="noteSave" class="note-btn save">Сохранить</button></div>
+  <!-- GAME -->
+  <div id="gameArea">
+    <canvas id="gameCanvas"></canvas>
+    
+    <div id="hud">
+      <div class="hud-box">
+        <span class="lbl">КАМНИ</span>
+        <span class="val" id="stoneCount">0</span>
+      </div>
+      <div id="questTracker">
+        <div class="q-title">ТЕКУЩИЙ КВЕСТ</div>
+        <div id="questText">Собери 5 камней</div>
+      </div>
     </div>
-  </div>
-</div>
 
-<!-- МОДАЛКА СТАТЬИ -->
-<div class="modal-overlay" id="articleModal">
-  <div class="modal">
-    <div class="modal-head"><span id="articleTitle" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 80%;">Статья</span><button id="articleClose">✕</button></div>
-    <div class="article-body" id="articleContent"></div>
-    <div class="article-actions"><button id="openOriginalBtn">Открыть в браузере</button></div>
+    <div id="weaponHUD">👊 Без оружия</div>
+
+    <div id="controls">
+      <div id="joystick"><div id="joystickKnob"></div></div>
+      <button class="action-btn" id="btnAction">ДЕЙСТВИЕ</button>
+      <button class="small-btn" id="btnCraft">⚒</button>
+      <button class="small-btn" id="btnSave">💾</button>
+    </div>
+
+    <div id="dialogBox">
+      <div id="dialogName">NPC</div>
+      <div id="dialogText"></div>
+      <div id="dialogChoices"></div>
+    </div>
+
+    <div id="saveNotify">💾 СОХРАНЕНО</div>
+  </div>
+
+  <!-- CRAFTING PANEL -->
+  <div class="panel-overlay" id="craftPanel">
+    <div class="panel-head">
+      <h2>⚒ КУЗНИЦА</h2>
+      <button class="panel-close" id="closeCraft">✕</button>
+    </div>
+    <div id="craftList"></div>
   </div>
 </div>
 
 <script>
-// ============ ЗАСТАВКА ============
-const canvas = document.getElementById('matrixCanvas');
+// ============ DATA ============
+const SAVE_KEY = 'stoneage_save_v1';
+
+const WEAPONS = {
+  fist: { name: 'Кулаки', emoji: '👊', damage: 1, cost: {} },
+  stick: { name: 'Палка', emoji: '🪵', damage: 3, cost: { stones: 5 } },
+  stoneaxe: { name: 'Каменный топор', emoji: '🪓', damage: 7, cost: { stones: 15 } },
+  sword: { name: 'Каменный меч', emoji: '🗡️', damage: 12, cost: { stones: 30 } }
+};
+
+const LOCATIONS = [
+  { id: 'village', x: 0, y: 0, w: 800, h: 600, name: 'Деревня', color: '#2a3828' },
+  { id: 'forest', x: 800, y: 0, w: 800, h: 600, name: 'Темный лес', color: '#162216' },
+  { id: 'cave', x: 0, y: 600, w: 800, h: 600, name: 'Пещера', color: '#151515' },
+  { id: 'ruins', x: 800, y: 600, w: 800, h: 600, name: 'Древние руины', color: '#2a2018' }
+];
+
+const QUESTS = [
+  { id: 0, title: 'Собери 5 камней', type: 'collect', target: 5, reward: 'stick' },
+  { id: 1, title: 'Создай каменный топор', type: 'craft', target: 'stoneaxe', reward: 'unlock_forest' },
+  { id: 2, title: 'Найди 25 камней', type: 'collect', target: 25, reward: 'unlock_cave' },
+  { id: 3, title: 'Создай каменный меч', type: 'craft', target: 'sword', reward: 'unlock_ruins' }
+];
+
+// ============ SAVE ============
+let saveData = {
+  player: { x: 400, y: 300, weapon: 'fist' },
+  stones: 0,
+  quests: { current: 0 },
+  unlockedLocations: ['village']
+};
+
+function hasSave() { return !!localStorage.getItem(SAVE_KEY); }
+function saveGame() {
+  saveData.player.x = player.x;
+  saveData.player.y = player.y;
+  localStorage.setItem(SAVE_KEY, JSON.stringify(saveData));
+  showSaveNotify();
+}
+function loadGame() {
+  const data = localStorage.getItem(SAVE_KEY);
+  if (data) { saveData = JSON.parse(data); return true; }
+  return false;
+}
+function showSaveNotify() {
+  const el = document.getElementById('saveNotify');
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 1200);
+}
+
+// ============ CANVAS ============
+const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
-let width = canvas.width = window.innerWidth;
-let height = canvas.height = window.innerHeight;
-const cols = Math.floor(width / 16);
-const ypos = Array(cols).fill(0);
-const chars = 'アァカサタナハマヤャラワガザダバパイィキシチニヒミリヰギジヂビピウゥクスツヌフムユュルグズブヅプエェケセテネヘメレゲゼデベペオォコソトノホモヨョロゴゾドボポヴッン0123456789ABCDEF';
-function matrix() {
-  ctx.fillStyle = 'rgba(0, 0, 0, 0.05)'; ctx.fillRect(0, 0, width, height);
-  ctx.fillStyle = '#00ff41'; ctx.font = '16px monospace';
-  ypos.forEach((y, ind) => {
-    const text = chars.charAt(Math.floor(Math.random() * chars.length));
-    const x = ind * 16; ctx.fillText(text, x, y);
-    if (y > 100 + Math.random() * 10000) ypos[ind] = 0; else ypos[ind] = y + 16;
+let W, H;
+
+function resize() {
+  W = canvas.width = canvas.offsetWidth;
+  H = canvas.height = canvas.offsetHeight;
+}
+window.addEventListener('resize', resize);
+
+// ============ PLAYER ============
+const player = {
+  x: 400, y: 300, vx: 0, vy: 0,
+  speed: 200, animTime: 0, facing: 1
+};
+
+let stones = [];
+let npcs = [];
+let camera = { x: 0, y: 0 };
+let keys = {};
+let joystick = { active: false, dx: 0, dy: 0 };
+let lastTime = 0;
+let gameRunning = false;
+
+// ============ WORLD INIT ============
+function addStonesForLocation(loc) {
+  const count = loc.id === 'village' ? 8 : 10;
+  for (let i = 0; i < count; i++) {
+    stones.push({
+      x: loc.x + 60 + Math.random() * (loc.w - 120),
+      y: loc.y + 60 + Math.random() * (loc.h - 120),
+      collected: false, size: 10,
+      wobble: Math.random() * Math.PI * 2
+    });
+  }
+}
+
+function initWorld() {
+  stones = [];
+  LOCATIONS.forEach(loc => {
+    if (saveData.unlockedLocations.includes(loc.id)) addStonesForLocation(loc);
+  });
+  npcs = [
+    { x: 300, y: 200, name: 'Старейшина', dialog: 'elder', color: '#b6ff3b' },
+    { x: 600, y: 400, name: 'Кузнец', dialog: 'smith', color: '#ff9f1c' }
+  ];
+}
+
+// ============ RENDER ============
+function drawWorld() {
+  camera.x = player.x - W / 2;
+  camera.y = player.y - H / 2;
+  camera.x = Math.max(0, Math.min(1600 - W, camera.x));
+  camera.y = Math.max(0, Math.min(1200 - H, camera.y));
+
+  ctx.fillStyle = '#050505';
+  ctx.fillRect(0, 0, W, H);
+
+  ctx.save();
+  ctx.translate(-camera.x, -camera.y);
+
+  // Локации
+  LOCATIONS.forEach(loc => {
+    const unlocked = saveData.unlockedLocations.includes(loc.id);
+    ctx.fillStyle = unlocked ? loc.color : '#0a0a0a';
+    ctx.fillRect(loc.x, loc.y, loc.w, loc.h);
+    ctx.strokeStyle = unlocked ? 'rgba(0,240,255,0.2)' : 'rgba(80,80,80,0.3)';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(loc.x, loc.y, loc.w, loc.h);
+    ctx.fillStyle = unlocked ? 'rgba(0,240,255,0.5)' : 'rgba(80,80,80,0.4)';
+    ctx.font = 'bold 22px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(unlocked ? loc.name : '? ? ?', loc.x + loc.w/2, loc.y + 40);
+  });
+
+  // Декор
+  drawDecor();
+
+  // Камни
+  stones.forEach(s => {
+    if (s.collected) return;
+    const wob = Math.sin(Date.now()/300 + s.wobble) * 2;
+    ctx.fillStyle = '#8a8a8a';
+    ctx.shadowBlur = 12; ctx.shadowColor = '#b6ff3b';
+    ctx.beginPath();
+    ctx.ellipse(s.x, s.y + wob, s.size, s.size * 0.7, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#c8c8c8';
+    ctx.beginPath();
+    ctx.ellipse(s.x - 2, s.y - 2 + wob, 3, 2, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+  });
+
+  // NPC
+  npcs.forEach(n => {
+    drawCharacter(n.x, n.y, n.color, 0, 1, false);
+    ctx.fillStyle = '#ff2bd6';
+    ctx.font = 'bold 22px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('!', n.x, n.y - 32);
+    ctx.fillStyle = 'rgba(0,240,255,0.7)';
+    ctx.font = '10px monospace';
+    ctx.fillText(n.name, n.x, n.y + 40);
+  });
+
+  // Игрок
+  drawPlayer();
+
+  ctx.restore();
+}
+
+function drawDecor() {
+  const decor = [
+    { x: 150, y: 150 }, { x: 500, y: 100 }, { x: 700, y: 250 },
+    { x: 200, y: 450 }, { x: 900, y: 150 }, { x: 1300, y: 300 },
+    { x: 1000, y: 450 }, { x: 1500, y: 200 },
+    { x: 100, y: 700 }, { x: 400, y: 900 },
+    { x: 1000, y: 800 }, { x: 1400, y: 1000 }
+  ];
+  decor.forEach(d => {
+    ctx.fillStyle = '#0a1508';
+    ctx.beginPath();
+    ctx.arc(d.x, d.y, 22, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(0,100,0,0.4)';
+    ctx.beginPath();
+    ctx.arc(d.x - 5, d.y - 5, 18, 0, Math.PI * 2);
+    ctx.fill();
   });
 }
-window.addEventListener('resize', () => { width = canvas.width = window.innerWidth; height = canvas.height = window.innerHeight; });
-const matrixInterval = setInterval(matrix, 50);
-setTimeout(() => { document.getElementById('splash').classList.add('hidden'); setTimeout(() => clearInterval(matrixInterval), 1000); }, 2000);
 
-// ============ НАВИГАЦИЯ ============
-history.replaceState({ screen: 'overview' }, '', '');
-function pushHistory(state) { history.pushState({ screen: state }, '', ''); }
-window.addEventListener('popstate', (e) => {
-  if (chatModal.classList.contains('open')) closeChat(true);
-  if (noteModal.classList.contains('open')) closeNoteModal(true);
-  if (articleModal.classList.contains('open')) closeArticleModal(true);
-  const state = e.state;
-  if (state && state.screen && state.screen.startsWith('view-')) { setView(state.screen.replace('view-', ''), true); } 
-  else { setView('overview', true); }
-});
-function setView(name, fromHistory = false) {
-  document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + name));
-  document.querySelectorAll('.bottom-nav .btn').forEach(b => b.classList.toggle('active', b.dataset.view === name));
-  if (!fromHistory && name !== 'overview') pushHistory('view-' + name);
-  
-  if (name === 'game' && !window.rpgStarted) {
-    initRPG();
-  }
-  beep(650, 0.04);
+function drawPlayer() {
+  const moving = Math.abs(player.vx) > 0.1 || Math.abs(player.vy) > 0.1;
+  drawCharacter(player.x, player.y, '#00f0ff', player.animTime, player.facing, moving);
 }
-document.querySelectorAll('.bottom-nav .btn').forEach(btn => { btn.addEventListener('click', () => setView(btn.dataset.view)); });
 
-// ============ ЗВУК ============
-let soundOn = localStorage.getItem('cyber_sound') !== 'false';
+function drawCharacter(x, y, color, animTime, facing, moving) {
+  const skinColor = '#e0c0a0';
+  const swing = moving ? Math.sin(animTime * 12) : 0;
+  const legSwing = swing * 8;
+  const armSwing = -swing * 8;
+
+  ctx.save();
+  ctx.translate(x, y);
+  if (facing < 0) ctx.scale(-1, 1);
+
+  // Тень
+  ctx.fillStyle = 'rgba(0,0,0,0.4)';
+  ctx.beginPath();
+  ctx.ellipse(0, 24, 14, 4, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Ноги
+  ctx.strokeStyle = skinColor;
+  ctx.lineWidth = 4;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(-4, 8);
+  ctx.lineTo(-4 + legSwing * 0.4, 22 + legSwing);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(4, 8);
+  ctx.lineTo(4 - legSwing * 0.4, 22 - legSwing);
+  ctx.stroke();
+
+  // Тело
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 7;
+  ctx.beginPath();
+  ctx.moveTo(0, -8);
+  ctx.lineTo(0, 8);
+  ctx.stroke();
+
+  // Руки
+  ctx.strokeStyle = skinColor;
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(-3, -5);
+  ctx.lineTo(-3 + armSwing * 0.5, 6 + armSwing);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(3, -5);
+  ctx.lineTo(3 - armSwing * 0.5, 6 - armSwing);
+  ctx.stroke();
+
+  // Голова
+  ctx.fillStyle = skinColor;
+  ctx.beginPath();
+  ctx.arc(0, -16, 8, 0, Math.PI * 2);
+  ctx.fill();
+  
+  // Волосы
+  ctx.fillStyle = '#2a1a0a';
+  ctx.beginPath();
+  ctx.arc(0, -18, 8, Math.PI, Math.PI * 2);
+  ctx.fill();
+  
+  // Глаз
+  ctx.fillStyle = '#000';
+  ctx.beginPath();
+  ctx.arc(3, -16, 1.5, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.restore();
+}
+
+// ============ LOOP ============
+function gameLoop(time) {
+  if (!gameRunning) return;
+  const dt = Math.min((time - lastTime) / 1000, 0.05);
+  lastTime = time;
+  updatePlayer(dt);
+  drawWorld();
+  requestAnimationFrame(gameLoop);
+}
+
+function updatePlayer(dt) {
+  let dx = 0, dy = 0;
+  if (keys['ArrowLeft'] || keys['a']) dx -= 1;
+  if (keys['ArrowRight'] || keys['d']) dx += 1;
+  if (keys['ArrowUp'] || keys['w']) dy -= 1;
+  if (keys['ArrowDown'] || keys['s']) dy += 1;
+  if (joystick.active) { dx += joystick.dx; dy += joystick.dy; }
+
+  const len = Math.hypot(dx, dy);
+  if (len > 1) { dx /= len; dy /= len; }
+
+  player.vx = dx * player.speed;
+  player.vy = dy * player.speed;
+
+  const nx = player.x + player.vx * dt;
+  const ny = player.y + player.vy * dt;
+
+  if (isWalkable(nx, player.y)) player.x = nx;
+  if (isWalkable(player.x, ny)) player.y = ny;
+
+  if (Math.abs(player.vx) > 0.1 || Math.abs(player.vy) > 0.1) {
+    player.animTime += dt;
+    if (Math.abs(player.vx) > 0.1) player.facing = player.vx > 0 ? 1 : -1;
+  }
+
+  // Сбор камней
+  stones.forEach(s => {
+    if (s.collected) return;
+    if (Math.hypot(s.x - player.x, s.y - player.y) < 25) {
+      s.collected = true;
+      saveData.stones++;
+      document.getElementById('stoneCount').textContent = saveData.stones;
+      beep(900, 0.08);
+      updateQuestProgress();
+    }
+  });
+}
+
+function isWalkable(x, y) {
+  for (const loc of LOCATIONS) {
+    if (!saveData.unlockedLocations.includes(loc.id)) continue;
+    if (x > loc.x + 25 && x < loc.x + loc.w - 25 &&
+        y > loc.y + 25 && y < loc.y + loc.h - 25) return true;
+  }
+  return false;
+}
+
+// ============ INTERACT ============
+function interact() {
+  for (const npc of npcs) {
+    if (Math.hypot(npc.x - player.x, npc.y - player.y) < 60) {
+      openDialog(npc);
+      return;
+    }
+  }
+  beep(500, 0.05);
+}
+
+// ============ DIALOG ============
+function openDialog(npc) {
+  const box = document.getElementById('dialogBox');
+  document.getElementById('dialogName').textContent = npc.name;
+  box.classList.add('open');
+  beep(600, 0.08);
+
+  let text = '', choices = [];
+  if (npc.dialog === 'elder') {
+    const q = QUESTS[saveData.quests.current];
+    text = q ? `Приветствую, странник. Твое задание: "${q.title}". Возвращайся с победой.` 
+             : 'Ты прошел все испытания. Наследие древних теперь твое.';
+    choices = [{ text: 'Понятно', action: closeDialog }];
+  } else if (npc.dialog === 'smith') {
+    text = 'Кузнец у горна. Принес камни? Тогда заходи в кузницу.';
+    choices = [
+      { text: '⚒ Открыть кузницу', action: () => { closeDialog(); openCrafting(); } },
+      { text: 'Уйти', action: closeDialog }
+    ];
+  }
+  document.getElementById('dialogText').textContent = text;
+  const choicesEl = document.getElementById('dialogChoices');
+  choicesEl.innerHTML = '';
+  choices.forEach(c => {
+    const btn = document.createElement('button');
+    btn.className = 'dialog-btn';
+    btn.textContent = c.text;
+    btn.onclick = c.action;
+    choicesEl.appendChild(btn);
+  });
+}
+function closeDialog() {
+  document.getElementById('dialogBox').classList.remove('open');
+}
+
+// ============ CRAFTING ============
+function openCrafting() {
+  document.getElementById('craftPanel').classList.add('open');
+  renderCraftList();
+}
+function closeCrafting() {
+  document.getElementById('craftPanel').classList.remove('open');
+}
+function renderCraftList() {
+  const list = document.getElementById('craftList');
+  list.innerHTML = '';
+  Object.entries(WEAPONS).forEach(([id, w]) => {
+    if (id === 'fist') return;
+    const canAfford = (w.cost.stones || 0) <= saveData.stones;
+    const already = saveData.player.weapon === id;
+    const div = document.createElement('div');
+    div.className = 'craft-item';
+    div.innerHTML = `
+      <div class="craft-info">
+        <div class="craft-name">${w.emoji} ${w.name}</div>
+        <div class="craft-cost">Камни: <span class="${canAfford ? 'ok' : 'no'}">${w.cost.stones || 0}</span> / Урон: ${w.damage}</div>
+      </div>
+      <button class="craft-btn" ${canAfford && !already ? '' : 'disabled'}>
+        ${already ? 'ЕСТЬ' : 'СОЗДАТЬ'}
+      </button>`;
+    div.querySelector('button').onclick = () => craftWeapon(id);
+    list.appendChild(div);
+  });
+}
+function craftWeapon(id) {
+  const w = WEAPONS[id];
+  if ((w.cost.stones || 0) > saveData.stones) return;
+  saveData.stones -= w.cost.stones;
+  saveData.player.weapon = id;
+  document.getElementById('stoneCount').textContent = saveData.stones;
+  document.getElementById('weaponHUD').textContent = `${w.emoji} ${w.name}`;
+  beep(1200, 0.15);
+  renderCraftList();
+  updateQuestProgress();
+  saveGame();
+}
+
+// ============ QUESTS ============
+function updateQuestProgress() {
+  const q = QUESTS[saveData.quests.current];
+  if (!q) {
+    document.getElementById('questText').textContent = 'Все квесты пройдены!';
+    return;
+  }
+  let done = false;
+  if (q.type === 'collect') {
+    done = saveData.stones >= q.target;
+    document.getElementById('questText').textContent = `${q.title} (${Math.min(saveData.stones, q.target)}/${q.target})`;
+  } else if (q.type === 'craft') {
+    done = saveData.player.weapon === q.target;
+    document.getElementById('questText').textContent = q.title;
+  }
+  if (done) {
+    if (q.reward === 'stick') {
+      saveData.player.weapon = 'stick';
+      document.getElementById('weaponHUD').textContent = '🪵 Палка';
+    } else if (q.reward && q.reward.startsWith('unlock_')) {
+      const locId = q.reward.replace('unlock_', '');
+      if (!saveData.unlockedLocations.includes(locId)) {
+        saveData.unlockedLocations.push(locId);
+        const loc = LOCATIONS.find(l => l.id === locId);
+        if (loc) addStonesForLocation(loc);
+      }
+    }
+    saveData.quests.current++;
+    beep(1500, 0.3);
+    saveGame();
+    setTimeout(() => {
+      const msg = q.reward.startsWith('unlock_') 
+        ? `✦ КВЕСТ ВЫПОЛНЕН! ✦\nОткрыта локация: ${LOCATIONS.find(l => l.id === q.reward.replace('unlock_','')).name}`
+        : '✦ КВЕСТ ВЫПОЛНЕН! ✦';
+      alert(msg);
+      updateQuestProgress();
+    }, 100);
+  }
+}
+
+// ============ JOYSTICK ============
+const joystickEl = document.getElementById('joystick');
+const knobEl = document.getElementById('joystickKnob');
+
+function getCenter() {
+  const r = joystickEl.getBoundingClientRect();
+  return { x: r.left + r.width/2, y: r.top + r.height/2 };
+}
+function handleJoystick(touch) {
+  const c = getCenter();
+  const dx = touch.clientX - c.x;
+  const dy = touch.clientY - c.y;
+  const dist = Math.hypot(dx, dy);
+  const max = 45;
+  if (dist > max) {
+    joystick.dx = dx / dist;
+    joystick.dy = dy / dist;
+    knobEl.style.transform = `translate(${(dx/dist)*max}px, ${(dy/dist)*max}px)`;
+  } else {
+    joystick.dx = dx / max;
+    joystick.dy = dy / max;
+    knobEl.style.transform = `translate(${dx}px, ${dy}px)`;
+  }
+}
+
+joystickEl.addEventListener('touchstart', e => { e.preventDefault(); joystick.active = true; knobEl.classList.add('active'); handleJoystick(e.touches[0]); }, { passive: false });
+joystickEl.addEventListener('touchmove', e => { e.preventDefault(); if (joystick.active) handleJoystick(e.touches[0]); }, { passive: false });
+joystickEl.addEventListener('touchend', e => { e.preventDefault(); joystick.active = false; knobEl.classList.remove('active'); knobEl.style.transform = 'translate(0,0)'; }, { passive: false });
+
+// Мышь
+joystickEl.addEventListener('mousedown', e => {
+  joystick.active = true; knobEl.classList.add('active');
+  const move = ev => handleJoystick(ev);
+  const up = () => { joystick.active = false; knobEl.classList.remove('active'); knobEl.style.transform = 'translate(0,0)'; document.removeEventListener('mousemove', move); document.removeEventListener('mouseup', up); };
+  document.addEventListener('mousemove', move);
+  document.addEventListener('mouseup', up);
+  handleJoystick(e);
+});
+
+// ============ KEYBOARD ============
+document.addEventListener('keydown', e => { keys[e.key] = true; });
+document.addEventListener('keyup', e => { keys[e.key] = false; });
+
+// ============ BUTTONS ============
+document.getElementById('btnAction').addEventListener('click', interact);
+document.getElementById('btnCraft').addEventListener('click', () => {
+  const smith = npcs.find(n => n.dialog === 'smith');
+  if (smith && Math.hypot(smith.x - player.x, smith.y - player.y) < 100) openCrafting();
+  else alert('Нужно подойти к кузнецу');
+});
+document.getElementById('btnSave').addEventListener('click', saveGame);
+document.getElementById('closeCraft').addEventListener('click', closeCrafting);
+
+// ============ START MENU ============
+document.getElementById('btnNewGame').addEventListener('click', () => {
+  if (hasSave() && !confirm('Начать новую игру? Прогресс будет удален.')) return;
+  localStorage.removeItem(SAVE_KEY);
+  saveData = {
+    player: { x: 400, y: 300, weapon: 'fist' },
+    stones: 0,
+    quests: { current: 0 },
+    unlockedLocations: ['village']
+  };
+  startGame();
+});
+
+document.getElementById('btnContinue').addEventListener('click', () => {
+  if (loadGame()) startGame();
+});
+
+function startGame() {
+  document.getElementById('startMenu').style.display = 'none';
+  document.getElementById('gameArea').classList.add('active');
+  setTimeout(() => {
+    resize();
+    player.x = saveData.player.x;
+    player.y = saveData.player.y;
+    initWorld();
+    document.getElementById('stoneCount').textContent = saveData.stones;
+    const w = WEAPONS[saveData.player.weapon];
+    document.getElementById('weaponHUD').textContent = `${w.emoji} ${w.name}`;
+    updateQuestProgress();
+    gameRunning = true;
+    lastTime = performance.now();
+    requestAnimationFrame(gameLoop);
+  }, 100);
+}
+
+// ============ AUDIO ============
 let audioCtx = null;
-function beep(freq = 700, dur = 0.05) {
-  if (!soundOn) return;
+function beep(freq, dur) {
   try {
     audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
     if (audioCtx.state === 'suspended') audioCtx.resume();
     const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-    o.frequency.value = freq; o.type = 'sine'; o.connect(g); g.connect(audioCtx.destination);
-    g.gain.setValueAtTime(0.04, audioCtx.currentTime); g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+    o.frequency.value = freq;
+    o.type = 'square';
+    o.connect(g); g.connect(audioCtx.destination);
+    g.gain.setValueAtTime(0.04, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
     o.start(); o.stop(audioCtx.currentTime + dur);
-  } catch (e) {}
+  } catch(e) {}
 }
 
-// ============ ЧАСЫ ============
-function tick() { const d = new Date(), p = n => String(n).padStart(2, '0'); document.getElementById('clock').textContent = `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`; }
-tick(); setInterval(tick, 1000);
+// ============ INIT ============
+if (hasSave()) document.getElementById('btnContinue').disabled = false;
 
-// ============ ПОГОДА / ВАЛЮТА / TODO / ИИ / КАЛЕНДАРЬ / НОВОСТИ ============
-async function fetchWeather() {
-  const tempEl = document.getElementById('wTemp'), descEl = document.getElementById('wDesc'), cityEl = document.getElementById('wCity'), iconEl = document.getElementById('wIcon');
-  const getPos = () => new Promise((res, rej) => navigator.geolocation.getCurrentPosition(res, rej, { timeout: 5000 }));
-  try {
-    let lat = 55.75, lon = 37.61, isMoscow = true;
-    try { const pos = await getPos(); lat = pos.coords.latitude; lon = pos.coords.longitude; isMoscow = false; } catch (e) {}
-    const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true`);
-    const data = await res.json();
-    const t = data.current_weather.temperature, wcode = data.current_weather.weathercode;
-    tempEl.textContent = `${Math.round(t)}°C`;
-    let desc = 'Ясно', icon = '☀️';
-    if (wcode > 0 && wcode <= 3) { desc = 'Облачно'; icon = '⛅'; }
-    if (wcode >= 45 && wcode <= 48) { desc = 'Туман'; icon = '🌫️'; }
-    if (wcode >= 51 && wcode <= 67) { desc = 'Дождь'; icon = '🌧️'; }
-    if (wcode >= 71 && wcode <= 77) { desc = 'Снег'; icon = '❄️'; }
-    if (wcode >= 95) { desc = 'Гроза'; icon = '⛈️'; }
-    descEl.textContent = desc; iconEl.textContent = icon;
-    cityEl.textContent = isMoscow ? 'Москва (по умолч.)' : 'Ваше местоположение';
-  } catch (e) { tempEl.textContent = '--°'; descEl.textContent = 'Ошибка'; iconEl.textContent = '⚠️'; }
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(e => {}); });
 }
-fetchWeather();
-
-async function updateFinance() {
-  try {
-    const fiatRes = await fetch('https://open.er-api.com/v6/latest/USD');
-    const fiatData = await fiatRes.json();
-    const usdRub = fiatData.rates.RUB, eurRub = (fiatData.rates.RUB / fiatData.rates.EUR);
-    const cryptoRes = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum&vs_currencies=usd');
-    const cryptoData = await cryptoRes.json();
-    document.getElementById('valUsd').textContent = usdRub.toFixed(2) + ' ₽';
-    document.getElementById('valEur').textContent = eurRub.toFixed(2) + ' ₽';
-    document.getElementById('valBtc').textContent = cryptoData.bitcoin.usd.toLocaleString() + ' $';
-    document.getElementById('valEth').textContent = cryptoData.ethereum.usd.toLocaleString() + ' $';
-    beep(600, 0.05);
-  } catch (e) {}
-}
-updateFinance(); document.getElementById('refreshFinance').addEventListener('click', updateFinance);
-
-let todos = JSON.parse(localStorage.getItem('cyber_todos')) || [];
-const todoForm = document.getElementById('todoForm'), todoInput = document.getElementById('todoInput'), todoList = document.getElementById('todoList');
-function renderTodos() {
-  todoList.innerHTML = '';
-  todos.forEach((task, index) => {
-    const div = document.createElement('div'); div.className = 'todo-item' + (task.done ? ' done' : '');
-    const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = task.done;
-    cb.onchange = () => { todos[index].done = !todos[index].done; saveTodos(); };
-    const span = document.createElement('span'); span.textContent = task.text;
-    const del = document.createElement('div'); del.className = 'del-btn'; del.textContent = '×';
-    del.onclick = () => { todos.splice(index, 1); saveTodos(); };
-    div.appendChild(cb); div.appendChild(span); div.appendChild(del); todoList.appendChild(div);
-  });
-}
-function saveTodos() { localStorage.setItem('cyber_todos', JSON.stringify(todos)); renderTodos(); beep(600, 0.05); }
-todoForm.addEventListener('submit', (e) => { e.preventDefault(); const text = todoInput.value.trim(); if (!text) return; todos.push({ text, done: false }); todoInput.value = ''; saveTodos(); });
-renderTodos();
-
-// ИИ, Календарь и Новости (сокращены для читаемости, но полностью рабочие)
-const chatModal = document.getElementById('chatModal'), chatLog = document.getElementById('chatLog'), aiBotBtn = document.getElementById('aiBotBtn');
-function openChat() { chatLog.innerHTML = ''; addMsg('bot', 'Соединение установлено. Чем помочь?'); chatModal.classList.add('open'); pushHistory('chat'); beep(800, 0.06); }
-function closeChat(fromHistory = false) { chatModal.classList.remove('open'); beep(400, 0.06); if (!fromHistory) history.back(); }
-aiBotBtn.addEventListener('click', openChat); document.getElementById('chatClose').addEventListener('click', () => closeChat(false)); chatModal.addEventListener('click', e => { if (e.target === chatModal) closeChat(false); });
-function addMsg(who, text) { const m = document.createElement('div'); m.className = 'msg ' + who; m.textContent = text; chatLog.appendChild(m); chatLog.scrollTop = chatLog.scrollHeight; }
-document.getElementById('chatForm').addEventListener('submit', async (e) => {
-  e.preventDefault(); const input = document.getElementById('chatInput'), txt = input.value.trim(); if (!txt) return;
-  addMsg('user', txt); input.value = ''; const typing = addMsg('bot', '...'); typing.classList.add('typing');
-  try { const res = await fetch(`https://text.pollinations.ai/${encodeURIComponent(`Ответь кратко в стиле киберпанк: ${txt}`)}`); typing.remove(); addMsg('bot', await res.text()); } catch { typing.remove(); addMsg('bot', 'Ошибка.'); }
-});
-
-// ============ ТЕКСТОВАЯ РПГ ============
-let rpgState = { hp: 100, ram: 50, cred: 0, scene: 'start' };
-
-const RPG_SCENES = {
-  start: {
-    text: "Вы стоите перед входом в мегакомплекс 'Аэрос'. Дождь смывает неоновые вывески. Ваша цель — украсть данные проекта 'Черный Лед'.\n\nУ входа стоит охранник-киборг. Как вы поступите?",
-    choices: [
-      { text: "Взломать камеру наблюдения и пройти тихо", action: () => { rpgState.ram -= 10; goScene('stealth'); } },
-      { text: "Атаковать охранника в лоб", action: () => { rpgState.hp -= 20; goScene('combat'); } }
-    ]
-  },
-  stealth: {
-    text: "Камера отключена. Вы проскальзываете в вентиляцию. Внутри темно, но ваш HUD подсвечивает путь. Вы находитесь в серверной.",
-    choices: [
-      { text: "Подключиться к терминалу и скачать данные", action: () => { rpgState.cred += 50; goScene('boss'); } },
-      { text: "Искать альтернативный выход", action: () => { goScene('escape'); } }
-    ]
-  },
-  combat: {
-    text: "Охранник повержен, но вы ранены. Сработала тревога! Вам нужно срочно найти терминал.",
-    choices: [
-      { text: "Бежать к терминалу, игнорируя боль", action: () => { goScene('boss'); } },
-      { text: "Отступить и перевязать раны (потеря времени)", action: () => { rpgState.hp += 10; goScene('boss'); } }
-    ]
-  },
-  boss: {
-    text: "Перед вами главный ИИ — 'Цербер'. Его ледяная защита (ICE) пытается выжечь ваш мозг.\n\nУ вас осталось мало времени. Ваши действия?",
-    choices: [
-      { text: "Запустить вирус 'Черная дыра' (Требуется 30 RAM)", action: () => { 
-          if (rpgState.ram >= 30) { rpgState.ram -= 30; goScene('win'); } 
-          else { text: "Недостаточно RAM! ИИ атакует вас..."; rpgState.hp -= 30; goScene('lose_ice'); } 
-      }},
-      { text: "Попытаться отключить питание сервера", action: () => { 
-          if (Math.random() > 0.5) { goScene('win'); } 
-          else { rpgState.hp -= 50; goScene('lose_ice'); } 
-      }}
-    ]
-  },
-  win: {
-    text: "Вы победили! Данные 'Черного Льда' скачаны. Вы исчезаете в ночи с тугим кошельком кредитов.\n\nКОНЕЦ ИГРЫ.",
-    choices: []
-  },
-  lose_ice: {
-    text: "Ледяная защита сожгла ваш нейроинтерфейс. Вы отключились...\n\nИГРА ОКОНЧЕНА.",
-    choices: []
-  },
-  escape: {
-    text: "Вы покидаете комплекс с пустыми руками. Информация упущена, но жизнь дороже.\n\nКОНЕЦ ИГРЫ.",
-    choices: []
-  }
-};
-
-const rpgText = document.getElementById('rpgText');
-const rpgChoices = document.getElementById('rpgChoices');
-const rpgStats = document.getElementById('rpgStats');
-const btnRestartRPG = document.getElementById('btnRestartRPG');
-
-function initRPG() {
-  window.rpgStarted = true;
-  rpgState = { hp: 100, ram: 50, cred: 0, scene: 'start' };
-  rpgStats.style.display = 'flex';
-  btnRestartRPG.style.display = 'block';
-  updateRPGUI();
-}
-
-function goScene(sceneName) {
-  if (rpgState.hp <= 0) { rpgState.scene = 'lose_ice'; }
-  else { rpgState.scene = sceneName; }
-  updateRPGUI();
-}
-
-function updateRPGUI() {
-  // Обновляем статы
-  document.getElementById('statHp').textContent = rpgState.hp > 0 ? rpgState.hp : 0;
-  document.getElementById('statRam').textContent = rpgState.ram > 0 ? rpgState.ram : 0;
-  document.getElementById('statCred').textContent = rpgState.cred;
-  
-  // Рисуем текст
-  const scene = RPG_SCENES[rpgState.scene];
-  rpgText.innerHTML = ''; 
-  let i = 0;
-  const speed = 20; // Скорость печати
-  
-  function typeWriter() {
-    if (i < scene.text.length) {
-      rpgText.innerHTML += scene.text.charAt(i);
-      i++;
-      setTimeout(typeWriter, speed);
-    } else {
-      // Когда текст напечатан, показываем кнопки
-      rpgChoices.innerHTML = '';
-      if (scene.choices.length === 0) {
-        const btn = document.createElement('button');
-        btn.className = 'rpg-btn restart';
-        btn.textContent = 'Начать заново';
-        btn.onclick = initRPG;
-        rpgChoices.appendChild(btn);
-      } else {
-        scene.choices.forEach(choice => {
-          const btn = document.createElement('button');
-          btn.className = 'rpg-btn';
-          btn.textContent = choice.text;
-          btn.onclick = () => { beep(800, 0.05); choice.action(); };
-          rpgChoices.appendChild(btn);
-        });
-      }
-    }
-  }
-  typeWriter();
-}
-
-document.getElementById('btnRestartRPG').addEventListener('click', initRPG);
-
-// ============ ТЕРМИНАЛ ============
-const termLog = document.getElementById('termLog'), termInput = document.getElementById('termInput');
-function termPrint(text, cls = '') {
-  const line = document.createElement('div'); line.className = 'term-line';
-  if (cls) line.innerHTML = `<span class="${cls}">${text}</span>`; else line.textContent = text;
-  termLog.appendChild(line); termLog.scrollTop = termLog.scrollHeight;
-}
-termPrint('ТЕРМИНАЛ v5.2 — Готов к работе.');
-async function runCommand(raw) {
-  const cmd = (raw.trim().split(/\s+/)[0] || '').toLowerCase();
-  switch (cmd) {
-    case 'help': termPrint('  clear, time, ip, ping, hack'); return;
-    case 'clear': termLog.innerHTML = ''; return;
-    case 'time': termPrint(new Date().toLocaleString(), 'info'); return;
-    case 'ip': 
-      termPrint('Сканирую...'); 
-      try { const r = await fetch('https://ipapi.co/json/'); const d = await r.json(); termPrint(`IP: ${d.ip} | ${d.city}, ${d.country_name}`, 'success'); } catch(e) { termPrint('Ошибка', 'err'); } return;
-    case 'ping': 
-      termPrint('Пинг...'); const st = performance.now();
-      try { await fetch('https://www.google.com/generate_204', { mode: 'no-cors' }); termPrint(`Ping: ${Math.round(performance.now()-st)} ms`, 'success'); } catch { termPrint('Ошибка', 'err'); } return;
-    case 'hack':
-      termPrint('Взлом Пентагона...'); setTimeout(()=>termPrint('ACCESS DENIED. Шутка.', 'err'), 1500); return;
-    default: termPrint('Неизвестная команда.', 'err');
-  }
-}
-document.getElementById('termForm').addEventListener('submit', e => { e.preventDefault(); const txt = termInput.value; if (!txt.trim()) return; termPrint('❯ ' + txt, 'prompt'); runCommand(txt); termInput.value = ''; beep(650, 0.03); });
-
-// ============ НАСТРОЙКИ / PWA ============
-const root = document.documentElement;
-function setTheme(color) { root.style.setProperty('--cyan', color); document.querySelectorAll('.swatch').forEach(s => s.classList.toggle('active', s.dataset.color === color)); localStorage.setItem('cyber_theme', color); }
-const savedTheme = localStorage.getItem('cyber_theme'); if (savedTheme) setTheme(savedTheme);
-document.querySelectorAll('.swatch').forEach(s => { s.addEventListener('click', () => { setTheme(s.dataset.color); beep(700, 0.05); }); });
-const swScan = document.getElementById('swScan');
-if (localStorage.getItem('cyber_scan') === 'false') { swScan.classList.remove('on'); document.getElementById('scanlines').classList.add('off'); }
-swScan.addEventListener('click', function () { this.classList.toggle('on'); const isOn = this.classList.contains('on'); document.getElementById('scanlines').classList.toggle('off', !isOn); localStorage.setItem('cyber_scan', isOn); beep(600, 0.05); });
-const swSound = document.getElementById('swSound'); if (!soundOn) swSound.classList.remove('on');
-swSound.addEventListener('click', function () { this.classList.toggle('on'); soundOn = this.classList.contains('on'); localStorage.setItem('cyber_sound', soundOn); if (soundOn) beep(800, 0.06); });
-
-if ('serviceWorker' in navigator) window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js'); });
-document.getElementById('forceUpdateBtn').addEventListener('click', async () => {
-  if (confirm('Сбросить кэш?')) {
-    try {
-      const keys = await caches.keys(); for (let key of keys) await caches.delete(key);
-      const regs = await navigator.serviceWorker.getRegistrations(); for (let reg of regs) await reg.unregister();
-      window.location.replace(window.location.pathname + '?t=' + Date.now());
-    } catch (e) {}
-  }
-});
-document.addEventListener('keydown', e => {
-  if (e.key === 'Escape' && chatModal.classList.contains('open')) closeChat(false);
-});
 </script>
+
 </body>
 </html>
