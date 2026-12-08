@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#04070c">
-<title>CYBERSPACE // v3.3</title>
+<meta name="theme-color" content="#030508">
+<title>CYBERSPACE // v4.5</title>
 
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
@@ -16,121 +16,160 @@
 
 <style>
 :root{
-  --bg:#04070c;
-  --bg-panel:rgba(10,18,28,0.72);
-  --cyan:#00f0ff;
-  --magenta:#ff2bd6;
-  --lime:#b6ff3b;
-  --dim:#4a6272;
-  --text:#c8e6f0;
-  --grid:rgba(0,240,255,0.06);
-  --font:'JetBrains Mono','Fira Code','Consolas',monospace;
+  --bg: #030508;
+  --bg-panel: rgba(13, 20, 30, 0.6);
+  --cyan: #00f0ff;
+  --magenta: #ff2bd6;
+  --lime: #b6ff3b;
+  --dim: #556b7a;
+  --text: #e2f1f8;
+  --border: rgba(0, 240, 255, 0.15);
+  --font: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
 }
+
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{background:var(--bg);color:var(--text);font-family:var(--font);min-height:100%;overflow-x:hidden}
+html,body{background:var(--bg);color:var(--text);font-family:var(--font);min-height:100%;overflow-x:hidden;}
+
+/* Анимированный фон */
 body::before{
   content:"";position:fixed;inset:0;
-  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
-  background-size:32px 32px;pointer-events:none;z-index:0;
+  background-image:linear-gradient(rgba(0, 240, 255, 0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0, 240, 255, 0.03) 1px,transparent 1px);
+  background-size:40px 40px;pointer-events:none;z-index:0;
+  animation: bgPan 20s linear infinite;
 }
-body::after{content:"";position:fixed;inset:0;background:radial-gradient(circle at 50% 30%,rgba(0,240,255,0.10),transparent 60%);pointer-events:none;z-index:0}
-.scanlines{position:fixed;inset:0;background:repeating-linear-gradient(to bottom,rgba(0,0,0,0) 0,rgba(0,0,0,0) 2px,rgba(0,0,0,0.12) 3px);pointer-events:none;z-index:999;animation:scanmove 10s linear infinite}
+@keyframes bgPan { 0% { background-position: 0 0; } 100% { background-position: 40px 40px; } }
+body::after{content:"";position:fixed;inset:0;background:radial-gradient(circle at 50% 0%,rgba(0,240,255,0.08),transparent 60%);pointer-events:none;z-index:0}
+
+/* Сканлайны */
+.scanlines{position:fixed;inset:0;background:repeating-linear-gradient(to bottom,rgba(0,0,0,0) 0,rgba(0,0,0,0) 2px,rgba(0,0,0,0.08) 3px);pointer-events:none;z-index:999;animation:scanmove 12s linear infinite}
 .scanlines.off{display:none}
 @keyframes scanmove{from{background-position-y:0}to{background-position-y:100px}}
 
-/* ЗАСТАВКА */
-#splash { position: fixed; inset: 0; background: #000; z-index: 9999; display: flex; align-items: center; justify-content: center; transition: opacity 1s ease, visibility 1s; }
+/* Заставка */
+#splash { position: fixed; inset: 0; background: #000; z-index: 9999; display: flex; align-items: center; justify-content: center; transition: opacity 0.8s ease, visibility 0.8s; }
 #splash.hidden { opacity: 0; visibility: hidden; }
 #matrixCanvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .splash-content { position: relative; z-index: 10; text-align: center; color: var(--lime); font-size: 24px; font-weight: bold; letter-spacing: 4px; text-shadow: 0 0 20px var(--lime); animation: pulse 2s infinite; }
 
 .app{position:relative;z-index:1;min-height:100dvh;display:flex;flex-direction:column}
-.topbar{display:flex;align-items:center;justify-content:space-between;padding:0 14px;height:52px;border-bottom:1px solid rgba(0,240,255,0.25);background:linear-gradient(180deg,rgba(0,240,255,0.06),transparent);padding-top:env(safe-area-inset-top)}
-.logo{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:2px;font-size:14px;color:var(--cyan);text-shadow:0 0 8px rgba(0,240,255,0.7)}
-.logo .dot{width:9px;height:9px;border-radius:50%;background:var(--lime);box-shadow:0 0 10px var(--lime);animation:pulse 1.6s ease-in-out infinite}
-@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.75)}}
-.topbar-right{display:flex;gap:12px;font-size:12px;color:var(--dim)}
-#clock{color:var(--cyan);text-shadow:0 0 6px rgba(0,240,255,0.6)}
 
-.content{flex:1;padding:12px;padding-bottom:calc(80px + env(safe-area-inset-bottom));overflow-y:auto}
-.views{display:flex;flex-direction:column;gap:12px}
-.view{display:none;flex-direction:column;gap:12px}
-.view.active{display:flex}
+/* ВЕРХНЯЯ ПАНЕЛЬ */
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:0 16px;height:56px;border-bottom:1px solid var(--border);background:rgba(3, 5, 8, 0.8);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding-top:env(safe-area-inset-top);position:sticky;top:0;z-index:100}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:2px;font-size:14px;color:var(--cyan);text-shadow:0 0 8px rgba(0,240,255,0.5)}
+.logo .dot{width:8px;height:8px;border-radius:50%;background:var(--lime);box-shadow:0 0 10px var(--lime);animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.8)}}
+#clock{color:var(--dim);font-size:12px;letter-spacing:1px}
 
-.panel{position:relative;border:1px solid rgba(0,240,255,0.22);border-radius:10px;background:var(--bg-panel);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:14px 16px;overflow:hidden}
-.panel::before,.panel::after{content:"";position:absolute;width:12px;height:12px;border:2px solid var(--cyan);opacity:.6}
-.panel::before{top:-1px;left:-1px;border-right:none;border-bottom:none}
-.panel::after{bottom:-1px;right:-1px;border-left:none;border-top:none}
-.panel-title{font-size:11px;letter-spacing:2px;color:var(--cyan);text-transform:uppercase;margin-bottom:12px;display:flex;align-items:center;gap:8px;justify-content:space-between}
-.panel-title .lbl{display:flex;align-items:center;gap:8px}
-.panel-title .lbl::before{content:"//";color:var(--magenta)}
-.panel-title .action{font-size:10px;color:var(--dim);cursor:pointer;border:1px solid var(--dim);border-radius:4px;padding:3px 8px;background:transparent;font-family:var(--font);transition:.2s}
-.panel-title .action:active,.panel-title .action:hover{color:var(--cyan);border-color:var(--cyan);box-shadow:0 0 8px rgba(0,240,255,0.35)}
+/* КОНТЕНТ */
+.content{flex:1;padding:16px;padding-bottom:calc(84px + env(safe-area-inset-bottom));overflow-y:auto}
+.views{display:flex;flex-direction:column;gap:16px;max-width: 800px; margin: 0 auto; width: 100%;}
+.view{display:none;flex-direction:column;gap:16px}
+.view.active{display:flex; animation: fadeIn 0.3s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
 
-/* Погода */
-.weather-box{display:flex;align-items:center;justify-content:space-between;}
-.weather-temp{font-size:32px;font-weight:700;color:var(--lime);text-shadow:0 0 10px rgba(182,255,59,0.5);}
-.weather-desc{font-size:12px;color:var(--text);margin-top:4px;}
-.weather-city{font-size:10px;color:var(--dim);margin-top:6px;}
-.weather-icon{font-size:36px;}
+/* ПАНЕЛИ (Стеклянный эффект) */
+.panel {
+  position:relative;
+  border:1px solid var(--border);
+  border-radius:12px;
+  background: linear-gradient(145deg, rgba(15, 25, 40, 0.7), rgba(5, 10, 15, 0.8));
+  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  padding: 0;
+  overflow:hidden;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.05);
+}
 
-/* Бот */
-.bot-single{border:1px solid rgba(255,43,214,0.4);border-radius:8px;padding:14px;text-align:center;transition:.2s;background:rgba(255,43,214,0.05);cursor:pointer;display:flex;align-items:center;gap:14px;}
-.bot-single:hover,.bot-single:active{border-color:var(--magenta);box-shadow:0 0 14px rgba(255,43,214,0.35);transform:translateY(-2px);}
-.bot-single .avatar{width:44px;height:44px;border-radius:50%;border:1px solid var(--magenta);display:grid;place-items:center;color:var(--magenta);box-shadow:0 0 10px rgba(255,43,214,0.4);font-size:20px;flex-shrink:0;}
-.bot-single .info{text-align:left;}
-.bot-single .name{font-size:13px;font-weight:700;color:var(--text);}
-.bot-single .status{font-size:10px;color:var(--lime);margin-top:4px;}
+/* ШАПКА ПАНЕЛИ (Киберпанк-стиль) */
+.panel-title {
+  font-size:12px; letter-spacing:1.5px; color:var(--cyan); text-transform:uppercase;
+  display:flex; align-items:center; justify-content:space-between;
+  background: linear-gradient(90deg, rgba(0, 240, 255, 0.15) 0%, rgba(0, 240, 255, 0.02) 100%);
+  border-bottom: 1px solid rgba(0, 240, 255, 0.2);
+  padding: 12px 16px;
+  position: relative;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 8px), calc(100% - 16px) 100%, 0 100%);
+  margin-bottom: 16px;
+}
+.panel-title::before {
+  content:""; position:absolute; left:0; top:0; bottom:0; width:3px; background:var(--cyan); box-shadow:0 0 10px var(--cyan);
+}
+.panel-title .lbl { display:flex; align-items:center; gap:8px; z-index: 2; margin-left: 4px;}
+.panel-title .lbl::before { content:"//"; color:var(--magenta); opacity:0.8; font-weight:bold; }
+.panel-title .action { font-size:10px; color:var(--cyan); cursor:pointer; border:1px solid rgba(0,240,255,0.3); border-radius:4px; padding:3px 8px; background:rgba(0,0,0,0.3); font-family:var(--font); transition:.2s; z-index: 2;}
+.panel-title .action:hover { background:rgba(0,240,255,0.2); box-shadow:0 0 10px rgba(0,240,255,0.2); }
+
+.panel-content { padding: 0 16px 16px 16px; }
+
+/* ПОГОДА И ВАЛЮТА */
+.dashboard-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width: 600px) { .dashboard-row{grid-template-columns:1fr} }
+
+.weather-main{display:flex;align-items:center;justify-content:space-between;}
+.weather-temp{font-size:36px;font-weight:700;color:var(--lime);text-shadow:0 0 15px rgba(182,255,59,0.3);line-height:1.1}
+.weather-desc{font-size:13px;color:var(--text);margin-top:6px;}
+.weather-city{font-size:11px;color:var(--dim);margin-top:4px;}
+.weather-icon{font-size:48px;filter: drop-shadow(0 0 10px rgba(255,255,255,0.2));}
+
+.finance-rates{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.finance-item{background:rgba(0,0,0,0.3);border:1px solid rgba(255,255,255,0.05);border-radius:8px;padding:10px;text-align:center;}
+.finance-item .k{font-size:10px;color:var(--dim);display:block;margin-bottom:6px;letter-spacing:1px}
+.finance-item .v{font-size:14px;font-weight:bold;color:var(--cyan);}
+
+/* ИИ-БОТ */
+.bot-btn{
+  display:flex;align-items:center;gap:16px;padding:16px 20px;border-radius:12px;
+  background:linear-gradient(135deg, rgba(255,43,214,0.1), rgba(0,240,255,0.05));
+  border:1px solid rgba(255,43,214,0.4); cursor:pointer;transition:all 0.3s;
+}
+.bot-btn:hover{border-color:var(--magenta);box-shadow:0 0 20px rgba(255,43,214,0.2);transform:translateY(-2px)}
+.bot-avatar{width:50px;height:50px;border-radius:50%;background:rgba(255,43,214,0.1);border:2px solid var(--magenta);display:grid;place-items:center;color:var(--magenta);font-size:24px;box-shadow:0 0 15px rgba(255,43,214,0.3);flex-shrink:0}
+.bot-info{flex:1}
+.bot-name{font-size:15px;font-weight:700;color:var(--text);letter-spacing:1px}
+.bot-status{font-size:11px;color:var(--lime);margin-top:4px;display:flex;align-items:center;gap:6px}
+.bot-status::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--lime);box-shadow:0 0 8px var(--lime)}
 
 /* TODO */
-.todo-input-row{display:flex;gap:8px;margin-bottom:10px;}
-.todo-input-row input{flex:1;background:rgba(0,0,0,0.3);border:1px solid var(--dim);border-radius:6px;padding:8px 12px;color:var(--text);font-family:var(--font);font-size:12px;outline:none;}
-.todo-input-row input:focus{border-color:var(--cyan);}
-.todo-input-row button{background:rgba(0,240,255,0.15);border:1px solid var(--cyan);color:var(--cyan);border-radius:6px;padding:0 12px;cursor:pointer;font-size:16px;font-weight:bold;}
-.todo-list{display:flex;flex-direction:column;gap:8px;max-height:180px;overflow-y:auto;padding-right:4px;}
-.todo-item{display:flex;align-items:center;gap:10px;padding:8px;border-left:2px solid var(--dim);background:rgba(255,255,255,0.02);border-radius:0 4px 4px 0;font-size:12px;transition:.2s;}
+.todo-input-row{display:flex;gap:10px;margin-bottom:16px;}
+.todo-input-row input{flex:1;background:rgba(0,0,0,0.3);border:1px solid rgba(255,255,255,0.1);border-radius:8px;padding:12px 16px;color:var(--text);font-family:var(--font);font-size:13px;outline:none;transition:0.2s}
+.todo-input-row input:focus{border-color:var(--cyan);box-shadow:0 0 10px rgba(0,240,255,0.15)}
+.todo-input-row button{background:rgba(0,240,255,0.1);border:1px solid var(--cyan);color:var(--cyan);border-radius:8px;width:46px;cursor:pointer;font-size:20px;transition:0.2s;display:grid;place-items:center}
+.todo-input-row button:hover{background:rgba(0,240,255,0.2)}
+.todo-list{display:flex;flex-direction:column;gap:8px;max-height:250px;overflow-y:auto;padding-right:4px;}
+.todo-item{display:flex;align-items:center;gap:12px;padding:12px;border-left:3px solid var(--dim);background:rgba(255,255,255,0.02);border-radius:0 8px 8px 0;font-size:13px;transition:.2s;}
 .todo-item.done{border-left-color:var(--lime);opacity:0.5;text-decoration:line-through;}
-.todo-item input[type="checkbox"]{cursor:pointer;accent-color:var(--lime);}
+.todo-item input[type="checkbox"]{cursor:pointer;accent-color:var(--lime);width:18px;height:18px}
 .todo-item span{flex:1;word-break:break-word;}
-.todo-item .del-btn{color:var(--magenta);cursor:pointer;padding:4px;font-size:14px;}
+.todo-item .del-btn{color:var(--magenta);cursor:pointer;padding:4px 8px;font-size:18px;opacity:0.7}
+.todo-item .del-btn:hover{opacity:1}
 
-/* Календарь */
-.cal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+/* КАЛЕНДАРЬ, ИГРА, ЛЕНТА */
+.cal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
 .cal-title { font-size: 16px; font-weight: bold; color: var(--text); text-transform: uppercase; letter-spacing: 2px; }
-.cal-btn { background: transparent; border: 1px solid var(--cyan); color: var(--cyan); border-radius: 4px; width: 30px; height: 30px; cursor: pointer; }
-.cal-btn:hover { background: rgba(0,240,255,0.1); }
-.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
-.cal-day-name { text-align: center; font-size: 10px; color: var(--dim); margin-bottom: 5px; }
-.cal-day { aspect-ratio: 1; display: grid; place-items: center; border: 1px solid rgba(0,240,255,0.1); border-radius: 4px; font-size: 13px; cursor: pointer; position: relative; transition: .2s; }
+.cal-btn { background: rgba(0,240,255,0.05); border: 1px solid var(--border); color: var(--cyan); border-radius: 8px; width: 36px; height: 36px; cursor: pointer; transition:0.2s}
+.cal-btn:hover { background: rgba(0,240,255,0.15); border-color:var(--cyan) }
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.cal-day-name { text-align: center; font-size: 10px; color: var(--dim); margin-bottom: 6px; text-transform:uppercase }
+.cal-day { aspect-ratio: 1; display: grid; place-items: center; border: 1px solid rgba(255,255,255,0.05); border-radius: 8px; font-size: 14px; cursor: pointer; position: relative; transition: .2s; background:rgba(0,0,0,0.1) }
 .cal-day:hover { border-color: var(--cyan); background: rgba(0,240,255,0.05); }
-.cal-day.today { border-color: var(--lime); color: var(--lime); box-shadow: inset 0 0 8px rgba(182,255,59,0.2); }
-.cal-day.empty { border: none; cursor: default; }
-.cal-day.has-note::after { content: ''; position: absolute; bottom: 4px; width: 5px; height: 5px; background: var(--magenta); border-radius: 50%; box-shadow: 0 0 5px var(--magenta); }
+.cal-day.today { border-color: var(--lime); color: var(--lime); box-shadow: inset 0 0 10px rgba(182,255,59,0.1); font-weight:bold }
+.cal-day.empty { border: none; cursor: default; background:transparent }
+.cal-day.has-note::after { content: ''; position: absolute; bottom: 5px; width: 4px; height: 4px; background: var(--magenta); border-radius: 50%; box-shadow: 0 0 6px var(--magenta); }
 
-/* Валюта */
-.finance-rates { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.finance-item { background: rgba(0,240,255,0.05); border: 1px solid rgba(0,240,255,0.2); border-radius: 6px; padding: 8px; text-align: center; }
-.finance-item .k { font-size: 10px; color: var(--dim); display: block; margin-bottom: 4px; }
-.finance-item .v { font-size: 14px; font-weight: bold; color: var(--cyan); text-shadow: 0 0 5px rgba(0,240,255,0.4); }
-
-/* Игра */
-.game-area { display: flex; flex-direction: column; align-items: center; gap: 15px; padding: 20px 0; }
-#reactionBtn { width: 100%; max-width: 300px; height: 80px; border-radius: 12px; border: 2px solid var(--dim); background: #0a121c; color: var(--text); font-family: var(--font); font-size: 16px; font-weight: bold; cursor: pointer; transition: .1s; user-select: none; }
-#reactionBtn.waiting { background: #4a1c1c; border-color: var(--magenta); color: var(--magenta); }
-#reactionBtn.ready { background: #1c4a1c; border-color: var(--lime); color: var(--lime); box-shadow: 0 0 20px var(--lime); }
-#reactionBtn.result { background: #1c2a4a; border-color: var(--cyan); color: var(--cyan); }
-.leaderboard { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 15px; }
-.leaderboard th, .leaderboard td { padding: 8px; text-align: left; border-bottom: 1px solid rgba(0,240,255,0.1); }
+.game-area { display: flex; flex-direction: column; align-items: center; gap: 20px; padding: 20px 0; }
+#reactionBtn { width: 100%; max-width: 320px; height: 90px; border-radius: 12px; border: 2px solid var(--border); background: rgba(0,0,0,0.4); color: var(--text); font-family: var(--font); font-size: 18px; font-weight: bold; cursor: pointer; transition: .15s; user-select: none; box-shadow:0 4px 15px rgba(0,0,0,0.3) }
+#reactionBtn.waiting { background: rgba(255,43,214,0.15); border-color: var(--magenta); color: var(--magenta); box-shadow:inset 0 0 20px rgba(255,43,214,0.2) }
+#reactionBtn.ready { background: rgba(182,255,59,0.15); border-color: var(--lime); color: var(--lime); box-shadow:0 0 30px rgba(182,255,59,0.4) }
+#reactionBtn.result { background: rgba(0,240,255,0.15); border-color: var(--cyan); color: var(--cyan); }
+.leaderboard { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 20px; }
+.leaderboard th, .leaderboard td { padding: 10px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.05); }
 .leaderboard th { color: var(--dim); font-weight: normal; }
 .leaderboard td { color: var(--cyan); }
 .leaderboard tr:first-child td { color: var(--lime); font-weight: bold; }
 
-/* Лента */
-.feed{display:flex;flex-direction:column;gap:8px}
-.feed-item{display:flex;gap:8px;align-items:flex-start;padding:10px;border-left:2px solid var(--cyan);background:rgba(0,240,255,0.04);font-size:12px;line-height:1.4;border-radius:0 6px 6px 0;cursor:pointer;animation:fadeIn .3s;text-decoration:none;color:var(--text);transition:.2s}
-@keyframes fadeIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
-.feed-item:hover,.feed-item:active{background:rgba(0,240,255,0.12);border-left-color:var(--lime)}
-.feed-item .tag{color:var(--magenta);font-size:10px;flex-shrink:0;width:42px}
+.feed{display:flex;flex-direction:column;gap:10px}
+.feed-item{display:flex;gap:10px;align-items:flex-start;padding:14px;border-left:3px solid var(--cyan);background:rgba(255,255,255,0.02);border-radius:0 8px 8px 0;font-size:13px;line-height:1.5;cursor:pointer;transition:.2s;text-decoration:none;color:var(--text)}
+.feed-item:hover{background:rgba(0,240,255,0.08);border-left-color:var(--lime);transform:translateX(4px)}
+.feed-item .tag{color:var(--magenta);font-size:10px;flex-shrink:0;width:50px;font-weight:bold}
 .feed-item .tag.habr { color: var(--lime); }
 .feed-item .tag.lenta { color: var(--magenta); }
 .feed-item .tag.nplus { color: var(--cyan); }
@@ -139,115 +178,94 @@ body::after{content:"";position:fixed;inset:0;background:radial-gradient(circle 
 .feed-item .tag.cnews { color: #ff6b6b; }
 .feed-item .tag.trv { color: #4ecdc4; }
 .feed-item .tag.gazeta { color: #ffe66d; }
-.feed-item .time{margin-left:auto;color:var(--dim);font-size:10px;flex-shrink:0;white-space:nowrap}
-.feed-loading{text-align:center;padding:20px;font-size:11px;color:var(--dim);letter-spacing:1px;animation:pulse 1.5s infinite}
+.feed-item .time{margin-left:auto;color:var(--dim);font-size:11px;flex-shrink:0;}
+.feed-loading{text-align:center;padding:30px;font-size:12px;color:var(--dim);letter-spacing:1px;animation:pulse 1.5s infinite}
 
-.term-panel{padding:0;display:flex;flex-direction:column;min-height:250px; margin-top:15px;}
-.term-head{padding:12px 16px;border-bottom:1px solid rgba(0,240,255,0.25);font-size:11px;letter-spacing:2px;color:var(--cyan);display:flex;justify-content:space-between}
-.term-log{flex:1;overflow-y:auto;padding:14px 16px;font-size:12px;line-height:1.55;max-height:30vh}
-.term-line{white-space:pre-wrap;word-break:break-word;margin-bottom:4px}
+/* СИСТЕМА */
+.term-panel{padding:0;display:flex;flex-direction:column;min-height:300px; border-color:var(--dim)}
+.term-head{padding:14px 16px;border-bottom:1px solid rgba(255,255,255,0.1);font-size:11px;letter-spacing:2px;color:var(--cyan);display:flex;justify-content:space-between;background:rgba(0,0,0,0.3)}
+.term-log{flex:1;overflow-y:auto;padding:16px;font-size:12px;line-height:1.6;max-height:40vh;background:rgba(0,0,0,0.5)}
+.term-line{white-space:pre-wrap;word-break:break-word;margin-bottom:6px}
 .term-line .prompt{color:var(--lime)}
 .term-line .err{color:var(--magenta)}
-.term-input-row{display:flex;border-top:1px solid rgba(0,240,255,0.25);padding:10px 16px;gap:8px;align-items:center;background:rgba(0,240,255,0.04)}
-.term-input-row .prompt{color:var(--lime);font-size:13px}
+.term-input-row{display:flex;border-top:1px solid rgba(255,255,255,0.1);padding:12px 16px;gap:10px;align-items:center;background:rgba(0,0,0,0.4)}
+.term-input-row .prompt{color:var(--lime);font-size:14px}
 .term-input-row input{flex:1;background:transparent;border:none;outline:none;color:var(--text);font-family:var(--font);font-size:13px;min-width:0}
 
-.setting-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px dashed rgba(0,240,255,0.15);font-size:13px;gap:10px}
+.setting-row{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid rgba(255,255,255,0.05);font-size:14px;gap:10px}
 .setting-row:last-child{border-bottom:none}
-.setting-row .k{color:var(--dim)}
-.theme-swatches{display:flex;gap:8px}
-.swatch{width:26px;height:26px;border-radius:6px;border:2px solid transparent;cursor:pointer;transition:.2s}
+.setting-row .k{color:var(--text)}
+.theme-swatches{display:flex;gap:10px}
+.swatch{width:28px;height:28px;border-radius:8px;border:2px solid transparent;cursor:pointer;transition:.2s}
 .swatch.active{border-color:#fff;box-shadow:0 0 10px currentColor}
-.switch{width:44px;height:24px;border-radius:12px;background:rgba(255,255,255,0.1);position:relative;cursor:pointer;border:1px solid rgba(0,240,255,0.3);transition:.2s;flex-shrink:0}
-.switch::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:var(--dim);transition:.2s}
+.switch{width:48px;height:26px;border-radius:14px;background:rgba(255,255,255,0.1);position:relative;cursor:pointer;border:1px solid rgba(255,255,255,0.1);transition:.2s;flex-shrink:0}
+.switch::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:var(--dim);transition:.2s}
 .switch.on{background:rgba(0,240,255,0.2);border-color:var(--cyan)}
-.switch.on::after{left:22px;background:var(--cyan);box-shadow:0 0 8px var(--cyan)}
+.switch.on::after{left:24px;background:var(--cyan);box-shadow:0 0 8px var(--cyan)}
 
-.bottom-nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:space-around;align-items:center;height:64px;padding-bottom:env(safe-area-inset-bottom);background:rgba(4,7,12,0.95);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid rgba(0,240,255,0.25);z-index:500}
-.bottom-nav .btn{width:52px;height:52px;display:grid;place-items:center;border-radius:10px;color:var(--dim);font-size:20px;cursor:pointer;transition:.2s;border:1px solid transparent}
-.bottom-nav .btn.active{color:var(--cyan);border-color:var(--cyan);box-shadow:0 0 12px rgba(0,240,255,0.45),inset 0 0 8px rgba(0,240,255,0.15)}
+/* НИЖНЕЕ МЕНЮ */
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:space-around;align-items:center;height:72px;padding-bottom:env(safe-area-inset-bottom);background:rgba(3, 5, 8, 0.95);backdrop-filter:blur(15px);-webkit-backdrop-filter:blur(15px);border-top:1px solid var(--border);z-index:500}
+.bottom-nav .btn{width:56px;height:56px;display:grid;place-items:center;border-radius:12px;color:var(--dim);font-size:22px;cursor:pointer;transition:.2s;border:1px solid transparent}
+.bottom-nav .btn.active{color:var(--cyan);background:rgba(0,240,255,0.08);border-color:rgba(0,240,255,0.3);box-shadow:0 0 15px rgba(0,240,255,0.15) inset}
+.bottom-nav .btn:active{transform:scale(0.92)}
 
-.rail{display:none}
-
-/* Модальные окна (общие) */
-.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.75);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);display:none;align-items:flex-end;justify-content:center;z-index:1000}
+/* МОДАЛКИ */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.8);backdrop-filter:blur(5px);display:none;align-items:flex-end;justify-content:center;z-index:1000}
 .modal-overlay.open{display:flex}
-.modal{width:100%;max-width:560px;background:#060b12;border:1px solid var(--cyan);border-bottom:none;border-radius:14px 14px 0 0;box-shadow:0 0 30px rgba(0,240,255,0.25);display:flex;flex-direction:column;max-height:85vh;padding-bottom:env(safe-area-inset-bottom);animation:slideUp .25s ease}
-@keyframes slideUp{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
-.modal-head{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid rgba(0,240,255,0.3);font-size:13px;letter-spacing:2px;color:var(--cyan)}
-.modal-head button{background:transparent;border:1px solid var(--dim);color:var(--dim);width:30px;height:30px;border-radius:6px;cursor:pointer;font-family:var(--font);font-size:14px}
-.modal-head button:hover{color:var(--magenta);border-color:var(--magenta)}
+.modal{width:100%;max-width:600px;background:var(--bg-panel);border:1px solid var(--border);border-bottom:none;border-radius:20px 20px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,0.5);display:flex;flex-direction:column;max-height:90vh;padding-bottom:env(safe-area-inset-bottom);animation:slideUp .3s cubic-bezier(0.16, 1, 0.3, 1)}
+@keyframes slideUp{from{transform:translateY(50px);opacity:0}to{transform:none;opacity:1}}
+.modal-head{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid rgba(255,255,255,0.1);font-size:14px;font-weight:bold;letter-spacing:1px;color:var(--cyan)}
+.modal-head button{background:rgba(255,255,255,0.05);border:none;color:var(--dim);width:32px;height:32px;border-radius:8px;cursor:pointer;font-size:16px;transition:0.2s}
+.modal-head button:hover{color:var(--magenta);background:rgba(255,43,214,0.1)}
 
-/* Чат */
-.chat-log{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;font-size:13px;min-height:200px}
-.msg{max-width:85%;padding:8px 12px;border-radius:8px;line-height:1.4;animation:fadeIn .2s}
-.msg.bot{align-self:flex-start;border:1px solid rgba(0,240,255,0.3);background:rgba(0,240,255,0.05)}
-.msg.user{align-self:flex-end;background:rgba(255,43,214,0.15);border:1px solid rgba(255,43,214,0.4)}
+/* ЧАТ */
+.chat-log{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:12px;font-size:14px;min-height:250px}
+.msg{max-width:85%;padding:12px 16px;border-radius:12px;line-height:1.5;animation:fadeIn .2s}
+.msg.bot{align-self:flex-start;border:1px solid rgba(0,240,255,0.2);background:rgba(0,240,255,0.05);border-bottom-left-radius:4px}
+.msg.user{align-self:flex-end;background:rgba(255,43,214,0.15);border:1px solid rgba(255,43,214,0.3);border-bottom-right-radius:4px}
 .msg.typing{color:var(--dim);font-style:italic}
-.chat-form{display:flex;gap:8px;padding:10px 14px;border-top:1px solid rgba(0,240,255,0.25);background:rgba(0,240,255,0.04)}
-.chat-form input{flex:1;background:transparent;border:1px solid rgba(0,240,255,0.3);border-radius:6px;padding:10px 12px;color:var(--text);font-family:var(--font);font-size:13px;outline:none;min-width:0}
-.chat-form input:focus{border-color:var(--cyan);box-shadow:0 0 8px rgba(0,240,255,0.3)}
-.chat-form button{background:rgba(0,240,255,0.15);border:1px solid var(--cyan);color:var(--cyan);padding:0 16px;border-radius:6px;cursor:pointer;font-family:var(--font);font-size:16px}
+.chat-form{display:flex;gap:10px;padding:16px 20px;border-top:1px solid rgba(255,255,255,0.1);background:rgba(0,0,0,0.2)}
+.chat-form input{flex:1;background:rgba(0,0,0,0.3);border:1px solid rgba(255,255,255,0.1);border-radius:10px;padding:12px 16px;color:var(--text);font-family:var(--font);font-size:14px;outline:none}
+.chat-form input:focus{border-color:var(--cyan)}
+.chat-form button{background:rgba(0,240,255,0.15);border:1px solid var(--cyan);color:var(--cyan);padding:0 20px;border-radius:10px;cursor:pointer;font-size:18px}
 
-/* Заметки календаря */
-#noteModal .modal { max-height: 70vh; }
-.note-body { padding: 16px; display: flex; flex-direction: column; flex: 1; gap: 12px; overflow: hidden; }
-.note-textarea { flex: 1; min-height: 150px; background: rgba(0,0,0,0.3); border: 1px solid var(--dim); border-radius: 6px; padding: 12px; color: var(--text); font-family: var(--font); font-size: 13px; outline: none; resize: none; line-height: 1.5; }
-.note-textarea:focus { border-color: var(--cyan); box-shadow: 0 0 8px rgba(0,240,255,0.3); }
-.note-actions { display: flex; justify-content: flex-end; gap: 10px; }
-.note-btn { font-family: var(--font); font-size: 12px; padding: 8px 16px; border-radius: 6px; cursor: pointer; background: transparent; border: 1px solid var(--dim); color: var(--text); transition: .2s; }
-.note-btn:hover { border-color: var(--cyan); color: var(--cyan); }
-.note-btn.delete { border-color: rgba(255,43,214,0.5); color: var(--magenta); }
-.note-btn.delete:hover { background: rgba(255,43,214,0.1); border-color: var(--magenta); }
+/* ЗАМЕТКИ */
+.note-body { padding: 20px; display: flex; flex-direction: column; flex: 1; gap: 16px; overflow: hidden; }
+.note-textarea { flex: 1; min-height: 200px; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 16px; color: var(--text); font-family: var(--font); font-size: 14px; outline: none; resize: none; line-height: 1.5; }
+.note-textarea:focus { border-color: var(--cyan); }
+.note-actions { display: flex; justify-content: flex-end; gap: 12px; }
+.note-btn { font-family: var(--font); font-size: 13px; padding: 10px 20px; border-radius: 8px; cursor: pointer; background: transparent; border: 1px solid var(--dim); color: var(--text); transition: .2s; }
 .note-btn.save { border-color: var(--cyan); color: var(--cyan); background: rgba(0,240,255,0.1); }
-.note-btn.save:hover { background: rgba(0,240,255,0.2); }
+.note-btn.delete { border-color: rgba(255,43,214,0.5); color: var(--magenta); }
 
-/* Чтение статьи */
-#articleModal .modal { max-height: 90vh; }
-.article-body { padding: 16px; flex: 1; overflow-y: auto; font-size: 14px; line-height: 1.6; color: var(--text); }
-.article-body h1, .article-body h2, .article-body h3 { color: var(--cyan); margin: 15px 0 10px; font-size: 1.2em; }
-.article-body p { margin-bottom: 12px; }
-.article-body img { max-width: 100%; height: auto; border-radius: 6px; margin: 10px 0; border: 1px solid rgba(0,240,255,0.2); }
-.article-body a { color: var(--magenta); text-decoration: underline; }
-.article-body code { background: rgba(0,240,255,0.1); padding: 2px 4px; border-radius: 4px; font-family: monospace; color: var(--lime); }
-.article-body pre { background: rgba(0,0,0,0.5); padding: 10px; border-radius: 6px; overflow-x: auto; border: 1px solid var(--dim); }
-.article-actions { padding: 12px 16px; border-top: 1px solid rgba(0,240,255,0.25); background: rgba(0,240,255,0.04); text-align: center; }
-.article-actions button { background: transparent; border: 1px solid var(--cyan); color: var(--cyan); padding: 8px 16px; border-radius: 6px; cursor: pointer; font-family: var(--font); font-size: 12px; }
-.article-actions button:hover { background: rgba(0,240,255,0.1); }
+/* СТАТЬИ */
+.article-body { padding: 20px; flex: 1; overflow-y: auto; font-size: 15px; line-height: 1.6; color: var(--text); }
+.article-body h1, .article-body h2, .article-body h3 { color: var(--cyan); margin: 20px 0 12px; }
+.article-body p { margin-bottom: 16px; }
+.article-body img { max-width: 100%; border-radius: 8px; margin: 12px 0; }
+.article-body a { color: var(--magenta); text-decoration: none; border-bottom:1px dashed var(--magenta) }
+.article-body code { background: rgba(0,240,255,0.1); padding: 2px 6px; border-radius: 4px; color: var(--lime); }
+.article-body pre { background: rgba(0,0,0,0.5); padding: 12px; border-radius: 8px; overflow-x: auto; }
+.article-actions { padding: 16px 20px; border-top: 1px solid rgba(255,255,255,0.1); text-align: center; }
+.article-actions button { background: transparent; border: 1px solid var(--cyan); color: var(--cyan); padding: 10px 20px; border-radius: 8px; cursor: pointer; font-family: var(--font); font-size: 13px; }
 
-/* Генератор звуков */
-.sound-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.sound-btn {
-  background: rgba(0,0,0,0.3); border: 1px solid var(--dim); border-radius: 8px;
-  padding: 15px 10px; text-align: center; cursor: pointer; transition: .2s;
-  color: var(--dim); font-family: var(--font); font-size: 12px;
-  display: flex; flex-direction: column; align-items: center; gap: 8px;
-}
-.sound-btn .icon { font-size: 24px; }
-.sound-btn.active {
-  border-color: var(--lime); color: var(--lime);
-  box-shadow: inset 0 0 15px rgba(182,255,59,0.15), 0 0 10px rgba(182,255,59,0.2);
-}
-.sound-btn:active { transform: scale(0.95); }
-.master-vol { margin-top: 15px; display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--dim); }
-.master-vol input { flex: 1; accent-color: var(--lime); }
+/* Скроллбары */
+::-webkit-scrollbar { width:6px; height:6px; }
+::-webkit-scrollbar-track { background:rgba(0,0,0,0.2); }
+::-webkit-scrollbar-thumb { background:rgba(0,240,255,0.2); border-radius:3px; }
+::-webkit-scrollbar-thumb:hover { background:rgba(0,240,255,0.4); }
 
-@media (min-width:700px){ .views{overflow-y:auto} }
+/* ПК Версия */
 @media (min-width:900px){
-  body{overflow:hidden;height:100vh}
-  .app{height:100vh}
-  .content{display:grid;grid-template-columns:72px 1fr;grid-template-rows:1fr;gap:14px;padding:14px;padding-bottom:14px;overflow:hidden}
-  .views{overflow-y:auto;min-height:0}
-  .rail{display:flex;flex-direction:column;gap:14px;align-items:center;padding:14px 0;border:1px solid rgba(0,240,255,0.2);border-radius:10px;background:var(--bg-panel);backdrop-filter:blur(6px)}
-  .rail .btn{width:42px;height:42px;display:grid;place-items:center;border:1px solid rgba(0,240,255,0.25);border-radius:8px;color:var(--dim);cursor:pointer;transition:.25s;font-size:18px}
-  .rail .btn:hover,.rail .btn.active{color:var(--cyan);border-color:var(--cyan);box-shadow:0 0 12px rgba(0,240,255,0.45),inset 0 0 8px rgba(0,240,255,0.15)}
-  #view-overview.active{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-  #view-settings.active{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
-  #view-settings .settings-panel{grid-column: 1 / 2;}
-  #view-settings .term-panel{grid-column: 2 / 3; margin-top:0;}
-  .bottom-nav{display:none}
-  .modal-overlay{align-items:center}
-  .modal{border-radius:14px;border-bottom:1px solid var(--cyan);max-height:85vh}
+  #view-overview.active { display:grid; grid-template-columns:1fr 1fr; gap:20px; align-content:start; }
+  #view-overview .panel:nth-child(3) { grid-column:1 / -1; }
+  #view-overview .panel:nth-child(4) { grid-column:1 / -1; }
+  #view-settings.active { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+  #view-settings .settings-panel { grid-column:1 / 2; }
+  #view-settings .term-panel { grid-column:2 / 3; margin-top:0; }
+  .modal-overlay { align-items:center; }
+  .modal { border-radius:16px; border-bottom:1px solid var(--border); max-height:85vh; }
+  .bottom-nav { justify-content: center; gap: 40px; }
 }
 </style>
 </head>
@@ -263,63 +281,65 @@ body::after{content:"";position:fixed;inset:0;background:radial-gradient(circle 
 <div class="app">
   <header class="topbar">
     <div class="logo"><span class="dot"></span>CYBERSPACE</div>
-    <div class="topbar-right"><span id="clock">--:--:--</span></div>
+    <div id="clock">--:--:--</div>
   </header>
 
   <main class="content">
-    <aside class="rail">
-      <div class="btn active" data-view="overview" title="Обзор">◈</div>
-      <div class="btn" data-view="news" title="Новости">≣</div>
-      <div class="btn" data-view="calendar" title="Календарь">▦</div>
-      <div class="btn" data-view="ambient" title="Звуки">🎛</div>
-      <div class="btn" data-view="game" title="Игра">🎮</div>
-      <div class="btn" data-view="settings" title="Система">⚙</div>
-    </aside>
-
     <div class="views">
 
       <!-- ОБЗОР -->
       <section class="view active" id="view-overview">
-        <section class="panel">
-          <div class="panel-title"><span class="lbl">Weather</span></div>
-          <div class="weather-box" id="weatherBox">
-            <div>
-              <div class="weather-temp" id="wTemp">--°</div>
-              <div class="weather-desc" id="wDesc">загрузка...</div>
-              <div class="weather-city" id="wCity">определение...</div>
+        
+        <div class="dashboard-row">
+          <section class="panel">
+            <div class="panel-title"><span class="lbl">Погода</span></div>
+            <div class="panel-content">
+              <div class="weather-main" id="weatherBox">
+                <div>
+                  <div class="weather-temp" id="wTemp">--°</div>
+                  <div class="weather-desc" id="wDesc">загрузка...</div>
+                  <div class="weather-city" id="wCity">определение...</div>
+                </div>
+                <div class="weather-icon" id="wIcon">⏳</div>
+              </div>
             </div>
-            <div class="weather-icon" id="wIcon">⏳</div>
-          </div>
-        </section>
+          </section>
+
+          <section class="panel">
+            <div class="panel-title"><span class="lbl">Валюты</span><button class="action" id="refreshFinance">↻</button></div>
+            <div class="panel-content">
+              <div class="finance-rates">
+                <div class="finance-item"><span class="k">USD/RUB</span><span class="v" id="valUsd">--</span></div>
+                <div class="finance-item"><span class="k">EUR/RUB</span><span class="v" id="valEur">--</span></div>
+                <div class="finance-item"><span class="k">BTC/USD</span><span class="v" id="valBtc">--</span></div>
+                <div class="finance-item"><span class="k">ETH/USD</span><span class="v" id="valEth">--</span></div>
+              </div>
+            </div>
+          </section>
+        </div>
 
         <section class="panel">
-          <div class="panel-title"><span class="lbl">AI Assistant</span></div>
-          <div class="bot-single" id="aiBotBtn">
-            <div class="avatar">◉</div>
-            <div class="info">
-              <div class="name">SENTINEL</div>
-              <div class="status">● готов к диалогу</div>
+          <div class="panel-title"><span class="lbl">ИИ-Помощник</span></div>
+          <div class="panel-content">
+            <div class="bot-btn" id="aiBotBtn">
+              <div class="bot-avatar">◉</div>
+              <div class="bot-info">
+                <div class="bot-name">SENTINEL</div>
+                <div class="bot-status">готов к диалогу</div>
+              </div>
             </div>
           </div>
         </section>
 
         <section class="panel">
-          <div class="panel-title"><span class="lbl">Market</span><button class="action" id="refreshFinance">обновить</button></div>
-          <div class="finance-rates" id="financeInfo">
-            <div class="finance-item"><span class="k">USD/RUB</span><span class="v" id="valUsd">--</span></div>
-            <div class="finance-item"><span class="k">EUR/RUB</span><span class="v" id="valEur">--</span></div>
-            <div class="finance-item"><span class="k">BTC/USD</span><span class="v" id="valBtc">--</span></div>
-            <div class="finance-item"><span class="k">ETH/USD</span><span class="v" id="valEth">--</span></div>
+          <div class="panel-title"><span class="lbl">Задачи</span></div>
+          <div class="panel-content">
+            <form class="todo-input-row" id="todoForm">
+              <input type="text" id="todoInput" placeholder="Что нужно сделать?" autocomplete="off">
+              <button type="submit">+</button>
+            </form>
+            <div class="todo-list" id="todoList"></div>
           </div>
-        </section>
-
-        <section class="panel" style="grid-column: 1 / -1;">
-          <div class="panel-title"><span class="lbl">Tasks // TODO</span></div>
-          <form class="todo-input-row" id="todoForm">
-            <input type="text" id="todoInput" placeholder="Новая задача..." autocomplete="off">
-            <button type="submit">+</button>
-          </form>
-          <div class="todo-list" id="todoList"></div>
         </section>
       </section>
 
@@ -327,62 +347,26 @@ body::after{content:"";position:fixed;inset:0;background:radial-gradient(circle 
       <section class="view" id="view-news">
         <section class="panel">
           <div class="panel-title">
-            <span class="lbl">Browser // Live Feed</span>
+            <span class="lbl">Новости</span>
             <button class="action" id="refreshFeed">RSS ↻</button>
           </div>
-          <div class="feed" id="feedBox"><div class="feed-loading">СИНХРОНИЗАЦИЯ С СЕТЬЮ...</div></div>
+          <div class="panel-content">
+            <div class="feed" id="feedBox"><div class="feed-loading">СИНХРОНИЗАЦИЯ...</div></div>
+          </div>
         </section>
       </section>
 
       <!-- КАЛЕНДАРЬ -->
       <section class="view" id="view-calendar">
         <section class="panel">
-          <div class="panel-title"><span class="lbl">Calendar // Notes</span></div>
-          <div class="cal-header">
-            <button class="cal-btn" id="prevMonth">◀</button>
-            <div class="cal-title" id="calTitle">Месяц</div>
-            <button class="cal-btn" id="nextMonth">▶</button>
-          </div>
-          <div class="cal-grid" id="calGrid"></div>
-        </section>
-      </section>
-
-      <!-- ГЕНЕРАТОР ЗВУКОВ -->
-      <section class="view" id="view-ambient">
-        <section class="panel">
-          <div class="panel-title"><span class="lbl">Ambient Generator</span></div>
-          <p style="font-size:11px; color:var(--dim); margin-bottom:15px;">Нажми на кнопку, чтобы включить или выключить звук. Можно включать несколько одновременно.</p>
-          
-          <div class="sound-grid">
-            <div class="sound-btn" data-sound="rain">
-              <span class="icon">🌧</span>
-              <span>Дождь</span>
+          <div class="panel-title"><span class="lbl">Календарь</span></div>
+          <div class="panel-content">
+            <div class="cal-header">
+              <button class="cal-btn" id="prevMonth">◀</button>
+              <div class="cal-title" id="calTitle">Месяц</div>
+              <button class="cal-btn" id="nextMonth">▶</button>
             </div>
-            <div class="sound-btn" data-sound="space">
-              <span class="icon">🚀</span>
-              <span>Космос</span>
-            </div>
-            <div class="sound-btn" data-sound="wind">
-              <span class="icon">🌬</span>
-              <span>Ветер</span>
-            </div>
-            <div class="sound-btn" data-sound="fire">
-              <span class="icon">🔥</span>
-              <span>Костёр</span>
-            </div>
-            <div class="sound-btn" data-sound="server">
-              <span class="icon">🎛</span>
-              <span>Гул сервера</span>
-            </div>
-            <div class="sound-btn" data-sound="night">
-              <span class="icon">🌌</span>
-              <span>Ночной город</span>
-            </div>
-          </div>
-
-          <div class="master-vol">
-            <span>🔈 Громкость:</span>
-            <input type="range" id="masterVol" min="0" max="100" value="50">
+            <div class="cal-grid" id="calGrid"></div>
           </div>
         </section>
       </section>
@@ -390,57 +374,64 @@ body::after{content:"";position:fixed;inset:0;background:radial-gradient(circle 
       <!-- ИГРА -->
       <section class="view" id="view-game">
         <section class="panel">
-          <div class="panel-title"><span class="lbl">Reaction Test</span></div>
-          <div class="game-area">
-            <p style="font-size:12px; color:var(--dim); text-align:center;">Нажмите "СТАРТ", дождитесь зеленого цвета и жмите как можно быстрее!</p>
-            <button id="reactionBtn">НАЧАТЬ</button>
-            <div id="gameResult" style="font-size:14px; color:var(--lime); height:20px;"></div>
+          <div class="panel-title"><span class="lbl">Тест реакции</span></div>
+          <div class="panel-content">
+            <div class="game-area">
+              <p style="font-size:12px; color:var(--dim); text-align:center;">Нажмите "НАЧАТЬ", дождитесь зеленого цвета и жмите как можно быстрее!</p>
+              <button id="reactionBtn">НАЧАТЬ</button>
+              <div id="gameResult" style="font-size:14px; color:var(--lime); height:20px;"></div>
+            </div>
           </div>
-          <div class="panel-title" style="margin-top:20px"><span class="lbl">Leaderboard</span><button class="action" id="clearLeaderboard">сброс</button></div>
-          <table class="leaderboard">
-            <thead><tr><th>#</th><th>Время</th><th>Дата</th></tr></thead>
-            <tbody id="leaderboardBody"></tbody>
-          </table>
+          
+          <div class="panel-title" style="margin-top:16px; border-top:1px solid rgba(0,240,255,0.1);"><span class="lbl">Таблица лидеров</span><button class="action" id="clearLeaderboard">сброс</button></div>
+          <div class="panel-content">
+            <table class="leaderboard">
+              <thead><tr><th>#</th><th>Время</th><th>Дата</th></tr></thead>
+              <tbody id="leaderboardBody"></tbody>
+            </table>
+          </div>
         </section>
       </section>
 
-      <!-- СИСТЕМА -->
+      <!-- СИСТЕМА (НАСТРОЙКИ + ТЕРМИНАЛ) -->
       <section class="view" id="view-settings">
         <section class="panel settings-panel">
-          <div class="panel-title"><span class="lbl">System Settings</span></div>
-          <div class="setting-row">
-            <span class="k">Тема</span>
-            <div class="theme-swatches" id="themeSwatches">
-              <div class="swatch active" data-color="#00f0ff" style="background:#00f0ff;color:#00f0ff"></div>
-              <div class="swatch" data-color="#ff2bd6" style="background:#ff2bd6;color:#ff2bd6"></div>
-              <div class="swatch" data-color="#b6ff3b" style="background:#b6ff3b;color:#b6ff3b"></div>
-              <div class="swatch" data-color="#ff9f1c" style="background:#ff9f1c;color:#ff9f1c"></div>
+          <div class="panel-title"><span class="lbl">Настройки</span></div>
+          <div class="panel-content">
+            <div class="setting-row">
+              <span class="k">Цветовая тема</span>
+              <div class="theme-swatches" id="themeSwatches">
+                <div class="swatch active" data-color="#00f0ff" style="background:#00f0ff;color:#00f0ff"></div>
+                <div class="swatch" data-color="#ff2bd6" style="background:#ff2bd6;color:#ff2bd6"></div>
+                <div class="swatch" data-color="#b6ff3b" style="background:#b6ff3b;color:#b6ff3b"></div>
+                <div class="swatch" data-color="#ff9f1c" style="background:#ff9f1c;color:#ff9f1c"></div>
+              </div>
             </div>
-          </div>
-          <div class="setting-row">
-            <span class="k">Сканлайны</span>
-            <div class="switch on" id="swScan"></div>
-          </div>
-          <div class="setting-row">
-            <span class="k">Звук интерфейса</span>
-            <div class="switch on" id="swSound"></div>
-          </div>
-          <div class="setting-row" id="installRow" style="display:none">
-            <span class="k">Установить приложение</span>
-            <button class="action" id="installBtn">установить</button>
-          </div>
-          <div class="setting-row">
-            <span class="k">PWA статус</span>
-            <span id="pwaStatus" style="font-size:11px;color:var(--dim)">проверка…</span>
-          </div>
-          <div class="setting-row" style="border-bottom:1px dashed rgba(255,43,214,0.3); margin-bottom:10px;">
-            <span class="k" style="color:var(--magenta)">Принудительное обновление</span>
-            <button class="action" id="forceUpdateBtn" style="color:var(--magenta);border-color:var(--magenta);">сбросить кэш</button>
+            <div class="setting-row">
+              <span class="k">Эффект сканлайнов</span>
+              <div class="switch on" id="swScan"></div>
+            </div>
+            <div class="setting-row">
+              <span class="k">Звуки интерфейса</span>
+              <div class="switch on" id="swSound"></div>
+            </div>
+            <div class="setting-row" id="installRow" style="display:none">
+              <span class="k">Установить на экран</span>
+              <button class="action" id="installBtn">установить</button>
+            </div>
+            <div class="setting-row">
+              <span class="k">PWA статус</span>
+              <span id="pwaStatus" style="font-size:12px;color:var(--lime)">проверка…</span>
+            </div>
+            <div class="setting-row" style="border-bottom:1px dashed rgba(255,43,214,0.3); margin-top:10px; padding-top:20px;">
+              <span class="k" style="color:var(--magenta)">Сброс кэша</span>
+              <button class="action" id="forceUpdateBtn" style="color:var(--magenta);border-color:var(--magenta);">обновить</button>
+            </div>
           </div>
         </section>
 
         <section class="panel term-panel">
-          <div class="term-head"><span>TERMINAL // NODE-01</span><span id="termStatus">● ready</span></div>
+          <div class="term-head"><span>ТЕРМИНАЛ // УЗЕЛ-01</span><span id="termStatus">● готов</span></div>
           <div class="term-log" id="termLog"></div>
           <form class="term-input-row" id="termForm">
             <span class="prompt">❯</span>
@@ -456,8 +447,7 @@ body::after{content:"";position:fixed;inset:0;background:radial-gradient(circle 
     <div class="btn active" data-view="overview">◈</div>
     <div class="btn" data-view="news">≣</div>
     <div class="btn" data-view="calendar">▦</div>
-    <div class="btn" data-view="ambient">🎛</div>
-    <div class="btn" data-view="game">🎮</div>
+    <div class="btn" data-view="game">↯</div>
     <div class="btn" data-view="settings">⚙</div>
   </nav>
 </div>
@@ -471,7 +461,7 @@ body::after{content:"";position:fixed;inset:0;background:radial-gradient(circle 
     </div>
     <div class="chat-log" id="chatLog"></div>
     <form class="chat-form" id="chatForm">
-      <input id="chatInput" placeholder="задай вопрос..." autocomplete="off">
+      <input id="chatInput" placeholder="Задай вопрос..." autocomplete="off">
       <button type="submit">→</button>
     </form>
   </div>
@@ -503,7 +493,7 @@ body::after{content:"";position:fixed;inset:0;background:radial-gradient(circle 
     </div>
     <div class="article-body" id="articleContent"></div>
     <div class="article-actions">
-      <button id="openOriginalBtn">Открыть оригинал</button>
+      <button id="openOriginalBtn">Открыть в браузере</button>
     </div>
   </div>
 </div>
@@ -538,7 +528,7 @@ const matrixInterval = setInterval(matrix, 50);
 setTimeout(() => {
   document.getElementById('splash').classList.add('hidden');
   setTimeout(() => clearInterval(matrixInterval), 1000);
-}, 2500);
+}, 2000);
 
 // ============ НАВИГАЦИЯ И ИСТОРИЯ ============
 history.replaceState({ screen: 'overview' }, '', '');
@@ -554,14 +544,13 @@ window.addEventListener('popstate', (e) => {
     setView('overview', true);
   }
 });
-
 function setView(name, fromHistory = false) {
   document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + name));
-  document.querySelectorAll('.bottom-nav .btn, .rail .btn').forEach(b => b.classList.toggle('active', b.dataset.view === name));
+  document.querySelectorAll('.bottom-nav .btn').forEach(b => b.classList.toggle('active', b.dataset.view === name));
   if (!fromHistory && name !== 'overview') pushHistory('view-' + name);
   beep(650, 0.04);
 }
-document.querySelectorAll('.bottom-nav .btn, .rail .btn').forEach(btn => {
+document.querySelectorAll('.bottom-nav .btn').forEach(btn => {
   btn.addEventListener('click', () => setView(btn.dataset.view));
 });
 
@@ -825,127 +814,6 @@ async function loadRSS() {
 }
 document.getElementById('refreshFeed').addEventListener('click', loadRSS); loadRSS();
 
-// ============ ГЕНЕРАТОР ЗВУКОВ (Web Audio API) ============
-let ambientCtx = null, masterGain = null;
-const activeSounds = { rain: false, space: false, wind: false, fire: false, server: false, night: false };
-
-function initAmbientAudio() {
-  if (!ambientCtx) {
-    ambientCtx = new (window.AudioContext || window.webkitAudioContext)();
-    masterGain = ambientCtx.createGain();
-    masterGain.gain.value = 0.5;
-    masterGain.connect(ambientCtx.destination);
-  }
-  if (ambientCtx.state === 'suspended') ambientCtx.resume();
-}
-
-function createNoiseBuffer() {
-  const bufferSize = ambientCtx.sampleRate * 2;
-  const buffer = ambientCtx.createBuffer(1, bufferSize, ambientCtx.sampleRate);
-  const data = buffer.getChannelData(0);
-  for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
-  return buffer;
-}
-
-const soundNodes = {};
-
-function toggleSound(type, btn) {
-  initAmbientAudio();
-  if (activeSounds[type]) {
-    // Выключаем
-    if (soundNodes[type]) {
-      if (soundNodes[type].source) soundNodes[type].source.stop();
-      if (soundNodes[type].osc) soundNodes[type].osc.stop();
-      if (soundNodes[type].lfo) soundNodes[type].lfo.stop();
-      soundNodes[type] = null;
-    }
-    activeSounds[type] = false;
-    btn.classList.remove('active');
-  } else {
-    // Включаем
-    const noiseBuffer = createNoiseBuffer();
-    const nodes = {};
-
-    if (type === 'rain') {
-      nodes.source = ambientCtx.createBufferSource();
-      nodes.source.buffer = noiseBuffer; nodes.source.loop = true;
-      const filter = ambientCtx.createBiquadFilter();
-      filter.type = 'bandpass'; filter.frequency.value = 4000; filter.Q.value = 0.5;
-      nodes.source.connect(filter); filter.connect(masterGain);
-      nodes.source.start();
-    } 
-    else if (type === 'wind') {
-      nodes.source = ambientCtx.createBufferSource();
-      nodes.source.buffer = noiseBuffer; nodes.source.loop = true;
-      const filter = ambientCtx.createBiquadFilter();
-      filter.type = 'lowpass'; filter.frequency.value = 400;
-      nodes.lfo = ambientCtx.createOscillator(); nodes.lfo.type = 'sine'; nodes.lfo.frequency.value = 0.2;
-      const lfoGain = ambientCtx.createGain(); lfoGain.gain.value = 200;
-      nodes.lfo.connect(lfoGain); lfoGain.connect(filter.frequency);
-      nodes.lfo.start();
-      nodes.source.connect(filter); filter.connect(masterGain);
-      nodes.source.start();
-    }
-    else if (type === 'space') {
-      nodes.osc = ambientCtx.createOscillator(); nodes.osc.type = 'sine'; nodes.osc.frequency.value = 55;
-      nodes.osc2 = ambientCtx.createOscillator(); nodes.osc2.type = 'sine'; nodes.osc2.frequency.value = 55.5;
-      const gain = ambientCtx.createGain(); gain.gain.value = 0.5;
-      nodes.osc.connect(gain); nodes.osc2.connect(gain); gain.connect(masterGain);
-      nodes.osc.start(); nodes.osc2.start();
-    }
-    else if (type === 'fire') {
-      nodes.source = ambientCtx.createBufferSource();
-      nodes.source.buffer = noiseBuffer; nodes.source.loop = true;
-      const filter = ambientCtx.createBiquadFilter();
-      filter.type = 'lowpass'; filter.frequency.value = 800;
-      nodes.source.connect(filter); filter.connect(masterGain);
-      nodes.source.start();
-      // Имитация треска
-      nodes.crackle = setInterval(() => {
-        if (!activeSounds.fire) return;
-        const g = ambientCtx.createGain();
-        g.gain.setValueAtTime(Math.random() * 0.3, ambientCtx.currentTime);
-        g.gain.exponentialRampToValueAtTime(0.001, ambientCtx.currentTime + 0.05);
-        const osc = ambientCtx.createOscillator(); osc.type = 'square'; osc.frequency.value = 100 + Math.random() * 500;
-        osc.connect(g); g.connect(masterGain); osc.start(); osc.stop(ambientCtx.currentTime + 0.05);
-      }, 150);
-    }
-    else if (type === 'server') {
-      nodes.osc = ambientCtx.createOscillator(); nodes.osc.type = 'sawtooth'; nodes.osc.frequency.value = 60;
-      const filter = ambientCtx.createBiquadFilter(); filter.type = 'lowpass'; filter.frequency.value = 200;
-      nodes.osc.connect(filter); filter.connect(masterGain); nodes.osc.start();
-    }
-    else if (type === 'night') {
-      nodes.source = ambientCtx.createBufferSource();
-      nodes.source.buffer = noiseBuffer; nodes.source.loop = true;
-      const filter = ambientCtx.createBiquadFilter(); filter.type = 'lowpass'; filter.frequency.value = 300;
-      const gain = ambientCtx.createGain(); gain.gain.value = 0.3;
-      nodes.source.connect(filter); filter.connect(gain); gain.connect(masterGain); nodes.source.start();
-      // Гудки машин
-      nodes.honk = setInterval(() => {
-        if (!activeSounds.night) return;
-        const g = ambientCtx.createGain();
-        g.gain.setValueAtTime(0.1, ambientCtx.currentTime);
-        g.gain.exponentialRampToValueAtTime(0.001, ambientCtx.currentTime + 0.8);
-        const osc = ambientCtx.createOscillator(); osc.type = 'sine'; osc.frequency.value = 300 + Math.random() * 200;
-        osc.connect(g); g.connect(masterGain); osc.start(); osc.stop(ambientCtx.currentTime + 0.8);
-      }, 5000);
-    }
-
-    soundNodes[type] = nodes;
-    activeSounds[type] = true;
-    btn.classList.add('active');
-  }
-}
-
-document.querySelectorAll('.sound-btn').forEach(btn => {
-  btn.addEventListener('click', () => toggleSound(btn.dataset.sound, btn));
-});
-
-document.getElementById('masterVol').addEventListener('input', (e) => {
-  if (masterGain) masterGain.gain.value = e.target.value / 100;
-});
-
 // ============ ТЕРМИНАЛ ============
 const termLog = document.getElementById('termLog'), termInput = document.getElementById('termInput');
 function termPrint(text, cls = '') {
@@ -953,7 +821,7 @@ function termPrint(text, cls = '') {
   if (cls) line.innerHTML = `<span class="${cls}">${text}</span>`; else line.textContent = text;
   termLog.appendChild(line); termLog.scrollTop = termLog.scrollHeight;
 }
-termPrint('CYBERSPACE Terminal v3.3 — инициализация...');
+termPrint('ТЕРМИНАЛ CYBERSPACE v4.5 — инициализация...');
 termPrint('Введи "help" для списка команд.');
 function runCommand(raw) {
   const parts = raw.trim().split(/\s+/), cmd = (parts[0] || '').toLowerCase(), arg = parts.slice(1).join(' ');
@@ -1035,4 +903,4 @@ document.addEventListener('keydown', e => {
 });
 </script>
 </body>
-  </html>
+</html>
