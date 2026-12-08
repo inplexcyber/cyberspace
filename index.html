@@ -4,10 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#04070c">
-<meta name="description" content="Личное киберпространство — дашборд">
-<title>CYBERSPACE // v3.0</title>
+<title>CYBERSPACE // v3.2</title>
 
-<!-- PWA -->
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="apple-touch-icon" href="icon.svg">
@@ -17,6 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="Cyberspace">
 
 <style>
+/* ... (все стили остаются прежними, добавляются новые для радио) ... */
 :root{
   --bg:#04070c;
   --bg-panel:rgba(10,18,28,0.72);
@@ -40,7 +39,6 @@ body::after{content:"";position:fixed;inset:0;background:radial-gradient(circle 
 .scanlines.off{display:none}
 @keyframes scanmove{from{background-position-y:0}to{background-position-y:100px}}
 
-/* ЗАСТАВКА (SPLASH) */
 #splash {
   position: fixed; inset: 0; background: #000; z-index: 9999;
   display: flex; align-items: center; justify-content: center;
@@ -56,7 +54,6 @@ body::after{content:"";position:fixed;inset:0;background:radial-gradient(circle 
 }
 
 .app{position:relative;z-index:1;min-height:100dvh;display:flex;flex-direction:column}
-
 .topbar{display:flex;align-items:center;justify-content:space-between;padding:0 14px;height:52px;border-bottom:1px solid rgba(0,240,255,0.25);background:linear-gradient(180deg,rgba(0,240,255,0.06),transparent);padding-top:env(safe-area-inset-top)}
 .logo{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:2px;font-size:14px;color:var(--cyan);text-shadow:0 0 8px rgba(0,240,255,0.7)}
 .logo .dot{width:9px;height:9px;border-radius:50%;background:var(--lime);box-shadow:0 0 10px var(--lime);animation:pulse 1.6s ease-in-out infinite}
@@ -79,6 +76,7 @@ body::after{content:"";position:fixed;inset:0;background:radial-gradient(circle 
 .panel-title .action{font-size:10px;color:var(--dim);cursor:pointer;border:1px solid var(--dim);border-radius:4px;padding:3px 8px;background:transparent;font-family:var(--font);transition:.2s}
 .panel-title .action:active,.panel-title .action:hover{color:var(--cyan);border-color:var(--cyan);box-shadow:0 0 8px rgba(0,240,255,0.35)}
 
+/* ... (стили для погоды, бота, TODO, календаря, игры, ленты, терминала, настроек) ... */
 /* Погода */
 .weather-box{display:flex;align-items:center;justify-content:space-between;}
 .weather-temp{font-size:32px;font-weight:700;color:var(--lime);text-shadow:0 0 10px rgba(182,255,59,0.5);}
@@ -119,19 +117,11 @@ body::after{content:"";position:fixed;inset:0;background:radial-gradient(circle 
 .cal-day.empty { border: none; cursor: default; }
 .cal-day.has-note::after { content: ''; position: absolute; bottom: 4px; width: 5px; height: 5px; background: var(--magenta); border-radius: 50%; box-shadow: 0 0 5px var(--magenta); }
 
-/* Валюта (компактная) */
+/* Валюта */
 .finance-rates { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .finance-item { background: rgba(0,240,255,0.05); border: 1px solid rgba(0,240,255,0.2); border-radius: 6px; padding: 8px; text-align: center; }
 .finance-item .k { font-size: 10px; color: var(--dim); display: block; margin-bottom: 4px; }
 .finance-item .v { font-size: 14px; font-weight: bold; color: var(--cyan); text-shadow: 0 0 5px rgba(0,240,255,0.4); }
-
-/* Радио */
-.radio-box { display: flex; flex-direction: column; gap: 10px; }
-#radioVisualizer { width: 100%; height: 40px; background: rgba(0,0,0,0.3); border-radius: 6px; border: 1px solid var(--dim); }
-.radio-controls { display: flex; align-items: center; justify-content: space-between; }
-.radio-btn { background: rgba(0,240,255,0.15); border: 1px solid var(--cyan); color: var(--cyan); padding: 8px 16px; border-radius: 6px; cursor: pointer; font-family: var(--font); font-weight: bold; font-size: 12px; }
-.radio-btn:hover { background: rgba(0,240,255,0.3); }
-.radio-station { font-size: 11px; color: var(--dim); }
 
 /* Игра */
 .game-area { display: flex; flex-direction: column; align-items: center; gap: 15px; padding: 20px 0; }
@@ -241,6 +231,15 @@ body::after{content:"";position:fixed;inset:0;background:radial-gradient(circle 
 .article-actions button { background: transparent; border: 1px solid var(--cyan); color: var(--cyan); padding: 8px 16px; border-radius: 6px; cursor: pointer; font-family: var(--font); font-size: 12px; }
 .article-actions button:hover { background: rgba(0,240,255,0.1); }
 
+/* Стили для радио */
+.radio-player { display: flex; flex-direction: column; gap: 10px; }
+#radioVisualizer { width: 100%; height: 40px; background: rgba(0,0,0,0.3); border-radius: 6px; border: 1px solid var(--dim); }
+.radio-controls { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.radio-select { background: rgba(0,0,0,0.5); border: 1px solid var(--dim); color: var(--text); font-family: var(--font); font-size: 11px; padding: 6px; border-radius: 4px; flex: 1; min-width: 120px; }
+.radio-btn { background: rgba(0,240,255,0.15); border: 1px solid var(--cyan); color: var(--cyan); padding: 8px 16px; border-radius: 6px; cursor: pointer; font-family: var(--font); font-weight: bold; font-size: 12px; }
+.radio-btn:hover { background: rgba(0,240,255,0.3); }
+.radio-station-name { font-size: 11px; color: var(--lime); text-align: center; margin-top: 5px; }
+
 @media (min-width:700px){ .views{overflow-y:auto} }
 @media (min-width:900px){
   body{overflow:hidden;height:100vh}
@@ -250,13 +249,10 @@ body::after{content:"";position:fixed;inset:0;background:radial-gradient(circle 
   .rail{display:flex;flex-direction:column;gap:14px;align-items:center;padding:14px 0;border:1px solid rgba(0,240,255,0.2);border-radius:10px;background:var(--bg-panel);backdrop-filter:blur(6px)}
   .rail .btn{width:42px;height:42px;display:grid;place-items:center;border:1px solid rgba(0,240,255,0.25);border-radius:8px;color:var(--dim);cursor:pointer;transition:.25s;font-size:18px}
   .rail .btn:hover,.rail .btn.active{color:var(--cyan);border-color:var(--cyan);box-shadow:0 0 12px rgba(0,240,255,0.45),inset 0 0 8px rgba(0,240,255,0.15)}
-  
   #view-overview.active{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-  
   #view-settings.active{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
   #view-settings .settings-panel{grid-column: 1 / 2;}
   #view-settings .term-panel{grid-column: 2 / 3; margin-top:0;}
-
   .bottom-nav{display:none}
   .modal-overlay{align-items:center}
   .modal{border-radius:14px;border-bottom:1px solid var(--cyan);max-height:85vh}
@@ -264,34 +260,30 @@ body::after{content:"";position:fixed;inset:0;background:radial-gradient(circle 
 </style>
 </head>
 <body>
-
-<!-- ЗАСТАВКА -->
+<!-- ... (заставка и разметка остаются прежними) ... -->
 <div id="splash">
   <canvas id="matrixCanvas"></canvas>
   <div class="splash-content">CYBERSPACE</div>
 </div>
-
 <div class="scanlines" id="scanlines"></div>
-
 <div class="app">
   <header class="topbar">
     <div class="logo"><span class="dot"></span>CYBERSPACE</div>
     <div class="topbar-right"><span id="clock">--:--:--</span></div>
   </header>
-
   <main class="content">
     <aside class="rail">
       <div class="btn active" data-view="overview" title="Обзор">◈</div>
       <div class="btn" data-view="news" title="Новости">≣</div>
       <div class="btn" data-view="calendar" title="Календарь">▦</div>
+      <div class="btn" data-view="media" title="Медиа">♫</div> <!-- Новая иконка -->
       <div class="btn" data-view="game" title="Игра">🎮</div>
       <div class="btn" data-view="settings" title="Система">⚙</div>
     </aside>
-
     <div class="views">
-
-      <!-- ОБЗОР -->
+      <!-- ... (вкладки overview, news, calendar, game, settings) ... -->
       <section class="view active" id="view-overview">
+        <!-- ... (погода, бот, валюта, todo) ... -->
         <section class="panel">
           <div class="panel-title"><span class="lbl">Weather</span></div>
           <div class="weather-box" id="weatherBox">
@@ -303,7 +295,6 @@ body::after{content:"";position:fixed;inset:0;background:radial-gradient(circle 
             <div class="weather-icon" id="wIcon">⏳</div>
           </div>
         </section>
-
         <section class="panel">
           <div class="panel-title"><span class="lbl">AI Assistant</span></div>
           <div class="bot-single" id="aiBotBtn">
@@ -314,7 +305,6 @@ body::after{content:"";position:fixed;inset:0;background:radial-gradient(circle 
             </div>
           </div>
         </section>
-
         <section class="panel">
           <div class="panel-title"><span class="lbl">Market</span><button class="action" id="refreshFinance">обновить</button></div>
           <div class="finance-rates" id="financeInfo">
@@ -324,19 +314,6 @@ body::after{content:"";position:fixed;inset:0;background:radial-gradient(circle 
             <div class="finance-item"><span class="k">ETH/USD</span><span class="v" id="valEth">--</span></div>
           </div>
         </section>
-
-        <section class="panel">
-          <div class="panel-title"><span class="lbl">Cyber Radio</span></div>
-          <div class="radio-box">
-            <canvas id="radioVisualizer"></canvas>
-            <div class="radio-controls">
-              <span class="radio-station">SomaFM // Groove Salad</span>
-              <button class="radio-btn" id="radioBtn">▶ PLAY</button>
-            </div>
-            <audio id="radioAudio" src="https://ice1.somafm.com/groovesalad-128-mp3" crossorigin="anonymous"></audio>
-          </div>
-        </section>
-
         <section class="panel" style="grid-column: 1 / -1;">
           <div class="panel-title"><span class="lbl">Tasks // TODO</span></div>
           <form class="todo-input-row" id="todoForm">
@@ -346,8 +323,6 @@ body::after{content:"";position:fixed;inset:0;background:radial-gradient(circle 
           <div class="todo-list" id="todoList"></div>
         </section>
       </section>
-
-      <!-- НОВОСТИ -->
       <section class="view" id="view-news">
         <section class="panel">
           <div class="panel-title">
@@ -357,8 +332,6 @@ body::after{content:"";position:fixed;inset:0;background:radial-gradient(circle 
           <div class="feed" id="feedBox"><div class="feed-loading">СИНХРОНИЗАЦИЯ С СЕТЬЮ...</div></div>
         </section>
       </section>
-
-      <!-- КАЛЕНДАРЬ -->
       <section class="view" id="view-calendar">
         <section class="panel">
           <div class="panel-title"><span class="lbl">Calendar // Notes</span></div>
@@ -370,9 +343,29 @@ body::after{content:"";position:fixed;inset:0;background:radial-gradient(circle 
           <div class="cal-grid" id="calGrid"></div>
         </section>
       </section>
-
-      <!-- ИГРА -->
+      <!-- НОВАЯ ВКЛАДКА МЕДИА -->
+      <section class="view" id="view-media">
+        <section class="panel">
+          <div class="panel-title"><span class="lbl">Cyber Radio</span></div>
+          <div class="radio-player">
+            <canvas id="radioVisualizer"></canvas>
+            <div class="radio-controls">
+              <select id="radioSelect" class="radio-select">
+                <option value="https://live-radio01.mediahubaustralia.com/2TJW/mp3/">ABC Classic (AU)</option>
+                <option value="https://sbsau.rastamedia.com.au/sbs/mp3">SBS News (AU)</option>
+                <option value="https://3rrr.waaave.com/stream/3rrr">3RRR (AU)</option>
+                <option value="https://live-radio02.mediahubaustralia.com/TJW/mp3/">Triple J (AU)</option>
+                <option value="https://stream.radioparadise.com/mp3-128">Radio Paradise (US)</option>
+                <option value="https://ice1.somafm.com/groovesalad-128-mp3">SomaFM Groove Salad</option>
+              </select>
+              <button class="radio-btn" id="radioBtn">▶ PLAY</button>
+            </div>
+            <div class="radio-station-name" id="radioStationName">Выберите станцию</div>
+          </div>
+        </section>
+      </section>
       <section class="view" id="view-game">
+        <!-- ... (игра) ... -->
         <section class="panel">
           <div class="panel-title"><span class="lbl">Reaction Test</span></div>
           <div class="game-area">
@@ -387,9 +380,8 @@ body::after{content:"";position:fixed;inset:0;background:radial-gradient(circle 
           </table>
         </section>
       </section>
-
-      <!-- СИСТЕМА (НАСТРОЙКИ + ТЕРМИНАЛ) -->
       <section class="view" id="view-settings">
+        <!-- ... (настройки и терминал) ... -->
         <section class="panel settings-panel">
           <div class="panel-title"><span class="lbl">System Settings</span></div>
           <div class="setting-row">
@@ -422,7 +414,6 @@ body::after{content:"";position:fixed;inset:0;background:radial-gradient(circle 
             <button class="action" id="forceUpdateBtn" style="color:var(--magenta);border-color:var(--magenta);">сбросить кэш</button>
           </div>
         </section>
-
         <section class="panel term-panel">
           <div class="term-head"><span>TERMINAL // NODE-01</span><span id="termStatus">● ready</span></div>
           <div class="term-log" id="termLog"></div>
@@ -432,20 +423,18 @@ body::after{content:"";position:fixed;inset:0;background:radial-gradient(circle 
           </form>
         </section>
       </section>
-
     </div>
   </main>
-
   <nav class="bottom-nav">
     <div class="btn active" data-view="overview">◈</div>
     <div class="btn" data-view="news">≣</div>
     <div class="btn" data-view="calendar">▦</div>
+    <div class="btn" data-view="media">♫</div> <!-- Новая иконка -->
     <div class="btn" data-view="game">🎮</div>
     <div class="btn" data-view="settings">⚙</div>
   </nav>
 </div>
-
-<!-- ЧАТ С ИИ -->
+<!-- ... (модальные окна остаются прежними) ... -->
 <div class="modal-overlay" id="chatModal">
   <div class="modal">
     <div class="modal-head">
@@ -459,8 +448,6 @@ body::after{content:"";position:fixed;inset:0;background:radial-gradient(circle 
     </form>
   </div>
 </div>
-
-<!-- МОДАЛКА ЗАМЕТОК КАЛЕНДАРЯ -->
 <div class="modal-overlay" id="noteModal">
   <div class="modal">
     <div class="modal-head">
@@ -476,8 +463,6 @@ body::after{content:"";position:fixed;inset:0;background:radial-gradient(circle 
     </div>
   </div>
 </div>
-
-<!-- МОДАЛКА ЧТЕНИЯ СТАТЬИ -->
 <div class="modal-overlay" id="articleModal">
   <div class="modal">
     <div class="modal-head">
@@ -492,9 +477,10 @@ body::after{content:"";position:fixed;inset:0;background:radial-gradient(circle 
     </div>
   </div>
 </div>
-
 <script>
+// ... (все скрипты остаются прежними, добавляется логика для радио) ...
 // ============ ЗАСТАВКА (MATRIX RAIN) ============
+// ... (код заставки) ...
 const canvas = document.getElementById('matrixCanvas');
 const ctx = canvas.getContext('2d');
 let width = canvas.width = window.innerWidth;
@@ -502,7 +488,6 @@ let height = canvas.height = window.innerHeight;
 const cols = Math.floor(width / 16);
 const ypos = Array(cols).fill(0);
 const chars = 'アァカサタナハマヤャラワガザダバパイィキシチニヒミリヰギジヂビピウゥクスツヌフムユュルグズブヅプエェケセテネヘメレゲゼデベペオォコソトノホモヨョロゴゾドボポヴッン0123456789ABCDEF';
-
 function matrix() {
   ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
   ctx.fillRect(0, 0, width, height);
@@ -527,14 +512,13 @@ setTimeout(() => {
 }, 2500);
 
 // ============ СИСТЕМА «НАЗАД» (ANDROID) ============
+// ... (код истории) ...
 history.replaceState({ screen: 'overview' }, '', '');
 function pushHistory(state) { history.pushState({ screen: state }, '', ''); }
-
 window.addEventListener('popstate', (e) => {
   if (chatModal.classList.contains('open')) closeChat(true);
   if (noteModal.classList.contains('open')) closeNoteModal(true);
   if (articleModal.classList.contains('open')) closeArticleModal(true);
-
   const state = e.state;
   if (state && state.screen && state.screen.startsWith('view-')) {
     const viewName = state.screen.replace('view-', '');
@@ -545,6 +529,7 @@ window.addEventListener('popstate', (e) => {
 });
 
 // ============ ЗВУК ============
+// ... (код beep) ...
 let soundOn = localStorage.getItem('cyber_sound') !== 'false';
 let audioCtx = null;
 function beep(freq = 700, dur = 0.05) {
@@ -561,6 +546,7 @@ function beep(freq = 700, dur = 0.05) {
 }
 
 // ============ ЧАСЫ ============
+// ... (код часов) ...
 function tick() {
   const d = new Date(), p = n => String(n).padStart(2, '0');
   document.getElementById('clock').textContent = `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
@@ -568,6 +554,7 @@ function tick() {
 tick(); setInterval(tick, 1000);
 
 // ============ НАВИГАЦИЯ ============
+// ... (код навигации) ...
 function setView(name, fromHistory = false) {
   document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + name));
   document.querySelectorAll('.bottom-nav .btn, .rail .btn').forEach(b => b.classList.toggle('active', b.dataset.view === name));
@@ -579,25 +566,23 @@ document.querySelectorAll('.bottom-nav .btn, .rail .btn').forEach(btn => {
 });
 
 // ============ ПОГОДА ============
+// ... (код погоды) ...
 async function fetchWeather() {
   const tempEl = document.getElementById('wTemp');
   const descEl = document.getElementById('wDesc');
   const cityEl = document.getElementById('wCity');
   const iconEl = document.getElementById('wIcon');
   const getPos = () => new Promise((resolve, reject) => navigator.geolocation.getCurrentPosition(resolve, reject, { timeout: 5000 }));
-
   try {
     let lat = 55.75, lon = 37.61, isMoscow = true;
     try {
       const pos = await getPos();
       lat = pos.coords.latitude; lon = pos.coords.longitude; isMoscow = false;
     } catch (e) {}
-
     const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true`);
     const data = await res.json();
     const t = data.current_weather.temperature;
     const wcode = data.current_weather.weathercode;
-
     tempEl.textContent = `${Math.round(t)}°C`;
     let desc = 'Ясно', icon = '☀️';
     if (wcode > 0 && wcode <= 3) { desc = 'Облачно'; icon = '⛅'; }
@@ -605,7 +590,6 @@ async function fetchWeather() {
     if (wcode >= 51 && wcode <= 67) { desc = 'Дождь'; icon = '🌧️'; }
     if (wcode >= 71 && wcode <= 77) { desc = 'Снег'; icon = '❄️'; }
     if (wcode >= 95) { desc = 'Гроза'; icon = '⛈️'; }
-
     descEl.textContent = desc; iconEl.textContent = icon;
     cityEl.textContent = isMoscow ? 'Москва (по умолч.)' : 'Ваше местоположение';
   } catch (e) {
@@ -614,19 +598,18 @@ async function fetchWeather() {
 }
 fetchWeather();
 
-// ============ КУРСЫ ВАЛЮТ (БЕЗ ГРАФИКА) ============
+// ============ КУРСЫ ВАЛЮТ ============
+// ... (код валют) ...
 async function updateFinance() {
   try {
     const fiatRes = await fetch('https://open.er-api.com/v6/latest/USD');
     const fiatData = await fiatRes.json();
     const usdRub = fiatData.rates.RUB;
     const eurRub = (fiatData.rates.RUB / fiatData.rates.EUR);
-
     const cryptoRes = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum&vs_currencies=usd');
     const cryptoData = await cryptoRes.json();
     const btcUsd = cryptoData.bitcoin.usd;
     const ethUsd = cryptoData.ethereum.usd;
-
     document.getElementById('valUsd').textContent = usdRub.toFixed(2) + ' ₽';
     document.getElementById('valEur').textContent = eurRub.toFixed(2) + ' ₽';
     document.getElementById('valBtc').textContent = btcUsd.toLocaleString() + ' $';
@@ -637,74 +620,12 @@ async function updateFinance() {
 updateFinance();
 document.getElementById('refreshFinance').addEventListener('click', updateFinance);
 
-// ============ РАДИО ============
-const radioAudio = document.getElementById('radioAudio');
-const radioBtn = document.getElementById('radioBtn');
-const radioCanvas = document.getElementById('radioVisualizer');
-const radioCtx = radioCanvas.getContext('2d');
-let analyser, dataArray, audioSource, audioContext, isPlaying = false;
-
-function initAudioContext() {
-  if (!audioContext) {
-    audioContext = new (window.AudioContext || window.webkitAudioContext)();
-    audioSource = audioContext.createMediaElementSource(radioAudio);
-    analyser = audioContext.createAnalyser();
-    analyser.fftSize = 64;
-    audioSource.connect(analyser);
-    analyser.connect(audioContext.destination);
-    dataArray = new Uint8Array(analyser.frequencyBinCount);
-  }
-}
-
-function drawVisualizer() {
-  if (!isPlaying) return;
-  requestAnimationFrame(drawVisualizer);
-  analyser.getByteFrequencyData(dataArray);
-
-  radioCtx.clearRect(0, 0, radioCanvas.width, radioCanvas.height);
-  radioCtx.fillStyle = '#04070c';
-  radioCtx.fillRect(0, 0, radioCanvas.width, radioCanvas.height);
-
-  const barWidth = (radioCanvas.width / dataArray.length) * 2.5;
-  let barHeight;
-  let x = 0;
-
-  for (let i = 0; i < dataArray.length; i++) {
-    barHeight = dataArray[i] / 2;
-    radioCtx.fillStyle = `rgb(0, ${dataArray[i] + 100}, 255)`;
-    radioCtx.fillRect(x, radioCanvas.height - barHeight, barWidth, barHeight);
-    x += barWidth + 1;
-  }
-}
-
-radioBtn.addEventListener('click', () => {
-  initAudioContext();
-  if (audioContext.state === 'suspended') audioContext.resume();
-  
-  if (!isPlaying) {
-    radioAudio.play().then(() => {
-      isPlaying = true;
-      radioBtn.textContent = '⏸ STOP';
-      radioBtn.style.color = 'var(--lime)';
-      radioBtn.style.borderColor = 'var(--lime)';
-      drawVisualizer();
-    }).catch(e => alert('Ошибка воспроизведения: ' + e.message));
-  } else {
-    radioAudio.pause();
-    isPlaying = false;
-    radioBtn.textContent = '▶ PLAY';
-    radioBtn.style.color = 'var(--cyan)';
-    radioBtn.style.borderColor = 'var(--cyan)';
-    radioCtx.clearRect(0, 0, radioCanvas.width, radioCanvas.height);
-  }
-});
-
 // ============ TODO LIST ============
+// ... (код todo) ...
 let todos = JSON.parse(localStorage.getItem('cyber_todos')) || [];
 const todoForm = document.getElementById('todoForm');
 const todoInput = document.getElementById('todoInput');
 const todoList = document.getElementById('todoList');
-
 function renderTodos() {
   todoList.innerHTML = '';
   todos.forEach((task, index) => {
@@ -734,10 +655,10 @@ todoForm.addEventListener('submit', (e) => {
 renderTodos();
 
 // ============ ИИ-БОТ (SENTINEL) ============
+// ... (код чата) ...
 const chatModal = document.getElementById('chatModal');
 const chatLog = document.getElementById('chatLog');
 const aiBotBtn = document.getElementById('aiBotBtn');
-
 function openChat() {
   chatLog.innerHTML = '';
   addMsg('bot', 'Соединение установлено. Я SENTINEL. Чем помочь, оператор?');
@@ -752,14 +673,12 @@ function closeChat(fromHistory = false) {
 aiBotBtn.addEventListener('click', openChat);
 document.getElementById('chatClose').addEventListener('click', () => closeChat(false));
 chatModal.addEventListener('click', e => { if (e.target === chatModal) closeChat(false); });
-
 function addMsg(who, text) {
   const m = document.createElement('div');
   m.className = 'msg ' + who; m.textContent = text;
   chatLog.appendChild(m); chatLog.scrollTop = chatLog.scrollHeight;
   return m;
 }
-
 document.getElementById('chatForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   const input = document.getElementById('chatInput');
@@ -767,7 +686,6 @@ document.getElementById('chatForm').addEventListener('submit', async (e) => {
   if (!txt) return;
   addMsg('user', txt); input.value = ''; beep(900, 0.04);
   const typing = addMsg('bot', 'печатает...'); typing.classList.add('typing');
-
   try {
     const prompt = `Ты - SENTINEL, бортовой ИИ киберпространства. Отвечай кратко, по делу, в стиле киберпанк. Вопрос оператора: ${txt}`;
     const res = await fetch(`https://text.pollinations.ai/${encodeURIComponent(prompt)}`);
@@ -780,32 +698,26 @@ document.getElementById('chatForm').addEventListener('submit', async (e) => {
 });
 
 // ============ КАЛЕНДАРЬ И ЗАМЕТКИ ============
+// ... (код календаря) ...
 let currentDate = new Date();
 let currentMonth = currentDate.getMonth();
 let currentYear = currentDate.getFullYear();
 let currentNoteDateStr = '';
 const monthNames = ["Январь", "Февраль", "Март", "Апрель", "Май", "Июнь", "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"];
-
 const noteModal = document.getElementById('noteModal');
 const noteText = document.getElementById('noteText');
 const noteDateTitle = document.getElementById('noteDateTitle');
-
 function openNoteModal(dateStr, dayNum) {
   currentNoteDateStr = dateStr;
   noteDateTitle.textContent = `${dayNum} ${monthNames[currentMonth]} ${currentYear}`;
   noteText.value = localStorage.getItem('cyber_note_' + dateStr) || '';
-  noteModal.classList.add('open');
-  pushHistory('note');
-  beep(700, 0.05);
+  noteModal.classList.add('open'); pushHistory('note'); beep(700, 0.05);
   setTimeout(() => noteText.focus(), 200);
 }
-
 function closeNoteModal(fromHistory = false) {
-  noteModal.classList.remove('open');
-  beep(400, 0.05);
+  noteModal.classList.remove('open'); beep(400, 0.05);
   if (!fromHistory) history.back();
 }
-
 document.getElementById('noteClose').addEventListener('click', () => closeNoteModal(false));
 noteModal.addEventListener('click', e => { if (e.target === noteModal) closeNoteModal(false); });
 document.getElementById('noteSave').addEventListener('click', () => {
@@ -820,31 +732,26 @@ document.getElementById('noteDelete').addEventListener('click', () => {
     closeNoteModal(false); renderCalendar(); beep(300, 0.1);
   }
 });
-
 function renderCalendar() {
   const grid = document.getElementById('calGrid');
   const title = document.getElementById('calTitle');
   grid.innerHTML = '';
   title.textContent = `${monthNames[currentMonth]} ${currentYear}`;
-
   const daysOfWeek = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
   daysOfWeek.forEach(d => {
     const el = document.createElement('div');
     el.className = 'cal-day-name'; el.textContent = d;
     grid.appendChild(el);
   });
-
   let firstDay = new Date(currentYear, currentMonth, 1).getDay();
   if (firstDay === 0) firstDay = 7;
   const offset = firstDay - 1;
   const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
-
   for (let i = 0; i < offset; i++) {
     const el = document.createElement('div');
     el.className = 'cal-day empty';
     grid.appendChild(el);
   }
-
   const today = new Date();
   for (let i = 1; i <= daysInMonth; i++) {
     const el = document.createElement('div');
@@ -860,13 +767,99 @@ document.getElementById('prevMonth').addEventListener('click', () => { currentMo
 document.getElementById('nextMonth').addEventListener('click', () => { currentMonth++; if (currentMonth > 11) { currentMonth = 0; currentYear++; } renderCalendar(); beep(400, 0.04); });
 renderCalendar();
 
-// ============ ИГРА (REACTION TEST) ============
+// ============ РАДИО ============
+const radioAudio = new Audio();
+const radioBtn = document.getElementById('radioBtn');
+const radioSelect = document.getElementById('radioSelect');
+const radioStationName = document.getElementById('radioStationName');
+const radioCanvas = document.getElementById('radioVisualizer');
+const radioCtx = radioCanvas.getContext('2d');
+let analyser, dataArray, audioSource, audioContext, isPlaying = false;
+
+function initAudioContext() {
+  if (!audioContext) {
+    audioContext = new (window.AudioContext || window.webkitAudioContext)();
+    audioSource = audioContext.createMediaElementSource(radioAudio);
+    analyser = audioContext.createAnalyser();
+    analyser.fftSize = 64;
+    audioSource.connect(analyser);
+    analyser.connect(audioContext.destination);
+    dataArray = new Uint8Array(analyser.frequencyBinCount);
+  }
+}
+
+function drawVisualizer() {
+  if (!isPlaying) return;
+  requestAnimationFrame(drawVisualizer);
+  analyser.getByteFrequencyData(dataArray);
+  radioCtx.clearRect(0, 0, radioCanvas.width, radioCanvas.height);
+  radioCtx.fillStyle = '#04070c';
+  radioCtx.fillRect(0, 0, radioCanvas.width, radioCanvas.height);
+  const barWidth = (radioCanvas.width / dataArray.length) * 2.5;
+  let barHeight;
+  let x = 0;
+  for (let i = 0; i < dataArray.length; i++) {
+    barHeight = dataArray[i] / 2;
+    radioCtx.fillStyle = `rgb(0, ${dataArray[i] + 100}, 255)`;
+    radioCtx.fillRect(x, radioCanvas.height - barHeight, barWidth, barHeight);
+    x += barWidth + 1;
+  }
+}
+
+function playRadio() {
+  initAudioContext();
+  if (audioContext.state === 'suspended') audioContext.resume();
+  radioAudio.src = radioSelect.value;
+  radioAudio.load();
+  radioAudio.play().then(() => {
+    isPlaying = true;
+    radioBtn.textContent = '⏸ STOP';
+    radioBtn.style.color = 'var(--lime)';
+    radioBtn.style.borderColor = 'var(--lime)';
+    radioStationName.textContent = `Сейчас играет: ${radioSelect.options[radioSelect.selectedIndex].text}`;
+    drawVisualizer();
+  }).catch(e => {
+    alert('Не удалось воспроизвести поток. Попробуйте другую станцию. Ошибка: ' + e.message);
+    isPlaying = false;
+    radioBtn.textContent = '▶ PLAY';
+    radioBtn.style.color = 'var(--cyan)';
+    radioBtn.style.borderColor = 'var(--cyan)';
+  });
+}
+
+function stopRadio() {
+  radioAudio.pause();
+  radioAudio.src = ''; // Полная остановка загрузки
+  isPlaying = false;
+  radioBtn.textContent = '▶ PLAY';
+  radioBtn.style.color = 'var(--cyan)';
+  radioBtn.style.borderColor = 'var(--cyan)';
+  radioCtx.clearRect(0, 0, radioCanvas.width, radioCanvas.height);
+  radioStationName.textContent = 'Выберите станцию';
+}
+
+radioBtn.addEventListener('click', () => {
+  if (!isPlaying) {
+    playRadio();
+  } else {
+    stopRadio();
+  }
+});
+
+radioSelect.addEventListener('change', () => {
+  if (isPlaying) {
+    stopRadio();
+    playRadio(); // Перезапуск с новой станцией
+  }
+});
+
+// ============ ИГРА ============
+// ... (код игры) ...
 const reactionBtn = document.getElementById('reactionBtn');
 const gameResult = document.getElementById('gameResult');
 const leaderboardBody = document.getElementById('leaderboardBody');
-let gameState = 'idle'; // idle, waiting, ready, result
+let gameState = 'idle';
 let startTime, timeoutId;
-
 function renderLeaderboard() {
   const scores = JSON.parse(localStorage.getItem('cyber_leaderboard')) || [];
   leaderboardBody.innerHTML = '';
@@ -880,16 +873,12 @@ function renderLeaderboard() {
     leaderboardBody.appendChild(tr);
   });
 }
-
 reactionBtn.addEventListener('click', () => {
   if (gameState === 'idle' || gameState === 'result') {
-    // Начало игры
     gameState = 'waiting';
     gameResult.textContent = '';
     reactionBtn.className = 'waiting';
     reactionBtn.textContent = 'ЖДИТЕ ЗЕЛЕНОГО...';
-    
-    // Случайная задержка от 2 до 5 секунд
     const delay = 2000 + Math.random() * 3000;
     timeoutId = setTimeout(() => {
       gameState = 'ready';
@@ -897,44 +886,30 @@ reactionBtn.addEventListener('click', () => {
       reactionBtn.textContent = 'ЖМИ!';
       startTime = performance.now();
     }, delay);
-
   } else if (gameState === 'waiting') {
-    // Нажали слишком рано
     clearTimeout(timeoutId);
     gameState = 'result';
     reactionBtn.className = 'result';
     reactionBtn.textContent = 'СЛИШКОМ РАНО!';
     gameResult.textContent = 'Попробуйте снова';
     beep(300, 0.2);
-    
-    setTimeout(() => {
-      reactionBtn.className = '';
-      reactionBtn.textContent = 'ПОПРОБОВАТЬ СНОВА';
-    }, 2000);
-
+    setTimeout(() => { reactionBtn.className = ''; reactionBtn.textContent = 'ПОПРОБОВАТЬ СНОВА'; }, 2000);
   } else if (gameState === 'ready') {
-    // Успешное нажатие
     const reactionTime = Math.round(performance.now() - startTime);
     gameState = 'result';
     reactionBtn.className = 'result';
     reactionBtn.textContent = `${reactionTime} ms`;
     gameResult.textContent = reactionTime < 200 ? 'Невероятная реакция!' : reactionTime < 300 ? 'Отличный результат!' : 'Хорошо, но можно быстрее.';
     beep(900, 0.1);
-
-    // Сохранение в таблицу лидеров
     let scores = JSON.parse(localStorage.getItem('cyber_leaderboard')) || [];
     const now = new Date();
     const dateStr = `${String(now.getDate()).padStart(2, '0')}.${String(now.getMonth() + 1).padStart(2, '0')}`;
     scores.push({ time: reactionTime, date: dateStr });
-    scores.sort((a, b) => a.time - b.time); // Сортировка по возрастанию
-    scores = scores.slice(0, 5); // Оставляем только топ-5
+    scores.sort((a, b) => a.time - b.time);
+    scores = scores.slice(0, 5);
     localStorage.setItem('cyber_leaderboard', JSON.stringify(scores));
     renderLeaderboard();
-
-    setTimeout(() => {
-      reactionBtn.className = '';
-      reactionBtn.textContent = 'ПОПРОБОВАТЬ СНОВА';
-    }, 2000);
+    setTimeout(() => { reactionBtn.className = ''; reactionBtn.textContent = 'ПОПРОБОВАТЬ СНОВА'; }, 2000);
   }
 });
 document.getElementById('clearLeaderboard').addEventListener('click', () => {
@@ -947,11 +922,11 @@ document.getElementById('clearLeaderboard').addEventListener('click', () => {
 renderLeaderboard();
 
 // ============ ЧТЕНИЕ СТАТЕЙ ============
+// ... (код статей) ...
 const articleModal = document.getElementById('articleModal');
 const articleTitle = document.getElementById('articleTitle');
 const articleContent = document.getElementById('articleContent');
 let currentArticleLink = '';
-
 function openArticle(item) {
   articleTitle.textContent = item.title;
   currentArticleLink = item.link;
@@ -960,9 +935,7 @@ function openArticle(item) {
   doc.querySelectorAll('script, style, iframe').forEach(el => el.remove());
   doc.querySelectorAll('a').forEach(a => { a.target = '_blank'; a.rel = 'noopener noreferrer'; });
   articleContent.innerHTML = doc.body.innerHTML;
-  articleModal.classList.add('open');
-  pushHistory('article');
-  beep(700, 0.05);
+  articleModal.classList.add('open'); pushHistory('article'); beep(700, 0.05);
 }
 function closeArticleModal(fromHistory = false) {
   articleModal.classList.remove('open'); beep(400, 0.05);
@@ -973,6 +946,7 @@ articleModal.addEventListener('click', e => { if (e.target === articleModal) clo
 document.getElementById('openOriginalBtn').addEventListener('click', () => { if (currentArticleLink) window.open(currentArticleLink, '_blank'); });
 
 // ============ РАСШИРЕННАЯ RSS-ЛЕНТА ============
+// ... (код ленты) ...
 const RSS_SOURCES = [
   { url: 'https://habr.com/ru/rss/articles/?fl=ru', tag: 'HABR', cls: 'habr' },
   { url: 'https://lenta.ru/rss/news', tag: 'LENTA', cls: 'lenta' },
@@ -984,7 +958,6 @@ const RSS_SOURCES = [
   { url: 'https://www.gazeta.ru/export/rss/lenta.xml', tag: 'GAZETA', cls: 'gazeta' }
 ];
 const PROXY = 'https://api.rss2json.com/v1/api.json?rss_url=';
-
 function makeTime(dateStr) {
   try {
     const d = new Date(dateStr); if (isNaN(d)) return '';
@@ -992,14 +965,12 @@ function makeTime(dateStr) {
     return `${p(d.getHours())}:${p(d.getMinutes())}`;
   } catch { return ''; }
 }
-
 function renderFeed(items, isOffline = false) {
   const feedBox = document.getElementById('feedBox');
   if (!feedBox) return;
   feedBox.innerHTML = '';
   const offlineHTML = isOffline ? '<div class="feed-loading" style="color:var(--magenta);padding:5px;font-size:10px">[ АРХИВНЫЕ ДАННЫЕ ]</div>' : '';
   if (isOffline) feedBox.innerHTML = offlineHTML;
-
   items.forEach(item => {
     const timeStr = makeTime(item.date);
     const el = document.createElement('div');
@@ -1009,12 +980,10 @@ function renderFeed(items, isOffline = false) {
     feedBox.appendChild(el);
   });
 }
-
 async function loadRSS() {
   const feedBox = document.getElementById('feedBox');
   if (!feedBox) return;
   feedBox.innerHTML = '<div class="feed-loading">ПОЛУЧЕНИЕ RSS-СИГНАЛОВ...</div>';
-
   let allItems = [];
   const promises = RSS_SOURCES.map(async (source) => {
     try {
@@ -1028,10 +997,8 @@ async function loadRSS() {
       }));
     } catch (error) { return []; }
   });
-
   const results = await Promise.all(promises);
   results.forEach(items => allItems = allItems.concat(items));
-
   if (allItems.length > 0) {
     allItems.sort((a, b) => new Date(b.date) - new Date(a.date));
     const displayItems = allItems.slice(0, 30);
@@ -1048,9 +1015,9 @@ document.getElementById('refreshFeed').addEventListener('click', loadRSS);
 loadRSS();
 
 // ============ ТЕРМИНАЛ ============
+// ... (код терминала) ...
 const termLog = document.getElementById('termLog');
 const termInput = document.getElementById('termInput');
-
 function termPrint(text, cls = '') {
   const line = document.createElement('div');
   line.className = 'term-line';
@@ -1058,15 +1025,12 @@ function termPrint(text, cls = '') {
   else line.textContent = text;
   termLog.appendChild(line); termLog.scrollTop = termLog.scrollHeight;
 }
-
-termPrint('CYBERSPACE Terminal v3.0 — инициализация...');
+termPrint('CYBERSPACE Terminal v3.2 — инициализация...');
 termPrint('Введи "help" для списка команд.');
-
 function runCommand(raw) {
   const parts = raw.trim().split(/\s+/);
   const cmd = (parts[0] || '').toLowerCase();
   const arg = parts.slice(1).join(' ');
-  
   switch (cmd) {
     case '': return;
     case 'help':
@@ -1099,6 +1063,7 @@ document.getElementById('termForm').addEventListener('submit', e => {
 });
 
 // ============ НАСТРОЙКИ И LOCALSTORAGE ============
+// ... (код настроек) ...
 const root = document.documentElement;
 function setTheme(color, save = true) {
   root.style.setProperty('--cyan', color);
@@ -1110,7 +1075,6 @@ if (savedTheme) setTheme(savedTheme, false);
 document.querySelectorAll('.swatch').forEach(s => {
   s.addEventListener('click', () => { setTheme(s.dataset.color); beep(700, 0.05); });
 });
-
 const swScan = document.getElementById('swScan');
 const savedScan = localStorage.getItem('cyber_scan');
 if (savedScan === 'false') { swScan.classList.remove('on'); document.getElementById('scanlines').classList.add('off'); }
@@ -1119,7 +1083,6 @@ swScan.addEventListener('click', function () {
   document.getElementById('scanlines').classList.toggle('off', !isOn);
   localStorage.setItem('cyber_scan', isOn); beep(600, 0.05);
 });
-
 const swSound = document.getElementById('swSound');
 if (!soundOn) swSound.classList.remove('on');
 swSound.addEventListener('click', function () {
@@ -1128,13 +1091,13 @@ swSound.addEventListener('click', function () {
 });
 
 // ============ PWA И ЖЕСТКОЕ ОБНОВЛЕНИЕ ============
+// ... (код PWA) ...
 const pwaStatus = document.getElementById('pwaStatus');
 const installRow = document.getElementById('installRow');
 const installBtn = document.getElementById('installBtn');
 const forceUpdateBtn = document.getElementById('forceUpdateBtn');
 const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
 const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
-
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./sw.js').catch(e => console.error('[PWA] SW:', e));
@@ -1145,7 +1108,6 @@ if (pwaStatus) {
   else if (isIOS) pwaStatus.textContent = 'iOS: Поделиться → На экран «Домой»';
   else if ('serviceWorker' in navigator) pwaStatus.textContent = 'готово к установке';
 }
-
 let deferredPrompt = null;
 window.addEventListener('beforeinstallprompt', e => {
   e.preventDefault(); deferredPrompt = e;
@@ -1166,7 +1128,6 @@ window.addEventListener('appinstalled', () => {
   if (pwaStatus) { pwaStatus.textContent = 'установлено ✓'; pwaStatus.style.color = 'var(--lime)'; }
   beep(1000, 0.1);
 });
-
 forceUpdateBtn.addEventListener('click', async () => {
   if (confirm('Приложение удалит старый кэш и скачает самую свежую версию с GitHub. Продолжить?')) {
     beep(600, 0.1);
@@ -1183,13 +1144,11 @@ forceUpdateBtn.addEventListener('click', async () => {
     } catch (e) { alert('Ошибка: ' + e.message); }
   }
 });
-
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && chatModal.classList.contains('open')) closeChat(false);
   if (e.key === 'Escape' && noteModal.classList.contains('open')) closeNoteModal(false);
   if (e.key === 'Escape' && articleModal.classList.contains('open')) closeArticleModal(false);
 });
 </script>
-
 </body>
-</html>
+              </html>
