@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#030508">
-<title>CYBERSPACE // v5.1</title>
+<title>CYBERSPACE // v5.2</title>
 
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
@@ -13,10 +13,6 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Cyberspace">
-
-<!-- Leaflet для карт -->
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
 <style>
 :root{
@@ -34,6 +30,7 @@
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{background:var(--bg);color:var(--text);font-family:var(--font);min-height:100%;overflow-x:hidden;}
 
+/* Анимированный фон */
 body::before{
   content:"";position:fixed;inset:0;
   background-image:linear-gradient(rgba(0, 240, 255, 0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0, 240, 255, 0.03) 1px,transparent 1px);
@@ -43,10 +40,12 @@ body::before{
 @keyframes bgPan { 0% { background-position: 0 0; } 100% { background-position: 40px 40px; } }
 body::after{content:"";position:fixed;inset:0;background:radial-gradient(circle at 50% 0%,rgba(0,240,255,0.08),transparent 60%);pointer-events:none;z-index:0}
 
+/* Сканлайны */
 .scanlines{position:fixed;inset:0;background:repeating-linear-gradient(to bottom,rgba(0,0,0,0) 0,rgba(0,0,0,0) 2px,rgba(0,0,0,0.08) 3px);pointer-events:none;z-index:999;animation:scanmove 12s linear infinite}
 .scanlines.off{display:none}
 @keyframes scanmove{from{background-position-y:0}to{background-position-y:100px}}
 
+/* Заставка */
 #splash { position: fixed; inset: 0; background: #000; z-index: 9999; display: flex; align-items: center; justify-content: center; transition: opacity 0.8s ease, visibility 0.8s; }
 #splash.hidden { opacity: 0; visibility: hidden; }
 #matrixCanvas { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -54,18 +53,21 @@ body::after{content:"";position:fixed;inset:0;background:radial-gradient(circle 
 
 .app{position:relative;z-index:1;min-height:100dvh;display:flex;flex-direction:column}
 
+/* ВЕРХНЯЯ ПАНЕЛЬ */
 .topbar{display:flex;align-items:center;justify-content:space-between;padding:0 16px;height:56px;border-bottom:1px solid var(--border);background:rgba(3, 5, 8, 0.8);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding-top:env(safe-area-inset-top);position:sticky;top:0;z-index:100}
 .logo{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:2px;font-size:14px;color:var(--cyan);text-shadow:0 0 8px rgba(0,240,255,0.5)}
 .logo .dot{width:8px;height:8px;border-radius:50%;background:var(--lime);box-shadow:0 0 10px var(--lime);animation:pulse 1.6s ease-in-out infinite}
 @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.8)}}
 #clock{color:var(--dim);font-size:12px;letter-spacing:1px}
 
+/* КОНТЕНТ */
 .content{flex:1;padding:16px;padding-bottom:calc(80px + env(safe-area-inset-bottom));overflow-y:auto}
 .views{display:flex;flex-direction:column;gap:16px;max-width: 800px; margin: 0 auto; width: 100%;}
 .view{display:none;flex-direction:column;gap:16px}
 .view.active{display:flex; animation: fadeIn 0.3s ease}
 @keyframes fadeIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
 
+/* ПАНЕЛИ */
 .panel {
   position:relative;
   border:1px solid var(--border);
@@ -91,6 +93,7 @@ body::after{content:"";position:fixed;inset:0;background:radial-gradient(circle 
 .panel-title .action:hover { background:rgba(0,240,255,0.2); box-shadow:0 0 10px rgba(0,240,255,0.2); }
 .panel-content { padding: 0 16px 16px 16px; }
 
+/* ПОГОДА И ВАЛЮТА */
 .dashboard-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 @media (max-width: 600px) { .dashboard-row{grid-template-columns:1fr} }
 .weather-main{display:flex;align-items:center;justify-content:space-between;}
@@ -103,6 +106,7 @@ body::after{content:"";position:fixed;inset:0;background:radial-gradient(circle 
 .finance-item .k{font-size:10px;color:var(--dim);display:block;margin-bottom:6px;letter-spacing:1px}
 .finance-item .v{font-size:14px;font-weight:bold;color:var(--cyan);}
 
+/* ИИ-БОТ */
 .bot-btn{ display:flex;align-items:center;gap:16px;padding:16px 20px;border-radius:12px; background:linear-gradient(135deg, rgba(255,43,214,0.1), rgba(0,240,255,0.05)); border:1px solid rgba(255,43,214,0.4); cursor:pointer;transition:all 0.3s; }
 .bot-btn:hover{border-color:var(--magenta);box-shadow:0 0 20px rgba(255,43,214,0.2);transform:translateY(-2px)}
 .bot-avatar{width:50px;height:50px;border-radius:50%;background:rgba(255,43,214,0.1);border:2px solid var(--magenta);display:grid;place-items:center;color:var(--magenta);font-size:24px;box-shadow:0 0 15px rgba(255,43,214,0.3);flex-shrink:0}
@@ -111,6 +115,7 @@ body::after{content:"";position:fixed;inset:0;background:radial-gradient(circle 
 .bot-status{font-size:11px;color:var(--lime);margin-top:4px;display:flex;align-items:center;gap:6px}
 .bot-status::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--lime);box-shadow:0 0 8px var(--lime)}
 
+/* TODO */
 .todo-input-row{display:flex;gap:10px;margin-bottom:16px;}
 .todo-input-row input{flex:1;background:rgba(0,0,0,0.3);border:1px solid rgba(255,255,255,0.1);border-radius:8px;padding:12px 16px;color:var(--text);font-family:var(--font);font-size:13px;outline:none;transition:0.2s}
 .todo-input-row input:focus{border-color:var(--cyan);box-shadow:0 0 10px rgba(0,240,255,0.15)}
@@ -124,6 +129,7 @@ body::after{content:"";position:fixed;inset:0;background:radial-gradient(circle 
 .todo-item .del-btn{color:var(--magenta);cursor:pointer;padding:4px 8px;font-size:18px;opacity:0.7}
 .todo-item .del-btn:hover{opacity:1}
 
+/* КАЛЕНДАРЬ, ЛЕНТА */
 .cal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
 .cal-title { font-size: 16px; font-weight: bold; color: var(--text); text-transform: uppercase; letter-spacing: 2px; }
 .cal-btn { background: rgba(0,240,255,0.05); border: 1px solid var(--border); color: var(--cyan); border-radius: 8px; width: 36px; height: 36px; cursor: pointer; transition:0.2s}
@@ -151,20 +157,23 @@ body::after{content:"";position:fixed;inset:0;background:radial-gradient(circle 
 .feed-item .time{margin-left:auto;color:var(--dim);font-size:11px;flex-shrink:0;}
 .feed-loading{text-align:center;padding:30px;font-size:12px;color:var(--dim);letter-spacing:1px;animation:pulse 1.5s infinite}
 
-/* ИГРА */
-#gameContainer { position: relative; height: 400px; border-radius: 8px; overflow: hidden; border: 1px solid var(--border); background: #000; }
-#mapLayer { width: 100%; height: 100%; z-index: 1; }
-#battleLayer { display: none; width: 100%; height: 100%; position: absolute; top: 0; left: 0; z-index: 10; background: #000; flex-direction: column; }
-#gameCanvas { width: 100%; flex: 1; display: block; }
-.game-hud { display: flex; justify-content: space-between; padding: 10px; background: rgba(0,0,0,0.8); border-bottom: 1px solid var(--border); font-size: 14px; font-weight: bold; color: var(--cyan); }
-.game-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.85); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 20; padding: 20px; text-align: center; }
-.game-overlay h2 { color: var(--magenta); margin-bottom: 15px; font-size: 20px; text-transform: uppercase; }
-.game-overlay p { font-size: 13px; color: var(--text); margin-bottom: 20px; line-height: 1.5; }
-.btn-game { background: rgba(0,240,255,0.15); border: 1px solid var(--cyan); color: var(--cyan); padding: 12px 24px; border-radius: 8px; font-family: var(--font); font-size: 14px; font-weight: bold; cursor: pointer; transition: 0.2s; width: 100%; max-width: 250px; }
-.btn-game:hover { background: rgba(0,240,255,0.3); }
-.btn-game.danger { border-color: var(--magenta); color: var(--magenta); background: rgba(255,43,214,0.1); }
+/* РПГ ИГРА */
+.rpg-container { display: flex; flex-direction: column; gap: 16px; height: 100%; }
+.rpg-stats { display: flex; justify-content: space-between; background: rgba(0,0,0,0.5); padding: 12px; border-radius: 8px; border: 1px solid var(--border); font-size: 13px; font-weight: bold; }
+.rpg-stats span.hp { color: var(--magenta); text-shadow: 0 0 5px rgba(255,43,214,0.5); }
+.rpg-stats span.ram { color: var(--cyan); text-shadow: 0 0 5px rgba(0,240,255,0.5); }
+.rpg-stats span.cred { color: var(--lime); text-shadow: 0 0 5px rgba(182,255,59,0.5); }
+.rpg-text-box { background: #000; border: 1px solid var(--border); border-radius: 8px; padding: 16px; min-height: 180px; font-size: 14px; line-height: 1.6; color: var(--text); overflow-y: auto; font-family: var(--font); }
+.rpg-choices { display: flex; flex-direction: column; gap: 10px; }
+.rpg-btn { background: rgba(0,0,0,0.3); border: 1px solid var(--dim); color: var(--text); padding: 14px; border-radius: 8px; text-align: left; font-family: var(--font); font-size: 13px; cursor: pointer; transition: 0.2s; display: flex; align-items: center; gap: 10px; }
+.rpg-btn::before { content: ">"; color: var(--cyan); font-weight: bold; }
+.rpg-btn:hover { border-color: var(--cyan); background: rgba(0,240,255,0.1); transform: translateX(5px); }
+.rpg-btn.danger:hover { border-color: var(--magenta); background: rgba(255,43,214,0.1); }
+.rpg-btn.danger::before { color: var(--magenta); }
+.rpg-btn.restart { justify-content: center; border-color: var(--lime); color: var(--lime); margin-top: 10px; }
+.rpg-btn.restart:hover { background: rgba(182,255,59,0.1); }
 
-/* ТЕРМИНАЛ */
+/* СИСТЕМА / ТЕРМИНАЛ */
 .term-panel{padding:0;display:flex;flex-direction:column;min-height:300px; border-color:var(--dim)}
 .term-head{padding:14px 16px;border-bottom:1px solid rgba(255,255,255,0.1);font-size:11px;letter-spacing:2px;color:var(--cyan);display:flex;justify-content:space-between;background:rgba(0,0,0,0.3)}
 .term-log{flex:1;overflow-y:auto;padding:16px;font-size:12px;line-height:1.6;max-height:40vh;background:rgba(0,0,0,0.5)}
@@ -348,27 +357,22 @@ body::after{content:"";position:fixed;inset:0;background:radial-gradient(circle 
         </section>
       </section>
 
-      <!-- ИГРА ГЕО-ВЗЛОМ -->
+      <!-- РПГ ИГРА -->
       <section class="view" id="view-game">
         <section class="panel">
-          <div class="panel-title"><span class="lbl">Гео-Взлом</span><button class="action" id="btnScan" style="display:none;">Сканировать</button></div>
+          <div class="panel-title"><span class="lbl">Проект "Черный Лед"</span><button class="action" id="btnRestartRPG" style="display:none;">Заново</button></div>
           <div class="panel-content">
-            <div id="gameContainer">
-              <!-- Слой карты -->
-              <div id="mapLayer"></div>
-              
-              <!-- Слой боя -->
-              <div id="battleLayer">
-                <div class="game-hud">
-                  <span>Счет: <span id="gameScore">0</span></span>
-                  <span id="gameStatus">Поиск...</span>
-                </div>
-                <canvas id="gameCanvas"></canvas>
-                <div class="game-overlay" id="battleOverlay" style="display:none;">
-                  <h2 id="overlayTitle">ВЗЛОМ</h2>
-                  <p id="overlayText">Нажмите, чтобы начать бой с узлом.</p>
-                  <button id="btnFight" class="btn-game">В БОЙ</button>
-                </div>
+            <div class="rpg-container">
+              <div class="rpg-stats" id="rpgStats" style="display:none;">
+                <span class="hp">HP: <span id="statHp">100</span></span>
+                <span class="ram">RAM: <span id="statRam">50</span></span>
+                <span class="cred">CR: <span id="statCred">0</span></span>
+              </div>
+              <div class="rpg-text-box" id="rpgText">
+                <!-- Сюда выводится текст -->
+              </div>
+              <div class="rpg-choices" id="rpgChoices">
+                <!-- Сюда выводятся кнопки -->
               </div>
             </div>
           </div>
@@ -429,12 +433,12 @@ body::after{content:"";position:fixed;inset:0;background:radial-gradient(circle 
     <div class="btn active" data-view="overview">◈</div>
     <div class="btn" data-view="news">≣</div>
     <div class="btn" data-view="calendar">▦</div>
-    <div class="btn" data-view="game">↯</div>
+    <div class="btn" data-view="game">🎮</div>
     <div class="btn" data-view="settings">⚙</div>
   </nav>
 </div>
 
-<!-- МОДАЛКИ (ЧАТ, ЗАМЕТКИ, СТАТЬИ) -->
+<!-- ЧАТ С ИИ -->
 <div class="modal-overlay" id="chatModal">
   <div class="modal">
     <div class="modal-head"><span id="chatTitle">SENTINEL</span><button id="chatClose">✕</button></div>
@@ -443,6 +447,7 @@ body::after{content:"";position:fixed;inset:0;background:radial-gradient(circle 
   </div>
 </div>
 
+<!-- МОДАЛКА ЗАМЕТОК -->
 <div class="modal-overlay" id="noteModal">
   <div class="modal">
     <div class="modal-head"><span id="noteDateTitle">Заметка</span><button id="noteClose">✕</button></div>
@@ -453,6 +458,7 @@ body::after{content:"";position:fixed;inset:0;background:radial-gradient(circle 
   </div>
 </div>
 
+<!-- МОДАЛКА СТАТЬИ -->
 <div class="modal-overlay" id="articleModal">
   <div class="modal">
     <div class="modal-head"><span id="articleTitle" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 80%;">Статья</span><button id="articleClose">✕</button></div>
@@ -499,11 +505,9 @@ function setView(name, fromHistory = false) {
   document.querySelectorAll('.bottom-nav .btn').forEach(b => b.classList.toggle('active', b.dataset.view === name));
   if (!fromHistory && name !== 'overview') pushHistory('view-' + name);
   
-  if (name === 'game' && !window.gameInit) {
-    setTimeout(initGameMap, 100);
-    window.gameInit = true;
+  if (name === 'game' && !window.rpgStarted) {
+    initRPG();
   }
-  if (name === 'game') { stopBattle(); } // Сбрасываем игру при входе
   beep(650, 0.04);
 }
 document.querySelectorAll('.bottom-nav .btn').forEach(btn => { btn.addEventListener('click', () => setView(btn.dataset.view)); });
@@ -596,165 +600,118 @@ document.getElementById('chatForm').addEventListener('submit', async (e) => {
   try { const res = await fetch(`https://text.pollinations.ai/${encodeURIComponent(`Ответь кратко в стиле киберпанк: ${txt}`)}`); typing.remove(); addMsg('bot', await res.text()); } catch { typing.remove(); addMsg('bot', 'Ошибка.'); }
 });
 
-// ============ КИБЕР-КАРТА И ИГРА (ГЕО-ВЗЛОМ) ============
-let map, mapMarker, gameNodes = [];
-const battleLayer = document.getElementById('battleLayer'), mapLayer = document.getElementById('mapLayer');
-const battleOverlay = document.getElementById('battleOverlay'), overlayTitle = document.getElementById('overlayTitle'), overlayText = document.getElementById('overlayText'), btnFight = document.getElementById('btnFight');
+// ============ ТЕКСТОВАЯ РПГ ============
+let rpgState = { hp: 100, ram: 50, cred: 0, scene: 'start' };
 
-function initGameMap() {
-  if (map) return;
-  map = L.map('mapLayer', {zoomControl: false}).setView([55.75, 37.61], 14);
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', { maxZoom: 19 }).addTo(map);
-  
-  map.locate({setView: true, maxZoom: 16, enableHighAccuracy: true});
-  map.on('locationfound', (e) => {
-    if (mapMarker) map.removeLayer(mapMarker);
-    mapMarker = L.circleMarker([e.latitude, e.longitude], {color: '#00f0ff', radius: 8, fillOpacity: 1}).addTo(map);
-    document.getElementById('btnScan').style.display = 'block';
-  });
+const RPG_SCENES = {
+  start: {
+    text: "Вы стоите перед входом в мегакомплекс 'Аэрос'. Дождь смывает неоновые вывески. Ваша цель — украсть данные проекта 'Черный Лед'.\n\nУ входа стоит охранник-киборг. Как вы поступите?",
+    choices: [
+      { text: "Взломать камеру наблюдения и пройти тихо", action: () => { rpgState.ram -= 10; goScene('stealth'); } },
+      { text: "Атаковать охранника в лоб", action: () => { rpgState.hp -= 20; goScene('combat'); } }
+    ]
+  },
+  stealth: {
+    text: "Камера отключена. Вы проскальзываете в вентиляцию. Внутри темно, но ваш HUD подсвечивает путь. Вы находитесь в серверной.",
+    choices: [
+      { text: "Подключиться к терминалу и скачать данные", action: () => { rpgState.cred += 50; goScene('boss'); } },
+      { text: "Искать альтернативный выход", action: () => { goScene('escape'); } }
+    ]
+  },
+  combat: {
+    text: "Охранник повержен, но вы ранены. Сработала тревога! Вам нужно срочно найти терминал.",
+    choices: [
+      { text: "Бежать к терминалу, игнорируя боль", action: () => { goScene('boss'); } },
+      { text: "Отступить и перевязать раны (потеря времени)", action: () => { rpgState.hp += 10; goScene('boss'); } }
+    ]
+  },
+  boss: {
+    text: "Перед вами главный ИИ — 'Цербер'. Его ледяная защита (ICE) пытается выжечь ваш мозг.\n\nУ вас осталось мало времени. Ваши действия?",
+    choices: [
+      { text: "Запустить вирус 'Черная дыра' (Требуется 30 RAM)", action: () => { 
+          if (rpgState.ram >= 30) { rpgState.ram -= 30; goScene('win'); } 
+          else { text: "Недостаточно RAM! ИИ атакует вас..."; rpgState.hp -= 30; goScene('lose_ice'); } 
+      }},
+      { text: "Попытаться отключить питание сервера", action: () => { 
+          if (Math.random() > 0.5) { goScene('win'); } 
+          else { rpgState.hp -= 50; goScene('lose_ice'); } 
+      }}
+    ]
+  },
+  win: {
+    text: "Вы победили! Данные 'Черного Льда' скачаны. Вы исчезаете в ночи с тугим кошельком кредитов.\n\nКОНЕЦ ИГРЫ.",
+    choices: []
+  },
+  lose_ice: {
+    text: "Ледяная защита сожгла ваш нейроинтерфейс. Вы отключились...\n\nИГРА ОКОНЧЕНА.",
+    choices: []
+  },
+  escape: {
+    text: "Вы покидаете комплекс с пустыми руками. Информация упущена, но жизнь дороже.\n\nКОНЕЦ ИГРЫ.",
+    choices: []
+  }
+};
+
+const rpgText = document.getElementById('rpgText');
+const rpgChoices = document.getElementById('rpgChoices');
+const rpgStats = document.getElementById('rpgStats');
+const btnRestartRPG = document.getElementById('btnRestartRPG');
+
+function initRPG() {
+  window.rpgStarted = true;
+  rpgState = { hp: 100, ram: 50, cred: 0, scene: 'start' };
+  rpgStats.style.display = 'flex';
+  btnRestartRPG.style.display = 'block';
+  updateRPGUI();
 }
 
-document.getElementById('btnScan').addEventListener('click', () => {
-  if (!mapMarker) return;
-  beep(600, 0.1);
-  // Сложные вычисления в Web Worker
-  const workerCode = `
-    self.onmessage = function(e) {
-      const lat = e.data.lat, lng = e.data.lng;
-      let nodes = [];
-      for(let i=0; i<4; i++) {
-        // Случайное смещение вокруг пользователя
-        nodes.push({ 
-          lat: lat + (Math.random() - 0.5) * 0.005, 
-          lng: lng + (Math.random() - 0.5) * 0.005,
-          type: 'enemy'
+function goScene(sceneName) {
+  if (rpgState.hp <= 0) { rpgState.scene = 'lose_ice'; }
+  else { rpgState.scene = sceneName; }
+  updateRPGUI();
+}
+
+function updateRPGUI() {
+  // Обновляем статы
+  document.getElementById('statHp').textContent = rpgState.hp > 0 ? rpgState.hp : 0;
+  document.getElementById('statRam').textContent = rpgState.ram > 0 ? rpgState.ram : 0;
+  document.getElementById('statCred').textContent = rpgState.cred;
+  
+  // Рисуем текст
+  const scene = RPG_SCENES[rpgState.scene];
+  rpgText.innerHTML = ''; 
+  let i = 0;
+  const speed = 20; // Скорость печати
+  
+  function typeWriter() {
+    if (i < scene.text.length) {
+      rpgText.innerHTML += scene.text.charAt(i);
+      i++;
+      setTimeout(typeWriter, speed);
+    } else {
+      // Когда текст напечатан, показываем кнопки
+      rpgChoices.innerHTML = '';
+      if (scene.choices.length === 0) {
+        const btn = document.createElement('button');
+        btn.className = 'rpg-btn restart';
+        btn.textContent = 'Начать заново';
+        btn.onclick = initRPG;
+        rpgChoices.appendChild(btn);
+      } else {
+        scene.choices.forEach(choice => {
+          const btn = document.createElement('button');
+          btn.className = 'rpg-btn';
+          btn.textContent = choice.text;
+          btn.onclick = () => { beep(800, 0.05); choice.action(); };
+          rpgChoices.appendChild(btn);
         });
       }
-      self.postMessage(nodes);
-    };
-  `;
-  const worker = new Worker(URL.createObjectURL(new Blob([workerCode], {type: 'application/javascript'})));
-  worker.onmessage = (e) => {
-    // Удаляем старые узлы
-    gameNodes.forEach(n => map.removeLayer(n.marker));
-    gameNodes = [];
-    // Добавляем новые
-    e.data.forEach((node, i) => {
-      const marker = L.circleMarker([node.lat, node.lng], {
-        color: '#ff2bd6', radius: 10, fillOpacity: 0.8, className: 'pulse-marker'
-      }).addTo(map);
-      marker.bindPopup("Узел данных #" + (i+1));
-      marker.on('click', () => startBattle(node));
-      gameNodes.push({ marker, lat: node.lat, lng: node.lng });
-    });
-    beep(800, 0.1);
-  };
-  worker.postMessage({ lat: mapMarker.getLatLng().lat, lng: mapMarker.getLatLng().lng });
-});
-
-// Логика Боя
-let gameActive = false, animationId, gameScore = 0;
-let playerX = 0, targetX = 0, obstacles = [], gameSpeed = 4;
-const gameCanvas = document.getElementById('gameCanvas'), gameCtx = gameCanvas.getContext('2d');
-
-function startBattle(node) {
-  mapLayer.style.display = 'none';
-  battleLayer.style.display = 'flex';
-  battleOverlay.style.display = 'flex';
-  overlayTitle.textContent = 'УЗЕЛ НАЙДЕН';
-  overlayText.textContent = 'Приготовься к загрузке данных. Наклоняй телефон, чтобы уклоняться.';
-  btnFight.textContent = 'НАЧАТЬ ВЗЛОМ';
-  btnFight.onclick = () => requestGyroAndStart();
-}
-
-function stopBattle() {
-  gameActive = false; cancelAnimationFrame(animationId);
-  battleLayer.style.display = 'none'; mapLayer.style.display = 'block';
-  window.removeEventListener('deviceorientation', handleOrientation);
-}
-
-async function requestGyroAndStart() {
-  if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
-    try {
-      const permission = await DeviceOrientationEvent.requestPermission();
-      if (permission === 'granted') { window.addEventListener('deviceorientation', handleOrientation); }
-      else { alert('Доступ к гироскопу запрещен'); return; }
-    } catch (e) { alert('Ошибка: ' + e.message); return; }
-  } else {
-    window.addEventListener('deviceorientation', handleOrientation);
-  }
-  battleOverlay.style.display = 'none';
-  resizeCanvas();
-  gameActive = true; gameScore = 0; obstacles = [];
-  document.getElementById('gameScore').textContent = '0';
-  document.getElementById('gameStatus').textContent = 'СКАНИРОВАНИЕ...';
-  requestAnimationFrame(gameLoop);
-}
-
-function resizeCanvas() {
-  gameCanvas.width = gameCanvas.offsetWidth;
-  gameCanvas.height = gameCanvas.offsetHeight;
-  playerX = gameCanvas.width / 2; targetX = playerX;
-}
-
-function handleOrientation(e) {
-  if (!gameActive) return;
-  let gamma = e.gamma; if (gamma === null) return;
-  gamma = Math.max(-45, Math.min(45, gamma));
-  targetX = (gameCanvas.width / 2) + (gamma * 6);
-}
-
-function gameLoop() {
-  if (!gameActive) return;
-  gameCtx.fillStyle = '#000'; gameCtx.fillRect(0, 0, gameCanvas.width, gameCanvas.height);
-
-  playerX += (targetX - playerX) * 0.1;
-  if (playerX < 15) playerX = 15; if (playerX > gameCanvas.width - 15) playerX = gameCanvas.width - 15;
-
-  gameCtx.beginPath(); gameCtx.moveTo(playerX, gameCanvas.height - 30);
-  gameCtx.lineTo(playerX - 15, gameCanvas.height - 5); gameCtx.lineTo(playerX + 15, gameCanvas.height - 5);
-  gameCtx.closePath(); gameCtx.fillStyle = '#00f0ff'; gameCtx.shadowBlur = 15; gameCtx.shadowColor = '#00f0ff'; gameCtx.fill(); gameCtx.shadowBlur = 0;
-
-  if (Math.random() < 0.04) { obstacles.push({ x: Math.random() * (gameCanvas.width - 30), y: -30, size: 20 + Math.random() * 20 }); }
-
-  for (let i = obstacles.length - 1; i >= 0; i--) {
-    let obs = obstacles[i]; obs.y += gameSpeed;
-    gameCtx.beginPath(); gameCtx.arc(obs.x + obs.size/2, obs.y + obs.size/2, obs.size/2, 0, Math.PI * 2);
-    gameCtx.fillStyle = '#ff2bd6'; gameCtx.shadowBlur = 10; gameCtx.shadowColor = '#ff2bd6'; gameCtx.fill(); gameCtx.shadowBlur = 0;
-
-    if (obs.y + obs.size > gameCanvas.height - 30 && obs.y < gameCanvas.height - 5) {
-      if (playerX > obs.x - 10 && playerX < obs.x + obs.size + 10) {
-        // СТОЛКНОВЕНИЕ
-        if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
-        beep(150, 0.3);
-        gameActive = false;
-        battleOverlay.style.display = 'flex';
-        overlayTitle.textContent = 'ВЗЛОМ ПРОВАЛЕН';
-        overlayText.textContent = `Твой счет: ${gameScore}. Соединение разорвано.`;
-        btnFight.textContent = 'ВЕРНУТЬСЯ НА КАРТУ';
-        btnFight.onclick = () => { stopBattle(); };
-        syncScoreToServer(gameScore); // Сеть
-        return;
-      }
     }
-    if (obs.y > gameCanvas.height) { obstacles.splice(i, 1); gameScore++; document.getElementById('gameScore').textContent = gameScore; }
   }
-  animationId = requestAnimationFrame(gameLoop);
+  typeWriter();
 }
 
-// WebSocket Сеть
-function syncScoreToServer(score) {
-  document.getElementById('gameStatus').textContent = 'СИНХРОНИЗАЦИЯ...';
-  const ws = new WebSocket('wss://ws.postman-echo.com/raw');
-  ws.onopen = () => {
-    ws.send(JSON.stringify({ action: 'update_score', score: score, time: Date.now() }));
-  };
-  ws.onmessage = (e) => {
-    console.log("Server response:", e.data);
-    document.getElementById('gameStatus').textContent = 'ДАННЫЕ ОТПРАВЛЕНЫ';
-    ws.close();
-  };
-}
+document.getElementById('btnRestartRPG').addEventListener('click', initRPG);
 
 // ============ ТЕРМИНАЛ ============
 const termLog = document.getElementById('termLog'), termInput = document.getElementById('termInput');
@@ -763,7 +720,7 @@ function termPrint(text, cls = '') {
   if (cls) line.innerHTML = `<span class="${cls}">${text}</span>`; else line.textContent = text;
   termLog.appendChild(line); termLog.scrollTop = termLog.scrollHeight;
 }
-termPrint('ТЕРМИНАЛ v5.1 — Готов к работе.');
+termPrint('ТЕРМИНАЛ v5.2 — Готов к работе.');
 async function runCommand(raw) {
   const cmd = (raw.trim().split(/\s+/)[0] || '').toLowerCase();
   switch (cmd) {
