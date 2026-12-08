@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#030508">
-<title>STONE AGE // RPG</title>
+<title>STONE AGE // RPG v2</title>
 
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
@@ -15,206 +15,78 @@
 <meta name="apple-mobile-web-app-title" content="Stone Age">
 
 <style>
-:root{
-  --bg: #030508;
-  --cyan: #00f0ff;
-  --magenta: #ff2bd6;
-  --lime: #b6ff3b;
-  --dim: #556b7a;
-  --text: #e2f1f8;
-  --font: 'JetBrains Mono', monospace;
-}
+:root{ --bg:#030508; --cyan:#00f0ff; --magenta:#ff2bd6; --lime:#b6ff3b; --dim:#556b7a; --text:#e2f1f8; --font:'JetBrains Mono', monospace; }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html,body{background:var(--bg);color:var(--text);font-family:var(--font);height:100vh;height:100dvh;overflow:hidden}
-
 #app{position:fixed;inset:0;display:flex;flex-direction:column}
 
-/* START MENU */
-#startMenu{
-  position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
-  background: radial-gradient(circle at 50% 50%, #0a1520, #030508);
-  z-index:100;
-  padding:20px;
-}
-#startMenu::before{
-  content:"";position:absolute;inset:0;
-  background-image:linear-gradient(rgba(0, 240, 255, 0.05) 1px,transparent 1px),linear-gradient(90deg,rgba(0, 240, 255, 0.05) 1px,transparent 1px);
-  background-size:40px 40px;
-  animation: bgPan 20s linear infinite;
-  pointer-events:none;
-}
-@keyframes bgPan { 0% { background-position: 0 0; } 100% { background-position: 40px 40px; } }
-
-.title{
-  font-size:48px;font-weight:900;letter-spacing:6px;
-  color:var(--cyan);
-  text-shadow:0 0 30px rgba(0,240,255,0.5), 0 0 60px rgba(0,240,255,0.3);
-  margin-bottom:10px;z-index:1;text-align:center;
-}
-.subtitle{
-  font-size:13px;letter-spacing:4px;color:var(--dim);
-  margin-bottom:60px;z-index:1;text-align:center;
-}
-.menu-btn{
-  width:100%;max-width:300px;padding:18px;margin:8px 0;
-  background:rgba(0,0,0,0.5);
-  border:1px solid var(--cyan);
-  color:var(--cyan);
-  font-family:var(--font);font-size:15px;letter-spacing:2px;
-  cursor:pointer;transition:.2s;text-transform:uppercase;
-  z-index:1;position:relative;overflow:hidden;
-}
-.menu-btn::before{
-  content:"";position:absolute;left:0;top:0;bottom:0;width:3px;
-  background:var(--cyan);box-shadow:0 0 10px var(--cyan);
-}
+#startMenu{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 50%,#0a1520,#030508);z-index:100;padding:20px}
+#startMenu::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(0,240,255,0.05) 1px,transparent 1px),linear-gradient(90deg,rgba(0,240,255,0.05) 1px,transparent 1px);background-size:40px 40px;animation:bgPan 20s linear infinite;pointer-events:none}
+@keyframes bgPan{0%{background-position:0 0}100%{background-position:40px 40px}}
+.title{font-size:48px;font-weight:900;letter-spacing:6px;color:var(--cyan);text-shadow:0 0 30px rgba(0,240,255,0.5);margin-bottom:10px;z-index:1;text-align:center}
+.subtitle{font-size:13px;letter-spacing:4px;color:var(--dim);margin-bottom:60px;z-index:1;text-align:center}
+.menu-btn{width:100%;max-width:300px;padding:18px;margin:8px 0;background:rgba(0,0,0,0.5);border:1px solid var(--cyan);color:var(--cyan);font-family:var(--font);font-size:15px;letter-spacing:2px;cursor:pointer;transition:.2s;text-transform:uppercase;z-index:1;position:relative;overflow:hidden}
+.menu-btn::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--cyan);box-shadow:0 0 10px var(--cyan)}
 .menu-btn:active{background:rgba(0,240,255,0.2)}
 .menu-btn:disabled{opacity:0.3;cursor:not-allowed;border-color:var(--dim);color:var(--dim)}
 .menu-btn:disabled::before{background:var(--dim);box-shadow:none}
 
-/* GAME AREA */
 #gameArea{position:absolute;inset:0;display:none;flex-direction:column}
 #gameArea.active{display:flex}
-#gameCanvas{flex:1;display:block;background:#0a0a0a;touch-action:none}
+#gameCanvas{flex:1;display:block;background:#0a0a0a;touch-action:none;image-rendering:auto}
 
-/* HUD */
-#hud{
-  position:absolute;top:0;left:0;right:0;
-  padding:12px;padding-top:calc(12px + env(safe-area-inset-top));
-  display:flex;justify-content:space-between;align-items:flex-start;
-  pointer-events:none;z-index:10;gap:8px;
-}
-.hud-box{
-  background:rgba(0,0,0,0.8);border:1px solid var(--cyan);
-  padding:6px 10px;font-size:11px;color:var(--cyan);
-  border-radius:4px;pointer-events:auto;backdrop-filter:blur(5px);
-}
-.hud-box .lbl{color:var(--dim); font-size:9px; letter-spacing:2px; display:block; margin-bottom:2px;}
-.hud-box .val{font-size:16px; font-weight:bold; color:var(--lime)}
-#questTracker{
-  background:rgba(0,0,0,0.85);border:1px solid var(--magenta);
-  padding:8px 12px;font-size:11px;color:var(--text);
-  border-radius:4px;max-width:180px;pointer-events:auto;
-}
-#questTracker .q-title{color:var(--magenta); font-weight:bold; margin-bottom:4px; font-size:9px; letter-spacing:2px;}
+#hud{position:absolute;top:0;left:0;right:0;padding:12px;padding-top:calc(12px + env(safe-area-inset-top));display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;z-index:10;gap:8px}
+.hud-box{background:rgba(0,0,0,0.8);border:1px solid var(--cyan);padding:6px 10px;font-size:11px;color:var(--cyan);border-radius:4px;pointer-events:auto;backdrop-filter:blur(5px)}
+.hud-box .lbl{color:var(--dim);font-size:9px;letter-spacing:2px;display:block;margin-bottom:2px}
+.hud-box .val{font-size:16px;font-weight:bold;color:var(--lime)}
+#questTracker{background:rgba(0,0,0,0.85);border:1px solid var(--magenta);padding:8px 12px;font-size:11px;color:var(--text);border-radius:4px;max-width:180px;pointer-events:auto}
+#questTracker .q-title{color:var(--magenta);font-weight:bold;margin-bottom:4px;font-size:9px;letter-spacing:2px}
 #questText{font-size:11px;line-height:1.4}
 
-/* WEAPON */
-#weaponHUD{
-  position:absolute;bottom:calc(130px + env(safe-area-inset-bottom));right:20px;
-  background:rgba(0,0,0,0.8);border:1px solid var(--lime);
-  color:var(--lime);padding:6px 12px;border-radius:20px;
-  font-size:11px;font-weight:bold;pointer-events:auto;z-index:15;
-}
+#weaponHUD{position:absolute;bottom:calc(130px + env(safe-area-inset-bottom));right:20px;background:rgba(0,0,0,0.8);border:1px solid var(--lime);color:var(--lime);padding:6px 12px;border-radius:20px;font-size:11px;font-weight:bold;pointer-events:auto;z-index:15}
 
-/* CONTROLS */
 #controls{position:absolute;inset:0;pointer-events:none;z-index:20}
-#joystick{
-  position:absolute;bottom:calc(20px + env(safe-area-inset-bottom));left:20px;
-  width:120px;height:120px;border-radius:50%;
-  background:rgba(0,0,0,0.3);border:2px solid rgba(0,240,255,0.4);
-  pointer-events:auto;touch-action:none;
-}
-#joystickKnob{
-  position:absolute;top:50%;left:50%;width:50px;height:50px;
-  margin:-25px 0 0 -25px;border-radius:50%;
-  background:rgba(0,240,255,0.3);border:2px solid var(--cyan);
-  box-shadow:0 0 15px rgba(0,240,255,0.5);
-}
+#joystick{position:absolute;bottom:calc(20px + env(safe-area-inset-bottom));left:20px;width:120px;height:120px;border-radius:50%;background:rgba(0,0,0,0.3);border:2px solid rgba(0,240,255,0.4);pointer-events:auto;touch-action:none}
+#joystickKnob{position:absolute;top:50%;left:50%;width:50px;height:50px;margin:-25px 0 0 -25px;border-radius:50%;background:rgba(0,240,255,0.3);border:2px solid var(--cyan);box-shadow:0 0 15px rgba(0,240,255,0.5)}
 #joystickKnob.active{background:rgba(0,240,255,0.6)}
-.action-btn{
-  position:absolute;bottom:calc(30px + env(safe-area-inset-bottom));right:20px;
-  width:80px;height:80px;border-radius:50%;
-  background:rgba(0,0,0,0.5);border:2px solid var(--lime);color:var(--lime);
-  font-family:var(--font);font-size:10px;font-weight:bold;letter-spacing:1px;
-  pointer-events:auto;cursor:pointer;
-  display:flex;align-items:center;justify-content:center;text-align:center;
-  box-shadow:0 0 20px rgba(182,255,59,0.3);touch-action:none;padding:4px;
-}
+.action-btn{position:absolute;bottom:calc(30px + env(safe-area-inset-bottom));right:20px;width:80px;height:80px;border-radius:50%;background:rgba(0,0,0,0.5);border:2px solid var(--lime);color:var(--lime);font-family:var(--font);font-size:10px;font-weight:bold;letter-spacing:1px;pointer-events:auto;cursor:pointer;display:flex;align-items:center;justify-content:center;text-align:center;box-shadow:0 0 20px rgba(182,255,59,0.3);touch-action:none;padding:4px}
 .action-btn:active{background:rgba(182,255,59,0.3);transform:scale(0.95)}
-.small-btn{
-  position:absolute;top:80px;right:12px;width:48px;height:48px;
-  border-radius:8px;background:rgba(0,0,0,0.6);border:1px solid var(--magenta);
-  color:var(--magenta);font-family:var(--font);font-size:20px;
-  pointer-events:auto;cursor:pointer;
-  display:flex;align-items:center;justify-content:center;
-}
+.small-btn{position:absolute;top:80px;right:12px;width:48px;height:48px;border-radius:8px;background:rgba(0,0,0,0.6);border:1px solid var(--magenta);color:var(--magenta);font-family:var(--font);font-size:20px;pointer-events:auto;cursor:pointer;display:flex;align-items:center;justify-content:center}
 .small-btn:active{background:rgba(255,43,214,0.2)}
 #btnSave{top:140px}
 
-/* PANELS */
-.panel-overlay{
-  position:absolute;inset:0;background:rgba(0,0,0,0.92);
-  backdrop-filter:blur(8px);display:none;z-index:50;
-  padding:20px;padding-top:calc(20px + env(safe-area-inset-top));
-  padding-bottom:calc(20px + env(safe-area-inset-bottom));overflow-y:auto;
-}
+.panel-overlay{position:absolute;inset:0;background:rgba(0,0,0,0.92);backdrop-filter:blur(8px);display:none;z-index:50;padding:20px;padding-top:calc(20px + env(safe-area-inset-top));padding-bottom:calc(20px + env(safe-area-inset-bottom));overflow-y:auto}
 .panel-overlay.open{display:flex;flex-direction:column}
-.panel-head{
-  display:flex;justify-content:space-between;align-items:center;
-  border-bottom:1px solid var(--cyan);padding-bottom:12px;margin-bottom:16px;
-}
+.panel-head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--cyan);padding-bottom:12px;margin-bottom:16px}
 .panel-head h2{color:var(--cyan);font-size:16px;letter-spacing:2px;text-transform:uppercase}
-.panel-close{
-  background:transparent;border:1px solid var(--dim);color:var(--dim);
-  width:36px;height:36px;border-radius:6px;font-family:var(--font);
-  font-size:16px;cursor:pointer;
-}
+.panel-close{background:transparent;border:1px solid var(--dim);color:var(--dim);width:36px;height:36px;border-radius:6px;font-family:var(--font);font-size:16px;cursor:pointer}
 .panel-close:active{color:var(--magenta);border-color:var(--magenta)}
 
-/* CRAFTING */
-.craft-item{
-  background:rgba(0,0,0,0.5);border:1px solid var(--border);
-  padding:14px;margin-bottom:10px;
-  display:flex;justify-content:space-between;align-items:center;gap:12px;
-  border-radius:8px;
-}
+.craft-item{background:rgba(0,0,0,0.5);border:1px solid var(--border);padding:14px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:12px;border-radius:8px}
 .craft-info{flex:1}
 .craft-name{color:var(--text);font-size:14px;font-weight:bold;margin-bottom:4px}
 .craft-cost{color:var(--dim);font-size:11px}
 .craft-cost .ok{color:var(--lime)}
 .craft-cost .no{color:var(--magenta)}
-.craft-btn{
-  background:rgba(0,240,255,0.1);border:1px solid var(--cyan);color:var(--cyan);
-  padding:8px 16px;border-radius:6px;font-family:var(--font);font-size:11px;
-  font-weight:bold;cursor:pointer;white-space:nowrap;
-}
+.craft-btn{background:rgba(0,240,255,0.1);border:1px solid var(--cyan);color:var(--cyan);padding:8px 16px;border-radius:6px;font-family:var(--font);font-size:11px;font-weight:bold;cursor:pointer;white-space:nowrap}
 .craft-btn:disabled{opacity:0.3;cursor:not-allowed;border-color:var(--dim);color:var(--dim);background:transparent}
 
-/* DIALOG */
-#dialogBox{
-  position:absolute;bottom:0;left:0;right:0;
-  background:rgba(0,0,0,0.97);border-top:2px solid var(--cyan);
-  padding:16px;padding-bottom:calc(16px + env(safe-area-inset-bottom));
-  z-index:60;display:none;box-shadow:0 -10px 30px rgba(0,240,255,0.2);
-  border-radius:12px 12px 0 0;
-}
+#dialogBox{position:absolute;bottom:0;left:0;right:0;background:rgba(0,0,0,0.97);border-top:2px solid var(--cyan);padding:16px;padding-bottom:calc(16px + env(safe-area-inset-bottom));z-index:60;display:none;box-shadow:0 -10px 30px rgba(0,240,255,0.2);border-radius:12px 12px 0 0}
 #dialogBox.open{display:block}
 #dialogName{color:var(--magenta);font-size:11px;letter-spacing:3px;text-transform:uppercase;margin-bottom:8px;font-weight:bold}
 #dialogText{color:var(--text);font-size:13px;line-height:1.5;margin-bottom:14px;min-height:40px}
 #dialogChoices{display:flex;flex-direction:column;gap:8px}
-.dialog-btn{
-  background:rgba(0,0,0,0.3);border:1px solid var(--dim);color:var(--text);
-  padding:12px 14px;text-align:left;font-family:var(--font);font-size:13px;
-  cursor:pointer;border-radius:6px;
-}
+.dialog-btn{background:rgba(0,0,0,0.3);border:1px solid var(--dim);color:var(--text);padding:12px 14px;text-align:left;font-family:var(--font);font-size:13px;cursor:pointer;border-radius:6px}
 .dialog-btn:active{border-color:var(--cyan);background:rgba(0,240,255,0.1)}
 
-/* SAVE NOTIFY */
-#saveNotify{
-  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
-  background:rgba(0,240,255,0.15);border:2px solid var(--cyan);color:var(--cyan);
-  padding:16px 30px;border-radius:8px;font-size:14px;letter-spacing:2px;
-  display:none;z-index:200;backdrop-filter:blur(10px);font-weight:bold;
-}
-#saveNotify.show{display:block; animation: popIn 0.3s ease}
+#saveNotify{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(0,240,255,0.15);border:2px solid var(--cyan);color:var(--cyan);padding:16px 30px;border-radius:8px;font-size:14px;letter-spacing:2px;display:none;z-index:200;backdrop-filter:blur(10px);font-weight:bold}
+#saveNotify.show{display:block;animation:popIn 0.3s ease}
 @keyframes popIn{from{transform:translate(-50%,-50%) scale(0.8);opacity:0}to{transform:translate(-50%,-50%) scale(1);opacity:1}}
 </style>
 </head>
 <body>
 
 <div id="app">
-  <!-- START MENU -->
   <div id="startMenu">
     <div class="title">STONE AGE</div>
     <div class="subtitle">// CYBERSPACE RPG</div>
@@ -222,52 +94,36 @@ html,body{background:var(--bg);color:var(--text);font-family:var(--font);height:
     <button class="menu-btn" id="btnContinue" disabled>Продолжить</button>
   </div>
 
-  <!-- GAME -->
   <div id="gameArea">
     <canvas id="gameCanvas"></canvas>
-    
     <div id="hud">
-      <div class="hud-box">
-        <span class="lbl">КАМНИ</span>
-        <span class="val" id="stoneCount">0</span>
-      </div>
-      <div id="questTracker">
-        <div class="q-title">ТЕКУЩИЙ КВЕСТ</div>
-        <div id="questText">Собери 5 камней</div>
-      </div>
+      <div class="hud-box"><span class="lbl">КАМНИ</span><span class="val" id="stoneCount">0</span></div>
+      <div id="questTracker"><div class="q-title">ТЕКУЩИЙ КВЕСТ</div><div id="questText">Собери 5 камней</div></div>
     </div>
-
     <div id="weaponHUD">👊 Без оружия</div>
-
     <div id="controls">
       <div id="joystick"><div id="joystickKnob"></div></div>
       <button class="action-btn" id="btnAction">ДЕЙСТВИЕ</button>
       <button class="small-btn" id="btnCraft">⚒</button>
       <button class="small-btn" id="btnSave">💾</button>
     </div>
-
     <div id="dialogBox">
       <div id="dialogName">NPC</div>
       <div id="dialogText"></div>
       <div id="dialogChoices"></div>
     </div>
-
     <div id="saveNotify">💾 СОХРАНЕНО</div>
   </div>
 
-  <!-- CRAFTING PANEL -->
   <div class="panel-overlay" id="craftPanel">
-    <div class="panel-head">
-      <h2>⚒ КУЗНИЦА</h2>
-      <button class="panel-close" id="closeCraft">✕</button>
-    </div>
+    <div class="panel-head"><h2>⚒ КУЗНИЦА</h2><button class="panel-close" id="closeCraft">✕</button></div>
     <div id="craftList"></div>
   </div>
 </div>
 
 <script>
-// ============ DATA ============
-const SAVE_KEY = 'stoneage_save_v1';
+// ============ ДАННЫЕ ============
+const SAVE_KEY = 'stoneage_save_v2';
 
 const WEAPONS = {
   fist: { name: 'Кулаки', emoji: '👊', damage: 1, cost: {} },
@@ -277,27 +133,26 @@ const WEAPONS = {
 };
 
 const LOCATIONS = [
-  { id: 'village', x: 0, y: 0, w: 800, h: 600, name: 'Деревня', color: '#2a3828' },
-  { id: 'forest', x: 800, y: 0, w: 800, h: 600, name: 'Темный лес', color: '#162216' },
-  { id: 'cave', x: 0, y: 600, w: 800, h: 600, name: 'Пещера', color: '#151515' },
-  { id: 'ruins', x: 800, y: 600, w: 800, h: 600, name: 'Древние руины', color: '#2a2018' }
+  { id: 'village', x: 0, y: 0, w: 800, h: 600, name: 'Деревня', bg: '#1e2a1c' },
+  { id: 'forest', x: 800, y: 0, w: 800, h: 600, name: 'Темный лес', bg: '#0f1a0f' },
+  { id: 'cave', x: 0, y: 600, w: 800, h: 600, name: 'Пещера', bg: '#0d0d0d' },
+  { id: 'ruins', x: 800, y: 600, w: 800, h: 600, name: 'Древние руины', bg: '#1a1410' }
 ];
 
 const QUESTS = [
   { id: 0, title: 'Собери 5 камней', type: 'collect', target: 5, reward: 'stick' },
   { id: 1, title: 'Создай каменный топор', type: 'craft', target: 'stoneaxe', reward: 'unlock_forest' },
-  { id: 2, title: 'Найди 25 камней', type: 'collect', target: 25, reward: 'unlock_cave' },
+  { id: 2, title: 'Собери 25 камней', type: 'collect', target: 25, reward: 'unlock_cave' },
   { id: 3, title: 'Создай каменный меч', type: 'craft', target: 'sword', reward: 'unlock_ruins' }
 ];
 
-// ============ SAVE ============
+// ============ СОХРАНЕНИЕ ============
 let saveData = {
   player: { x: 400, y: 300, weapon: 'fist' },
   stones: 0,
   quests: { current: 0 },
   unlockedLocations: ['village']
 };
-
 function hasSave() { return !!localStorage.getItem(SAVE_KEY); }
 function saveGame() {
   saveData.player.x = player.x;
@@ -316,39 +171,69 @@ function showSaveNotify() {
   setTimeout(() => el.classList.remove('show'), 1200);
 }
 
-// ============ CANVAS ============
+// ============ КАНВАС ============
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
 let W, H;
-
-function resize() {
-  W = canvas.width = canvas.offsetWidth;
-  H = canvas.height = canvas.offsetHeight;
-}
+function resize() { W = canvas.width = canvas.offsetWidth; H = canvas.height = canvas.offsetHeight; }
 window.addEventListener('resize', resize);
 
-// ============ PLAYER ============
-const player = {
-  x: 400, y: 300, vx: 0, vy: 0,
-  speed: 200, animTime: 0, facing: 1
-};
-
+// ============ ИГРОК И МИР ============
+const player = { x: 400, y: 300, vx: 0, vy: 0, speed: 200, animTime: 0, facing: 1 };
 let stones = [];
 let npcs = [];
+let trees = [];
+let bushes = [];
+let flowers = [];
+let paths = [];
+let particles = [];
 let camera = { x: 0, y: 0 };
 let keys = {};
 let joystick = { active: false, dx: 0, dy: 0 };
 let lastTime = 0;
 let gameRunning = false;
 
-// ============ WORLD INIT ============
+// ============ ГЕНЕРАЦИЯ МИРА ============
+function generateWorld() {
+  // Деревья для леса и деревни
+  trees = [];
+  bushes = [];
+  flowers = [];
+  particles = [];
+
+  // Деревья в деревне
+  for (let i = 0; i < 6; i++) {
+    trees.push({ x: 50 + Math.random()*700, y: 50 + Math.random()*500, size: 30 + Math.random()*15 });
+  }
+  // Деревья в лесу
+  for (let i = 0; i < 25; i++) {
+    trees.push({ x: 820 + Math.random()*760, y: 50 + Math.random()*500, size: 35 + Math.random()*20 });
+  }
+  // Кусты
+  for (let i = 0; i < 20; i++) {
+    bushes.push({ x: Math.random()*1600, y: Math.random()*1200, size: 12 + Math.random()*8 });
+  }
+  // Цветы (только в деревне и лесу)
+  for (let i = 0; i < 30; i++) {
+    flowers.push({ x: Math.random()*1600, y: Math.random()*600, color: ['#ff6b9d','#ffd93d','#6bcBff','#b6ff3b'][Math.floor(Math.random()*4)] });
+  }
+  // Светлячки
+  for (let i = 0; i < 40; i++) {
+    particles.push({
+      x: Math.random()*1600, y: Math.random()*1200,
+      vx: (Math.random()-0.5)*0.3, vy: (Math.random()-0.5)*0.3,
+      size: 1 + Math.random()*2, phase: Math.random()*Math.PI*2
+    });
+  }
+}
+
 function addStonesForLocation(loc) {
   const count = loc.id === 'village' ? 8 : 10;
   for (let i = 0; i < count; i++) {
     stones.push({
       x: loc.x + 60 + Math.random() * (loc.w - 120),
       y: loc.y + 60 + Math.random() * (loc.h - 120),
-      collected: false, size: 10,
+      collected: false, size: 8 + Math.random()*6,
       wobble: Math.random() * Math.PI * 2
     });
   }
@@ -360,12 +245,12 @@ function initWorld() {
     if (saveData.unlockedLocations.includes(loc.id)) addStonesForLocation(loc);
   });
   npcs = [
-    { x: 300, y: 200, name: 'Старейшина', dialog: 'elder', color: '#b6ff3b' },
-    { x: 600, y: 400, name: 'Кузнец', dialog: 'smith', color: '#ff9f1c' }
+    { x: 300, y: 200, name: 'Старейшина', dialog: 'elder', color: '#b6ff3b', facing: 1 },
+    { x: 600, y: 400, name: 'Кузнец', dialog: 'smith', color: '#ff9f1c', facing: -1 }
   ];
 }
 
-// ============ RENDER ============
+// ============ ОТРИСОВКА МИРА ============
 function drawWorld() {
   camera.x = player.x - W / 2;
   camera.y = player.y - H / 2;
@@ -381,150 +266,417 @@ function drawWorld() {
   // Локации
   LOCATIONS.forEach(loc => {
     const unlocked = saveData.unlockedLocations.includes(loc.id);
-    ctx.fillStyle = unlocked ? loc.color : '#0a0a0a';
+    // Градиент фона локации
+    if (unlocked) {
+      const grad = ctx.createRadialGradient(loc.x + loc.w/2, loc.y + loc.h/2, 50, loc.x + loc.w/2, loc.y + loc.h/2, loc.w/1.5);
+      grad.addColorStop(0, loc.bg);
+      grad.addColorStop(1, '#050505');
+      ctx.fillStyle = grad;
+    } else {
+      ctx.fillStyle = '#0a0a0a';
+    }
     ctx.fillRect(loc.x, loc.y, loc.w, loc.h);
-    ctx.strokeStyle = unlocked ? 'rgba(0,240,255,0.2)' : 'rgba(80,80,80,0.3)';
+    
+    // Рамка
+    ctx.strokeStyle = unlocked ? 'rgba(0,240,255,0.15)' : 'rgba(80,80,80,0.2)';
     ctx.lineWidth = 2;
     ctx.strokeRect(loc.x, loc.y, loc.w, loc.h);
-    ctx.fillStyle = unlocked ? 'rgba(0,240,255,0.5)' : 'rgba(80,80,80,0.4)';
-    ctx.font = 'bold 22px monospace';
+
+    // Название
+    ctx.fillStyle = unlocked ? 'rgba(0,240,255,0.4)' : 'rgba(80,80,80,0.3)';
+    ctx.font = 'bold 28px monospace';
     ctx.textAlign = 'center';
-    ctx.fillText(unlocked ? loc.name : '? ? ?', loc.x + loc.w/2, loc.y + 40);
+    ctx.fillText(unlocked ? loc.name.toUpperCase() : '? ? ?', loc.x + loc.w/2, loc.y + 50);
   });
 
-  // Декор
-  drawDecor();
+  // Декор локаций (Деревня - дома, Пещера - камни, Руины - колонны)
+  drawLocationDecor();
+
+  // Тропинки
+  drawPaths();
+
+  // Деревья
+  trees.forEach(t => drawTree(t.x, t.y, t.size));
+
+  // Кусты
+  bushes.forEach(b => drawBush(b.x, b.y, b.size));
+
+  // Цветы
+  flowers.forEach(f => drawFlower(f.x, f.y, f.color));
 
   // Камни
   stones.forEach(s => {
     if (s.collected) return;
     const wob = Math.sin(Date.now()/300 + s.wobble) * 2;
-    ctx.fillStyle = '#8a8a8a';
-    ctx.shadowBlur = 12; ctx.shadowColor = '#b6ff3b';
+    ctx.save();
+    ctx.translate(s.x, s.y + wob);
+    ctx.fillStyle = 'rgba(0,0,0,0.4)';
     ctx.beginPath();
-    ctx.ellipse(s.x, s.y + wob, s.size, s.size * 0.7, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, s.size*0.6, s.size, s.size*0.3, 0, 0, Math.PI*2);
     ctx.fill();
-    ctx.fillStyle = '#c8c8c8';
+    // Тело камня
+    const grad = ctx.createLinearGradient(-s.size, -s.size, s.size, s.size);
+    grad.addColorStop(0, '#a8a8a8');
+    grad.addColorStop(1, '#5a5a5a');
+    ctx.fillStyle = grad;
+    ctx.shadowBlur = 12;
+    ctx.shadowColor = 'rgba(182,255,59,0.5)';
     ctx.beginPath();
-    ctx.ellipse(s.x - 2, s.y - 2 + wob, 3, 2, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, 0, s.size, s.size*0.7, 0, 0, Math.PI*2);
     ctx.fill();
+    // Блик
     ctx.shadowBlur = 0;
+    ctx.fillStyle = 'rgba(255,255,255,0.5)';
+    ctx.beginPath();
+    ctx.ellipse(-s.size*0.3, -s.size*0.2, s.size*0.2, s.size*0.12, 0, 0, Math.PI*2);
+    ctx.fill();
+    ctx.restore();
   });
 
   // NPC
   npcs.forEach(n => {
-    drawCharacter(n.x, n.y, n.color, 0, 1, false);
+    drawCharacter(n.x, n.y, n.color, 0, n.facing, false, n.dialog);
     ctx.fillStyle = '#ff2bd6';
     ctx.font = 'bold 22px monospace';
     ctx.textAlign = 'center';
-    ctx.fillText('!', n.x, n.y - 32);
-    ctx.fillStyle = 'rgba(0,240,255,0.7)';
-    ctx.font = '10px monospace';
-    ctx.fillText(n.name, n.x, n.y + 40);
+    ctx.fillText('!', n.x, n.y - 42);
+    ctx.fillStyle = 'rgba(0,240,255,0.8)';
+    ctx.font = 'bold 10px monospace';
+    ctx.fillText(n.name, n.x, n.y + 42);
   });
 
   // Игрок
-  drawPlayer();
+  const moving = Math.abs(player.vx) > 0.1 || Math.abs(player.vy) > 0.1;
+  drawCharacter(player.x, player.y, '#00f0ff', player.animTime, player.facing, moving, 'player');
 
-  ctx.restore();
-}
-
-function drawDecor() {
-  const decor = [
-    { x: 150, y: 150 }, { x: 500, y: 100 }, { x: 700, y: 250 },
-    { x: 200, y: 450 }, { x: 900, y: 150 }, { x: 1300, y: 300 },
-    { x: 1000, y: 450 }, { x: 1500, y: 200 },
-    { x: 100, y: 700 }, { x: 400, y: 900 },
-    { x: 1000, y: 800 }, { x: 1400, y: 1000 }
-  ];
-  decor.forEach(d => {
-    ctx.fillStyle = '#0a1508';
+  // Частицы (светлячки)
+  particles.forEach(p => {
+    p.x += p.vx; p.y += p.vy; p.phase += 0.05;
+    if (p.x < 0) p.x = 1600; if (p.x > 1600) p.x = 0;
+    if (p.y < 0) p.y = 1200; if (p.y > 1200) p.y = 0;
+    const alpha = 0.3 + Math.sin(p.phase) * 0.4;
+    ctx.fillStyle = `rgba(182,255,59,${alpha})`;
     ctx.beginPath();
-    ctx.arc(d.x, d.y, 22, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = 'rgba(0,100,0,0.4)';
-    ctx.beginPath();
-    ctx.arc(d.x - 5, d.y - 5, 18, 0, Math.PI * 2);
+    ctx.arc(p.x, p.y, p.size, 0, Math.PI*2);
     ctx.fill();
   });
+
+  ctx.restore();
+
+  // Виньетка
+  const vig = ctx.createRadialGradient(W/2, H/2, H*0.3, W/2, H/2, H*0.8);
+  vig.addColorStop(0, 'rgba(0,0,0,0)');
+  vig.addColorStop(1, 'rgba(0,0,0,0.6)');
+  ctx.fillStyle = vig;
+  ctx.fillRect(0, 0, W, H);
 }
 
-function drawPlayer() {
-  const moving = Math.abs(player.vx) > 0.1 || Math.abs(player.vy) > 0.1;
-  drawCharacter(player.x, player.y, '#00f0ff', player.animTime, player.facing, moving);
+function drawLocationDecor() {
+  // Дома в деревне
+  const village = LOCATIONS[0];
+  if (saveData.unlockedLocations.includes('village')) {
+    [[150, 100], [550, 120], [200, 420]].forEach(([x, y]) => {
+      ctx.fillStyle = '#3a2a1a';
+      ctx.fillRect(x, y, 60, 50);
+      ctx.fillStyle = '#8a4a2a';
+      ctx.beginPath();
+      ctx.moveTo(x - 5, y);
+      ctx.lineTo(x + 30, y - 25);
+      ctx.lineTo(x + 65, y);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#ffd93d';
+      ctx.fillRect(x + 25, y + 20, 12, 15);
+      ctx.fillStyle = 'rgba(255,217,61,0.3)';
+      ctx.fillRect(x + 23, y + 18, 16, 19);
+    });
+  }
+
+  // Сталагмиты в пещере
+  if (saveData.unlockedLocations.includes('cave')) {
+    const cave = LOCATIONS[2];
+    for (let i = 0; i < 15; i++) {
+      const x = cave.x + 40 + (i * 50) % (cave.w - 80);
+      const y = cave.y + 100 + (i * 70) % (cave.h - 200);
+      ctx.fillStyle = '#3a3a3a';
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x - 8, y + 25);
+      ctx.lineTo(x + 8, y + 25);
+      ctx.closePath();
+      ctx.fill();
+    }
+  }
+
+  // Колонны в руинах
+  if (saveData.unlockedLocations.includes('ruins')) {
+    const ruins = LOCATIONS[3];
+    [[900, 700], [1400, 700], [900, 1050], [1400, 1050]].forEach(([x, y]) => {
+      ctx.fillStyle = '#5a4a3a';
+      ctx.fillRect(x, y, 20, 60);
+      ctx.fillStyle = '#6a5a4a';
+      ctx.fillRect(x - 3, y - 5, 26, 8);
+    });
+  }
 }
 
-function drawCharacter(x, y, color, animTime, facing, moving) {
-  const skinColor = '#e0c0a0';
+function drawPaths() {
+  ctx.strokeStyle = 'rgba(120,100,70,0.3)';
+  ctx.lineWidth = 20;
+  ctx.lineCap = 'round';
+  ctx.setLineDash([10, 10]);
+  // Дорога из деревни в лес
+  ctx.beginPath();
+  ctx.moveTo(750, 300);
+  ctx.lineTo(850, 300);
+  ctx.stroke();
+  // Дорога из деревни в пещеру
+  ctx.beginPath();
+  ctx.moveTo(400, 550);
+  ctx.lineTo(400, 650);
+  ctx.stroke();
+  ctx.setLineDash([]);
+}
+
+function drawTree(x, y, size) {
+  // Тень
+  ctx.fillStyle = 'rgba(0,0,0,0.5)';
+  ctx.beginPath();
+  ctx.ellipse(x, y + size*0.5, size*0.6, size*0.2, 0, 0, Math.PI*2);
+  ctx.fill();
+  // Ствол
+  ctx.fillStyle = '#3a2515';
+  ctx.fillRect(x - size*0.1, y - size*0.3, size*0.2, size*0.8);
+  // Крона (3 слоя)
+  ctx.fillStyle = '#1a3a1a';
+  ctx.beginPath(); ctx.arc(x, y - size*0.5, size*0.7, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = '#2a5a2a';
+  ctx.beginPath(); ctx.arc(x - size*0.2, y - size*0.7, size*0.5, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = '#3a7a3a';
+  ctx.beginPath(); ctx.arc(x + size*0.15, y - size*0.8, size*0.4, 0, Math.PI*2); ctx.fill();
+  // Блики
+  ctx.fillStyle = 'rgba(182,255,59,0.15)';
+  ctx.beginPath(); ctx.arc(x - size*0.3, y - size*0.9, size*0.2, 0, Math.PI*2); ctx.fill();
+}
+
+function drawBush(x, y, size) {
+  ctx.fillStyle = 'rgba(0,0,0,0.3)';
+  ctx.beginPath(); ctx.ellipse(x, y + size*0.4, size*0.8, size*0.2, 0, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = '#1a3a1a';
+  ctx.beginPath(); ctx.arc(x, y, size, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = '#2a5a2a';
+  ctx.beginPath(); ctx.arc(x - size*0.3, y - size*0.2, size*0.6, 0, Math.PI*2); ctx.fill();
+}
+
+function drawFlower(x, y, color) {
+  const wob = Math.sin(Date.now()/500 + x) * 1.5;
+  ctx.strokeStyle = '#2a5a2a';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(x, y);
+  ctx.lineTo(x + wob, y - 6);
+  ctx.stroke();
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.arc(x + wob, y - 8, 2.5, 0, Math.PI*2);
+  ctx.fill();
+  ctx.fillStyle = '#ffd93d';
+  ctx.beginPath();
+  ctx.arc(x + wob, y - 8, 1.2, 0, Math.PI*2);
+  ctx.fill();
+}
+
+// ============ ПЕРСОНАЖ ============
+function drawCharacter(x, y, color, animTime, facing, moving, role) {
   const swing = moving ? Math.sin(animTime * 12) : 0;
   const legSwing = swing * 8;
   const armSwing = -swing * 8;
+  const bob = moving ? Math.sin(animTime * 24) * 1.5 : 0;
 
   ctx.save();
-  ctx.translate(x, y);
+  ctx.translate(x, y + bob);
   if (facing < 0) ctx.scale(-1, 1);
 
   // Тень
-  ctx.fillStyle = 'rgba(0,0,0,0.4)';
+  ctx.fillStyle = 'rgba(0,0,0,0.5)';
   ctx.beginPath();
-  ctx.ellipse(0, 24, 14, 4, 0, 0, Math.PI * 2);
+  ctx.ellipse(0, 25, 16, 5, 0, 0, Math.PI * 2);
   ctx.fill();
 
   // Ноги
-  ctx.strokeStyle = skinColor;
-  ctx.lineWidth = 4;
+  ctx.strokeStyle = '#4a3020'; // ботинки
+  ctx.lineWidth = 5;
   ctx.lineCap = 'round';
   ctx.beginPath();
-  ctx.moveTo(-4, 8);
-  ctx.lineTo(-4 + legSwing * 0.4, 22 + legSwing);
+  ctx.moveTo(-4, 10);
+  ctx.lineTo(-4 + legSwing * 0.4, 23 + legSwing);
   ctx.stroke();
   ctx.beginPath();
-  ctx.moveTo(4, 8);
-  ctx.lineTo(4 - legSwing * 0.4, 22 - legSwing);
+  ctx.moveTo(4, 10);
+  ctx.lineTo(4 - legSwing * 0.4, 23 - legSwing);
   ctx.stroke();
 
-  // Тело
-  ctx.strokeStyle = color;
-  ctx.lineWidth = 7;
+  // Тело (туника)
+  const bodyGrad = ctx.createLinearGradient(0, -10, 0, 10);
+  bodyGrad.addColorStop(0, color);
+  bodyGrad.addColorStop(1, shadeColor(color, -40));
+  ctx.fillStyle = bodyGrad;
   ctx.beginPath();
-  ctx.moveTo(0, -8);
-  ctx.lineTo(0, 8);
-  ctx.stroke();
+  ctx.roundRect(-7, -8, 14, 20, 3);
+  ctx.fill();
+
+  // Пояс
+  ctx.fillStyle = '#3a2515';
+  ctx.fillRect(-7, 4, 14, 3);
 
   // Руки
-  ctx.strokeStyle = skinColor;
+  ctx.strokeStyle = '#e0c0a0';
   ctx.lineWidth = 4;
+  // Левая рука (сзади)
   ctx.beginPath();
-  ctx.moveTo(-3, -5);
-  ctx.lineTo(-3 + armSwing * 0.5, 6 + armSwing);
+  ctx.moveTo(-5, -4);
+  ctx.lineTo(-6 + armSwing * 0.5, 8 + armSwing);
   ctx.stroke();
+  // Правая рука (спереди, с оружием)
   ctx.beginPath();
-  ctx.moveTo(3, -5);
-  ctx.lineTo(3 - armSwing * 0.5, 6 - armSwing);
+  ctx.moveTo(5, -4);
+  ctx.lineTo(6 - armSwing * 0.5, 8 - armSwing);
   ctx.stroke();
 
+  // Кисти рук
+  ctx.fillStyle = '#e0c0a0';
+  ctx.beginPath(); ctx.arc(-6 + armSwing*0.5, 8 + armSwing, 2.5, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(6 - armSwing*0.5, 8 - armSwing, 2.5, 0, Math.PI*2); ctx.fill();
+
+  // Оружие в правой руке (если это игрок)
+  if (role === 'player') {
+    drawWeapon(6 - armSwing*0.5, 8 - armSwing);
+  } else if (role === 'elder') {
+    // Посох
+    ctx.strokeStyle = '#8a6a4a';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(6, 10);
+    ctx.lineTo(8, -30);
+    ctx.stroke();
+    ctx.fillStyle = '#b6ff3b';
+    ctx.shadowBlur = 10; ctx.shadowColor = '#b6ff3b';
+    ctx.beginPath(); ctx.arc(8, -32, 4, 0, Math.PI*2); ctx.fill();
+    ctx.shadowBlur = 0;
+  } else if (role === 'smith') {
+    // Молот
+    ctx.strokeStyle = '#5a4a3a';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(6, 10);
+    ctx.lineTo(8, -15);
+    ctx.stroke();
+    ctx.fillStyle = '#8a8a8a';
+    ctx.fillRect(2, -22, 14, 8);
+  }
+
   // Голова
-  ctx.fillStyle = skinColor;
+  ctx.fillStyle = '#e0c0a0';
   ctx.beginPath();
-  ctx.arc(0, -16, 8, 0, Math.PI * 2);
+  ctx.arc(0, -18, 9, 0, Math.PI * 2);
   ctx.fill();
-  
+
   // Волосы
-  ctx.fillStyle = '#2a1a0a';
+  ctx.fillStyle = '#3a2010';
   ctx.beginPath();
-  ctx.arc(0, -18, 8, Math.PI, Math.PI * 2);
+  ctx.arc(0, -20, 9, Math.PI, Math.PI * 2);
   ctx.fill();
-  
+  ctx.fillRect(-9, -20, 18, 3);
+
   // Глаз
   ctx.fillStyle = '#000';
   ctx.beginPath();
-  ctx.arc(3, -16, 1.5, 0, Math.PI * 2);
+  ctx.arc(4, -18, 1.8, 0, Math.PI * 2);
   ctx.fill();
+  // Блик в глазу
+  ctx.fillStyle = '#fff';
+  ctx.beginPath();
+  ctx.arc(4.5, -18.5, 0.6, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Рот
+  ctx.strokeStyle = '#8a4a3a';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.arc(3, -13, 2, 0.2, Math.PI - 0.2);
+  ctx.stroke();
 
   ctx.restore();
 }
 
-// ============ LOOP ============
+function drawWeapon(x, y) {
+  const w = saveData.player.weapon;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(-0.3);
+  if (w === 'stick') {
+    ctx.strokeStyle = '#8a6a4a';
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(0, 5); ctx.lineTo(0, -20); ctx.stroke();
+    ctx.fillStyle = '#6a4a2a';
+    ctx.beginPath(); ctx.arc(0, -20, 3, 0, Math.PI*2); ctx.fill();
+  } else if (w === 'stoneaxe') {
+    ctx.strokeStyle = '#8a6a4a';
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(0, 5); ctx.lineTo(0, -18); ctx.stroke();
+    ctx.fillStyle = '#8a8a8a';
+    ctx.beginPath();
+    ctx.moveTo(0, -20);
+    ctx.lineTo(10, -16);
+    ctx.lineTo(10, -8);
+    ctx.lineTo(0, -12);
+    ctx.closePath();
+    ctx.fill();
+  } else if (w === 'sword') {
+    ctx.fillStyle = '#5a4a3a';
+    ctx.fillRect(-2, 0, 4, 6);
+    const grad = ctx.createLinearGradient(0, -25, 0, 0);
+    grad.addColorStop(0, '#e0e0e0');
+    grad.addColorStop(1, '#8a8a8a');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.moveTo(-3, 0); ctx.lineTo(-3, -22); ctx.lineTo(0, -28); ctx.lineTo(3, -22); ctx.lineTo(3, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#b6ff3b';
+    ctx.shadowBlur = 8; ctx.shadowColor = '#b6ff3b';
+    ctx.fillRect(-0.5, -26, 1, 26);
+    ctx.shadowBlur = 0;
+  }
+  ctx.restore();
+}
+
+function shadeColor(color, percent) {
+  const num = parseInt(color.replace('#',''), 16);
+  const amt = Math.round(2.55 * percent);
+  const R = Math.max(0, Math.min(255, (num >> 16) + amt));
+  const G = Math.max(0, Math.min(255, ((num >> 8) & 0x00FF) + amt));
+  const B = Math.max(0, Math.min(255, (num & 0x0000FF) + amt));
+  return '#' + (0x1000000 + R*0x10000 + G*0x100 + B).toString(16).slice(1);
+}
+
+// Полифилл для roundRect
+if (!CanvasRenderingContext2D.prototype.roundRect) {
+  CanvasRenderingContext2D.prototype.roundRect = function(x, y, w, h, r) {
+    if (w < 2*r) r = w/2;
+    if (h < 2*r) r = h/2;
+    this.beginPath();
+    this.moveTo(x+r, y);
+    this.arcTo(x+w, y, x+w, y+h, r);
+    this.arcTo(x+w, y+h, x, y+h, r);
+    this.arcTo(x, y+h, x, y, r);
+    this.arcTo(x, y, x+w, y, r);
+    this.closePath();
+    return this;
+  };
+}
+
+// ============ ИГРОВОЙ ЦИКЛ ============
 function gameLoop(time) {
   if (!gameRunning) return;
   const dt = Math.min((time - lastTime) / 1000, 0.05);
@@ -536,10 +688,10 @@ function gameLoop(time) {
 
 function updatePlayer(dt) {
   let dx = 0, dy = 0;
-  if (keys['ArrowLeft'] || keys['a']) dx -= 1;
-  if (keys['ArrowRight'] || keys['d']) dx += 1;
-  if (keys['ArrowUp'] || keys['w']) dy -= 1;
-  if (keys['ArrowDown'] || keys['s']) dy += 1;
+  if (keys['ArrowLeft'] || keys['a'] || keys['ф']) dx -= 1;
+  if (keys['ArrowRight'] || keys['d'] || keys['в']) dx += 1;
+  if (keys['ArrowUp'] || keys['w'] || keys['ц']) dy -= 1;
+  if (keys['ArrowDown'] || keys['s'] || keys['ы']) dy += 1;
   if (joystick.active) { dx += joystick.dx; dy += joystick.dy; }
 
   const len = Math.hypot(dx, dy);
@@ -559,10 +711,9 @@ function updatePlayer(dt) {
     if (Math.abs(player.vx) > 0.1) player.facing = player.vx > 0 ? 1 : -1;
   }
 
-  // Сбор камней
   stones.forEach(s => {
     if (s.collected) return;
-    if (Math.hypot(s.x - player.x, s.y - player.y) < 25) {
+    if (Math.hypot(s.x - player.x, s.y - player.y) < 28) {
       s.collected = true;
       saveData.stones++;
       document.getElementById('stoneCount').textContent = saveData.stones;
@@ -581,10 +732,10 @@ function isWalkable(x, y) {
   return false;
 }
 
-// ============ INTERACT ============
+// ============ ВЗАИМОДЕЙСТВИЕ ============
 function interact() {
   for (const npc of npcs) {
-    if (Math.hypot(npc.x - player.x, npc.y - player.y) < 60) {
+    if (Math.hypot(npc.x - player.x, npc.y - player.y) < 70) {
       openDialog(npc);
       return;
     }
@@ -592,7 +743,6 @@ function interact() {
   beep(500, 0.05);
 }
 
-// ============ DIALOG ============
 function openDialog(npc) {
   const box = document.getElementById('dialogBox');
   document.getElementById('dialogName').textContent = npc.name;
@@ -623,18 +773,11 @@ function openDialog(npc) {
     choicesEl.appendChild(btn);
   });
 }
-function closeDialog() {
-  document.getElementById('dialogBox').classList.remove('open');
-}
+function closeDialog() { document.getElementById('dialogBox').classList.remove('open'); }
 
-// ============ CRAFTING ============
-function openCrafting() {
-  document.getElementById('craftPanel').classList.add('open');
-  renderCraftList();
-}
-function closeCrafting() {
-  document.getElementById('craftPanel').classList.remove('open');
-}
+// ============ КРАФТ ============
+function openCrafting() { document.getElementById('craftPanel').classList.add('open'); renderCraftList(); }
+function closeCrafting() { document.getElementById('craftPanel').classList.remove('open'); }
 function renderCraftList() {
   const list = document.getElementById('craftList');
   list.innerHTML = '';
@@ -649,9 +792,7 @@ function renderCraftList() {
         <div class="craft-name">${w.emoji} ${w.name}</div>
         <div class="craft-cost">Камни: <span class="${canAfford ? 'ok' : 'no'}">${w.cost.stones || 0}</span> / Урон: ${w.damage}</div>
       </div>
-      <button class="craft-btn" ${canAfford && !already ? '' : 'disabled'}>
-        ${already ? 'ЕСТЬ' : 'СОЗДАТЬ'}
-      </button>`;
+      <button class="craft-btn" ${canAfford && !already ? '' : 'disabled'}>${already ? 'ЕСТЬ' : 'СОЗДАТЬ'}</button>`;
     div.querySelector('button').onclick = () => craftWeapon(id);
     list.appendChild(div);
   });
@@ -669,13 +810,10 @@ function craftWeapon(id) {
   saveGame();
 }
 
-// ============ QUESTS ============
+// ============ КВЕСТЫ ============
 function updateQuestProgress() {
   const q = QUESTS[saveData.quests.current];
-  if (!q) {
-    document.getElementById('questText').textContent = 'Все квесты пройдены!';
-    return;
-  }
+  if (!q) { document.getElementById('questText').textContent = 'Все квесты пройдены!'; return; }
   let done = false;
   if (q.type === 'collect') {
     done = saveData.stones >= q.target;
@@ -709,14 +847,10 @@ function updateQuestProgress() {
   }
 }
 
-// ============ JOYSTICK ============
+// ============ ДЖОЙСТИК ============
 const joystickEl = document.getElementById('joystick');
 const knobEl = document.getElementById('joystickKnob');
-
-function getCenter() {
-  const r = joystickEl.getBoundingClientRect();
-  return { x: r.left + r.width/2, y: r.top + r.height/2 };
-}
+function getCenter() { const r = joystickEl.getBoundingClientRect(); return { x: r.left + r.width/2, y: r.top + r.height/2 }; }
 function handleJoystick(touch) {
   const c = getCenter();
   const dx = touch.clientX - c.x;
@@ -724,35 +858,28 @@ function handleJoystick(touch) {
   const dist = Math.hypot(dx, dy);
   const max = 45;
   if (dist > max) {
-    joystick.dx = dx / dist;
-    joystick.dy = dy / dist;
+    joystick.dx = dx / dist; joystick.dy = dy / dist;
     knobEl.style.transform = `translate(${(dx/dist)*max}px, ${(dy/dist)*max}px)`;
   } else {
-    joystick.dx = dx / max;
-    joystick.dy = dy / max;
+    joystick.dx = dx / max; joystick.dy = dy / max;
     knobEl.style.transform = `translate(${dx}px, ${dy}px)`;
   }
 }
-
 joystickEl.addEventListener('touchstart', e => { e.preventDefault(); joystick.active = true; knobEl.classList.add('active'); handleJoystick(e.touches[0]); }, { passive: false });
 joystickEl.addEventListener('touchmove', e => { e.preventDefault(); if (joystick.active) handleJoystick(e.touches[0]); }, { passive: false });
 joystickEl.addEventListener('touchend', e => { e.preventDefault(); joystick.active = false; knobEl.classList.remove('active'); knobEl.style.transform = 'translate(0,0)'; }, { passive: false });
-
-// Мышь
 joystickEl.addEventListener('mousedown', e => {
   joystick.active = true; knobEl.classList.add('active');
   const move = ev => handleJoystick(ev);
   const up = () => { joystick.active = false; knobEl.classList.remove('active'); knobEl.style.transform = 'translate(0,0)'; document.removeEventListener('mousemove', move); document.removeEventListener('mouseup', up); };
-  document.addEventListener('mousemove', move);
-  document.addEventListener('mouseup', up);
-  handleJoystick(e);
+  document.addEventListener('mousemove', move); document.addEventListener('mouseup', up); handleJoystick(e);
 });
 
-// ============ KEYBOARD ============
+// ============ КЛАВИАТУРА ============
 document.addEventListener('keydown', e => { keys[e.key] = true; });
 document.addEventListener('keyup', e => { keys[e.key] = false; });
 
-// ============ BUTTONS ============
+// ============ КНОПКИ ============
 document.getElementById('btnAction').addEventListener('click', interact);
 document.getElementById('btnCraft').addEventListener('click', () => {
   const smith = npcs.find(n => n.dialog === 'smith');
@@ -762,28 +889,21 @@ document.getElementById('btnCraft').addEventListener('click', () => {
 document.getElementById('btnSave').addEventListener('click', saveGame);
 document.getElementById('closeCraft').addEventListener('click', closeCrafting);
 
-// ============ START MENU ============
+// ============ СТАРТ ============
 document.getElementById('btnNewGame').addEventListener('click', () => {
   if (hasSave() && !confirm('Начать новую игру? Прогресс будет удален.')) return;
   localStorage.removeItem(SAVE_KEY);
-  saveData = {
-    player: { x: 400, y: 300, weapon: 'fist' },
-    stones: 0,
-    quests: { current: 0 },
-    unlockedLocations: ['village']
-  };
+  saveData = { player: { x: 400, y: 300, weapon: 'fist' }, stones: 0, quests: { current: 0 }, unlockedLocations: ['village'] };
   startGame();
 });
-
-document.getElementById('btnContinue').addEventListener('click', () => {
-  if (loadGame()) startGame();
-});
+document.getElementById('btnContinue').addEventListener('click', () => { if (loadGame()) startGame(); });
 
 function startGame() {
   document.getElementById('startMenu').style.display = 'none';
   document.getElementById('gameArea').classList.add('active');
   setTimeout(() => {
     resize();
+    generateWorld();
     player.x = saveData.player.x;
     player.y = saveData.player.y;
     initWorld();
@@ -797,15 +917,14 @@ function startGame() {
   }, 100);
 }
 
-// ============ AUDIO ============
+// ============ АУДИО ============
 let audioCtx = null;
 function beep(freq, dur) {
   try {
     audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
     if (audioCtx.state === 'suspended') audioCtx.resume();
     const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-    o.frequency.value = freq;
-    o.type = 'square';
+    o.frequency.value = freq; o.type = 'square';
     o.connect(g); g.connect(audioCtx.destination);
     g.gain.setValueAtTime(0.04, audioCtx.currentTime);
     g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
@@ -813,13 +932,8 @@ function beep(freq, dur) {
   } catch(e) {}
 }
 
-// ============ INIT ============
 if (hasSave()) document.getElementById('btnContinue').disabled = false;
-
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(e => {}); });
-}
+if ('serviceWorker' in navigator) window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(e => {}); });
 </script>
-
 </body>
 </html>
