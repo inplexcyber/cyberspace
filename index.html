@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#030508">
-<title>CYBERSPACE // v4.6</title>
+<title>CYBERSPACE // v4.7</title>
 
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
@@ -16,184 +16,111 @@
 
 <style>
 :root{
-  --bg: #030508;
-  --bg-panel: rgba(13, 20, 30, 0.6);
-  --cyan: #00f0ff;
-  --magenta: #ff2bd6;
-  --lime: #b6ff3b;
-  --dim: #556b7a;
-  --text: #e2f1f8;
-  --border: rgba(0, 240, 255, 0.15);
-  --font: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
+  --bg:#030508;
+  --bg-panel:rgba(13,20,30,0.6);
+  --cyan:#00f0ff;
+  --magenta:#ff2bd6;
+  --lime:#b6ff3b;
+  --dim:#556b7a;
+  --text:#e2f1f8;
+  --border:rgba(0,240,255,0.15);
+  --font:'JetBrains Mono','Fira Code','Consolas',monospace;
 }
-
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{background:var(--bg);color:var(--text);font-family:var(--font);min-height:100%;overflow-x:hidden;}
-
-/* Анимированный фон */
-body::before{
-  content:"";position:fixed;inset:0;
-  background-image:linear-gradient(rgba(0, 240, 255, 0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0, 240, 255, 0.03) 1px,transparent 1px);
-  background-size:40px 40px;pointer-events:none;z-index:0;
-  animation: bgPan 20s linear infinite;
-}
-@keyframes bgPan { 0% { background-position: 0 0; } 100% { background-position: 40px 40px; } }
+html,body{background:var(--bg);color:var(--text);font-family:var(--font);min-height:100%;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;background-image:linear-gradient(rgba(0,240,255,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0,240,255,0.03) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0;animation:bgPan 20s linear infinite}
+@keyframes bgPan{0%{background-position:0 0}100%{background-position:40px 40px}}
 body::after{content:"";position:fixed;inset:0;background:radial-gradient(circle at 50% 0%,rgba(0,240,255,0.08),transparent 60%);pointer-events:none;z-index:0}
-
-/* Сканлайны */
 .scanlines{position:fixed;inset:0;background:repeating-linear-gradient(to bottom,rgba(0,0,0,0) 0,rgba(0,0,0,0) 2px,rgba(0,0,0,0.08) 3px);pointer-events:none;z-index:999;animation:scanmove 12s linear infinite}
 .scanlines.off{display:none}
 @keyframes scanmove{from{background-position-y:0}to{background-position-y:100px}}
-
-/* Заставка */
-#splash { position: fixed; inset: 0; background: #000; z-index: 9999; display: flex; align-items: center; justify-content: center; transition: opacity 0.8s ease, visibility 0.8s; }
-#splash.hidden { opacity: 0; visibility: hidden; }
-#matrixCanvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.splash-content { position: relative; z-index: 10; text-align: center; color: var(--lime); font-size: 24px; font-weight: bold; letter-spacing: 4px; text-shadow: 0 0 20px var(--lime); animation: pulse 2s infinite; }
-
+#splash{position:fixed;inset:0;background:#000;z-index:9999;display:flex;align-items:center;justify-content:center;transition:opacity .8s ease,visibility .8s}
+#splash.hidden{opacity:0;visibility:hidden}
+#matrixCanvas{position:absolute;inset:0;width:100%;height:100%}
+.splash-content{position:relative;z-index:10;text-align:center;color:var(--lime);font-size:24px;font-weight:bold;letter-spacing:4px;text-shadow:0 0 20px var(--lime);animation:pulse 2s infinite}
 .app{position:relative;z-index:1;min-height:100dvh;display:flex;flex-direction:column}
-
-/* ВЕРХНЯЯ ПАНЕЛЬ */
-.topbar{display:flex;align-items:center;justify-content:space-between;padding:0 16px;height:56px;border-bottom:1px solid var(--border);background:rgba(3, 5, 8, 0.8);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding-top:env(safe-area-inset-top);position:sticky;top:0;z-index:100}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:0 16px;height:56px;border-bottom:1px solid var(--border);background:rgba(3,5,8,0.8);backdrop-filter:blur(10px);padding-top:env(safe-area-inset-top);position:sticky;top:0;z-index:100}
 .logo{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:2px;font-size:14px;color:var(--cyan);text-shadow:0 0 8px rgba(0,240,255,0.5)}
 .logo .dot{width:8px;height:8px;border-radius:50%;background:var(--lime);box-shadow:0 0 10px var(--lime);animation:pulse 1.6s ease-in-out infinite}
 @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.8)}}
 #clock{color:var(--dim);font-size:12px;letter-spacing:1px}
-
-/* КОНТЕНТ */
-.content{flex:1;padding:16px;padding-bottom:calc(84px + env(safe-area-inset-bottom));overflow-y:auto}
-.views{display:flex;flex-direction:column;gap:16px;max-width: 800px; margin: 0 auto; width: 100%;}
+.content{flex:1;padding:16px;padding-bottom:calc(80px + env(safe-area-inset-bottom));overflow-y:auto}
+.views{display:flex;flex-direction:column;gap:16px;max-width:800px;margin:0 auto;width:100%}
 .view{display:none;flex-direction:column;gap:16px}
-.view.active{display:flex; animation: fadeIn 0.3s ease}
+.view.active{display:flex;animation:fadeIn .3s ease}
 @keyframes fadeIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
-
-/* ПАНЕЛИ (Стеклянный эффект) */
-.panel {
-  position:relative;
-  border:1px solid var(--border);
-  border-radius:12px;
-  background: linear-gradient(145deg, rgba(15, 25, 40, 0.7), rgba(5, 10, 15, 0.8));
-  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-  padding: 0;
-  overflow:hidden;
-  box-shadow: 0 8px 32px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.05);
-}
-
-/* ШАПКА ПАНЕЛИ (Киберпанк-стиль) */
-.panel-title {
-  font-size:12px; letter-spacing:1.5px; color:var(--cyan); text-transform:uppercase;
-  display:flex; align-items:center; justify-content:space-between;
-  background: linear-gradient(90deg, rgba(0, 240, 255, 0.15) 0%, rgba(0, 240, 255, 0.02) 100%);
-  border-bottom: 1px solid rgba(0, 240, 255, 0.2);
-  padding: 12px 16px;
-  position: relative;
-  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 8px), calc(100% - 16px) 100%, 0 100%);
-  margin-bottom: 16px;
-}
-.panel-title::before {
-  content:""; position:absolute; left:0; top:0; bottom:0; width:3px; background:var(--cyan); box-shadow:0 0 10px var(--cyan);
-}
-.panel-title .lbl { display:flex; align-items:center; gap:8px; z-index: 2; margin-left: 4px;}
-.panel-title .lbl::before { content:"//"; color:var(--magenta); opacity:0.8; font-weight:bold; }
-.panel-title .action { font-size:10px; color:var(--cyan); cursor:pointer; border:1px solid rgba(0,240,255,0.3); border-radius:4px; padding:3px 8px; background:rgba(0,0,0,0.3); font-family:var(--font); transition:.2s; z-index: 2;}
-.panel-title .action:hover { background:rgba(0,240,255,0.2); box-shadow:0 0 10px rgba(0,240,255,0.2); }
-
-.panel-content { padding: 0 16px 16px 16px; }
-
-/* ПОГОДА И ВАЛЮТА */
-.dashboard-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-@media (max-width: 600px) { .dashboard-row{grid-template-columns:1fr} }
-
-.weather-main{display:flex;align-items:center;justify-content:space-between;}
+.panel{position:relative;border:1px solid var(--border);border-radius:12px;background:linear-gradient(145deg,rgba(15,25,40,0.7),rgba(5,10,15,0.8));backdrop-filter:blur(16px);padding:0;overflow:hidden;box-shadow:0 8px 32px rgba(0,0,0,0.4),inset 0 1px 0 rgba(255,255,255,0.05)}
+.panel-title{font-size:12px;letter-spacing:1.5px;color:var(--cyan);text-transform:uppercase;display:flex;align-items:center;justify-content:space-between;background:linear-gradient(90deg,rgba(0,240,255,0.15) 0%,rgba(0,240,255,0.02) 100%);border-bottom:1px solid rgba(0,240,255,0.2);padding:12px 16px;position:relative;clip-path:polygon(0 0,100% 0,100% calc(100% - 8px),calc(100% - 16px) 100%,0 100%);margin-bottom:16px}
+.panel-title::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--cyan);box-shadow:0 0 10px var(--cyan)}
+.panel-title .lbl{display:flex;align-items:center;gap:8px;z-index:2;margin-left:4px}
+.panel-title .lbl::before{content:"//";color:var(--magenta);opacity:.8;font-weight:bold}
+.panel-title .action{font-size:10px;color:var(--cyan);cursor:pointer;border:1px solid rgba(0,240,255,0.3);border-radius:4px;padding:3px 8px;background:rgba(0,0,0,0.3);font-family:var(--font);transition:.2s;z-index:2}
+.panel-title .action:hover{background:rgba(0,240,255,0.2);box-shadow:0 0 10px rgba(0,240,255,0.2)}
+.panel-content{padding:0 16px 16px 16px}
+.weather-main{display:flex;align-items:center;justify-content:space-between}
 .weather-temp{font-size:36px;font-weight:700;color:var(--lime);text-shadow:0 0 15px rgba(182,255,59,0.3);line-height:1.1}
-.weather-desc{font-size:13px;color:var(--text);margin-top:6px;}
-.weather-city{font-size:11px;color:var(--dim);margin-top:4px;}
-.weather-icon{font-size:48px;filter: drop-shadow(0 0 10px rgba(255,255,255,0.2));}
-
-.finance-rates{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
-.finance-item{background:rgba(0,0,0,0.3);border:1px solid rgba(255,255,255,0.05);border-radius:8px;padding:10px;text-align:center;}
+.weather-desc{font-size:13px;color:var(--text);margin-top:6px}
+.weather-city{font-size:11px;color:var(--dim);margin-top:4px}
+.weather-icon{font-size:48px;filter:drop-shadow(0 0 10px rgba(255,255,255,0.2))}
+.finance-rates{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.finance-item{background:rgba(0,0,0,0.3);border:1px solid rgba(255,255,255,0.05);border-radius:8px;padding:10px;text-align:center}
 .finance-item .k{font-size:10px;color:var(--dim);display:block;margin-bottom:6px;letter-spacing:1px}
-.finance-item .v{font-size:14px;font-weight:bold;color:var(--cyan);}
-
-/* ИИ-БОТ */
-.bot-btn{
-  display:flex;align-items:center;gap:16px;padding:16px 20px;border-radius:12px;
-  background:linear-gradient(135deg, rgba(255,43,214,0.1), rgba(0,240,255,0.05));
-  border:1px solid rgba(255,43,214,0.4); cursor:pointer;transition:all 0.3s;
-}
+.finance-item .v{font-size:14px;font-weight:bold;color:var(--cyan)}
+.bot-btn{display:flex;align-items:center;gap:16px;padding:16px 20px;border-radius:12px;background:linear-gradient(135deg,rgba(255,43,214,0.1),rgba(0,240,255,0.05));border:1px solid rgba(255,43,214,0.4);cursor:pointer;transition:all .3s}
 .bot-btn:hover{border-color:var(--magenta);box-shadow:0 0 20px rgba(255,43,214,0.2);transform:translateY(-2px)}
 .bot-avatar{width:50px;height:50px;border-radius:50%;background:rgba(255,43,214,0.1);border:2px solid var(--magenta);display:grid;place-items:center;color:var(--magenta);font-size:24px;box-shadow:0 0 15px rgba(255,43,214,0.3);flex-shrink:0}
 .bot-info{flex:1}
 .bot-name{font-size:15px;font-weight:700;color:var(--text);letter-spacing:1px}
 .bot-status{font-size:11px;color:var(--lime);margin-top:4px;display:flex;align-items:center;gap:6px}
 .bot-status::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--lime);box-shadow:0 0 8px var(--lime)}
-
-/* TODO */
-.todo-input-row{display:flex;gap:10px;margin-bottom:16px;}
-.todo-input-row input{flex:1;background:rgba(0,0,0,0.3);border:1px solid rgba(255,255,255,0.1);border-radius:8px;padding:12px 16px;color:var(--text);font-family:var(--font);font-size:13px;outline:none;transition:0.2s}
+.todo-input-row{display:flex;gap:10px;margin-bottom:16px}
+.todo-input-row input{flex:1;background:rgba(0,0,0,0.3);border:1px solid rgba(255,255,255,0.1);border-radius:8px;padding:12px 16px;color:var(--text);font-family:var(--font);font-size:13px;outline:none;transition:.2s}
 .todo-input-row input:focus{border-color:var(--cyan);box-shadow:0 0 10px rgba(0,240,255,0.15)}
-.todo-input-row button{background:rgba(0,240,255,0.1);border:1px solid var(--cyan);color:var(--cyan);border-radius:8px;width:46px;cursor:pointer;font-size:20px;transition:0.2s;display:grid;place-items:center}
+.todo-input-row button{background:rgba(0,240,255,0.1);border:1px solid var(--cyan);color:var(--cyan);border-radius:8px;width:46px;cursor:pointer;font-size:20px;transition:.2s;display:grid;place-items:center}
 .todo-input-row button:hover{background:rgba(0,240,255,0.2)}
-.todo-list{display:flex;flex-direction:column;gap:8px;max-height:250px;overflow-y:auto;padding-right:4px;}
-.todo-item{display:flex;align-items:center;gap:12px;padding:12px;border-left:3px solid var(--dim);background:rgba(255,255,255,0.02);border-radius:0 8px 8px 0;font-size:13px;transition:.2s;}
-.todo-item.done{border-left-color:var(--lime);opacity:0.5;text-decoration:line-through;}
+.todo-list{display:flex;flex-direction:column;gap:8px;max-height:250px;overflow-y:auto;padding-right:4px}
+.todo-item{display:flex;align-items:center;gap:12px;padding:12px;border-left:3px solid var(--dim);background:rgba(255,255,255,0.02);border-radius:0 8px 8px 0;font-size:13px;transition:.2s}
+.todo-item.done{border-left-color:var(--lime);opacity:.5;text-decoration:line-through}
 .todo-item input[type="checkbox"]{cursor:pointer;accent-color:var(--lime);width:18px;height:18px}
-.todo-item span{flex:1;word-break:break-word;}
-.todo-item .del-btn{color:var(--magenta);cursor:pointer;padding:4px 8px;font-size:18px;opacity:0.7}
+.todo-item span{flex:1;word-break:break-word}
+.todo-item .del-btn{color:var(--magenta);cursor:pointer;padding:4px 8px;font-size:18px;opacity:.7}
 .todo-item .del-btn:hover{opacity:1}
-
-/* КАЛЕНДАРЬ, ИГРА, ЛЕНТА */
-.cal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
-.cal-title { font-size: 16px; font-weight: bold; color: var(--text); text-transform: uppercase; letter-spacing: 2px; }
-.cal-btn { background: rgba(0,240,255,0.05); border: 1px solid var(--border); color: var(--cyan); border-radius: 8px; width: 36px; height: 36px; cursor: pointer; transition:0.2s}
-.cal-btn:hover { background: rgba(0,240,255,0.15); border-color:var(--cyan) }
-.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
-.cal-day-name { text-align: center; font-size: 10px; color: var(--dim); margin-bottom: 6px; text-transform:uppercase }
-.cal-day { aspect-ratio: 1; display: grid; place-items: center; border: 1px solid rgba(255,255,255,0.05); border-radius: 8px; font-size: 14px; cursor: pointer; position: relative; transition: .2s; background:rgba(0,0,0,0.1) }
-.cal-day:hover { border-color: var(--cyan); background: rgba(0,240,255,0.05); }
-.cal-day.today { border-color: var(--lime); color: var(--lime); box-shadow: inset 0 0 10px rgba(182,255,59,0.1); font-weight:bold }
-.cal-day.empty { border: none; cursor: default; background:transparent }
-.cal-day.has-note::after { content: ''; position: absolute; bottom: 5px; width: 4px; height: 4px; background: var(--magenta); border-radius: 50%; box-shadow: 0 0 6px var(--magenta); }
-
-.game-area { display: flex; flex-direction: column; align-items: center; gap: 20px; padding: 20px 0; }
-#reactionBtn { width: 100%; max-width: 320px; height: 90px; border-radius: 12px; border: 2px solid var(--border); background: rgba(0,0,0,0.4); color: var(--text); font-family: var(--font); font-size: 18px; font-weight: bold; cursor: pointer; transition: .15s; user-select: none; box-shadow:0 4px 15px rgba(0,0,0,0.3) }
-#reactionBtn.waiting { background: rgba(255,43,214,0.15); border-color: var(--magenta); color: var(--magenta); box-shadow:inset 0 0 20px rgba(255,43,214,0.2) }
-#reactionBtn.ready { background: rgba(182,255,59,0.15); border-color: var(--lime); color: var(--lime); box-shadow:0 0 30px rgba(182,255,59,0.4) }
-#reactionBtn.result { background: rgba(0,240,255,0.15); border-color: var(--cyan); color: var(--cyan); }
-.leaderboard { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 20px; }
-.leaderboard th, .leaderboard td { padding: 10px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.05); }
-.leaderboard th { color: var(--dim); font-weight: normal; }
-.leaderboard td { color: var(--cyan); }
-.leaderboard tr:first-child td { color: var(--lime); font-weight: bold; }
-
+.cal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.cal-title{font-size:16px;font-weight:bold;color:var(--text);text-transform:uppercase;letter-spacing:2px}
+.cal-btn{background:rgba(0,240,255,0.05);border:1px solid var(--border);color:var(--cyan);border-radius:8px;width:36px;height:36px;cursor:pointer;transition:.2s}
+.cal-btn:hover{background:rgba(0,240,255,0.15);border-color:var(--cyan)}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cal-day-name{text-align:center;font-size:10px;color:var(--dim);margin-bottom:6px;text-transform:uppercase}
+.cal-day{aspect-ratio:1;display:grid;place-items:center;border:1px solid rgba(255,255,255,0.05);border-radius:8px;font-size:14px;cursor:pointer;position:relative;transition:.2s;background:rgba(0,0,0,0.1)}
+.cal-day:hover{border-color:var(--cyan);background:rgba(0,240,255,0.05)}
+.cal-day.today{border-color:var(--lime);color:var(--lime);box-shadow:inset 0 0 10px rgba(182,255,59,0.1);font-weight:bold}
+.cal-day.empty{border:none;cursor:default;background:transparent}
+.cal-day.has-note::after{content:'';position:absolute;bottom:5px;width:4px;height:4px;background:var(--magenta);border-radius:50%;box-shadow:0 0 6px var(--magenta)}
 .feed{display:flex;flex-direction:column;gap:10px}
 .feed-item{display:flex;gap:10px;align-items:flex-start;padding:14px;border-left:3px solid var(--cyan);background:rgba(255,255,255,0.02);border-radius:0 8px 8px 0;font-size:13px;line-height:1.5;cursor:pointer;transition:.2s;text-decoration:none;color:var(--text)}
 .feed-item:hover{background:rgba(0,240,255,0.08);border-left-color:var(--lime);transform:translateX(4px)}
 .feed-item .tag{color:var(--magenta);font-size:10px;flex-shrink:0;width:50px;font-weight:bold}
-.feed-item .tag.habr { color: var(--lime); }
-.feed-item .tag.lenta { color: var(--magenta); }
-.feed-item .tag.nplus { color: var(--cyan); }
-.feed-item .tag.ixbt { color: #ff9f1c; }
-.feed-item .tag.tproger { color: #8a2be2; }
-.feed-item .tag.cnews { color: #ff6b6b; }
-.feed-item .tag.trv { color: #4ecdc4; }
-.feed-item .tag.gazeta { color: #ffe66d; }
-.feed-item .time{margin-left:auto;color:var(--dim);font-size:11px;flex-shrink:0;}
+.feed-item .tag.habr{color:var(--lime)}
+.feed-item .tag.lenta{color:var(--magenta)}
+.feed-item .tag.nplus{color:var(--cyan)}
+.feed-item .tag.ixbt{color:#ff9f1c}
+.feed-item .tag.tproger{color:#8a2be2}
+.feed-item .tag.cnews{color:#ff6b6b}
+.feed-item .tag.trv{color:#4ecdc4}
+.feed-item .tag.gazeta{color:#ffe66d}
+.feed-item .time{margin-left:auto;color:var(--dim);font-size:11px;flex-shrink:0}
 .feed-loading{text-align:center;padding:30px;font-size:12px;color:var(--dim);letter-spacing:1px;animation:pulse 1.5s infinite}
-
-/* СИСТЕМА / ТЕРМИНАЛ */
-.term-panel{padding:0;display:flex;flex-direction:column;min-height:300px; border-color:var(--dim)}
+.term-panel{padding:0;display:flex;flex-direction:column;min-height:300px;border-color:var(--dim)}
 .term-head{padding:14px 16px;border-bottom:1px solid rgba(255,255,255,0.1);font-size:11px;letter-spacing:2px;color:var(--cyan);display:flex;justify-content:space-between;background:rgba(0,0,0,0.3)}
-.term-log{flex:1;overflow-y:auto;padding:16px;font-size:12px;line-height:1.6;max-height:45vh;background:rgba(0,0,0,0.5)}
+.term-log{flex:1;overflow-y:auto;padding:16px;font-size:12px;line-height:1.6;max-height:40vh;background:rgba(0,0,0,0.5)}
 .term-line{white-space:pre-wrap;word-break:break-word;margin-bottom:6px}
 .term-line .prompt{color:var(--lime)}
 .term-line .err{color:var(--magenta)}
-.term-line .success{color:var(--lime); font-weight:bold; text-shadow: 0 0 5px var(--lime);}
+.term-line .success{color:var(--lime);font-weight:bold;text-shadow:0 0 5px var(--lime)}
 .term-line .info{color:var(--cyan)}
 .term-input-row{display:flex;border-top:1px solid rgba(255,255,255,0.1);padding:12px 16px;gap:10px;align-items:center;background:rgba(0,0,0,0.4)}
 .term-input-row .prompt{color:var(--lime);font-size:14px}
 .term-input-row input{flex:1;background:transparent;border:none;outline:none;color:var(--text);font-family:var(--font);font-size:13px;min-width:0}
-
 .setting-row{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid rgba(255,255,255,0.05);font-size:14px;gap:10px}
 .setting-row:last-child{border-bottom:none}
 .setting-row .k{color:var(--text)}
@@ -204,23 +131,18 @@ body::after{content:"";position:fixed;inset:0;background:radial-gradient(circle 
 .switch::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:var(--dim);transition:.2s}
 .switch.on{background:rgba(0,240,255,0.2);border-color:var(--cyan)}
 .switch.on::after{left:24px;background:var(--cyan);box-shadow:0 0 8px var(--cyan)}
-
-/* НИЖНЕЕ МЕНЮ */
-.bottom-nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:space-around;align-items:center;height:72px;padding-bottom:env(safe-area-inset-bottom);background:rgba(3, 5, 8, 0.95);backdrop-filter:blur(15px);-webkit-backdrop-filter:blur(15px);border-top:1px solid var(--border);z-index:500}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:space-around;align-items:center;height:72px;padding-bottom:env(safe-area-inset-bottom);background:rgba(3,5,8,0.95);backdrop-filter:blur(15px);border-top:1px solid var(--border);z-index:500}
 .bottom-nav .btn{width:56px;height:56px;display:grid;place-items:center;border-radius:12px;color:var(--dim);font-size:22px;cursor:pointer;transition:.2s;border:1px solid transparent}
 .bottom-nav .btn.active{color:var(--cyan);background:rgba(0,240,255,0.08);border-color:rgba(0,240,255,0.3);box-shadow:0 0 15px rgba(0,240,255,0.15) inset}
 .bottom-nav .btn:active{transform:scale(0.92)}
-
-/* МОДАЛКИ */
+.rail{display:none}
 .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.8);backdrop-filter:blur(5px);display:none;align-items:flex-end;justify-content:center;z-index:1000}
 .modal-overlay.open{display:flex}
-.modal{width:100%;max-width:600px;background:var(--bg-panel);border:1px solid var(--border);border-bottom:none;border-radius:20px 20px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,0.5);display:flex;flex-direction:column;max-height:90vh;padding-bottom:env(safe-area-inset-bottom);animation:slideUp .3s cubic-bezier(0.16, 1, 0.3, 1)}
+.modal{width:100%;max-width:600px;background:var(--bg-panel);border:1px solid var(--border);border-bottom:none;border-radius:20px 20px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,0.5);display:flex;flex-direction:column;max-height:90vh;padding-bottom:env(safe-area-inset-bottom);animation:slideUp .3s cubic-bezier(.16,1,.3,1)}
 @keyframes slideUp{from{transform:translateY(50px);opacity:0}to{transform:none;opacity:1}}
 .modal-head{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid rgba(255,255,255,0.1);font-size:14px;font-weight:bold;letter-spacing:1px;color:var(--cyan)}
-.modal-head button{background:rgba(255,255,255,0.05);border:none;color:var(--dim);width:32px;height:32px;border-radius:8px;cursor:pointer;font-size:16px;transition:0.2s}
+.modal-head button{background:rgba(255,255,255,0.05);border:none;color:var(--dim);width:32px;height:32px;border-radius:8px;cursor:pointer;font-size:16px;transition:.2s}
 .modal-head button:hover{color:var(--magenta);background:rgba(255,43,214,0.1)}
-
-/* ЧАТ */
 .chat-log{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:12px;font-size:14px;min-height:250px}
 .msg{max-width:85%;padding:12px 16px;border-radius:12px;line-height:1.5;animation:fadeIn .2s}
 .msg.bot{align-self:flex-start;border:1px solid rgba(0,240,255,0.2);background:rgba(0,240,255,0.05);border-bottom-left-radius:4px}
@@ -230,44 +152,38 @@ body::after{content:"";position:fixed;inset:0;background:radial-gradient(circle 
 .chat-form input{flex:1;background:rgba(0,0,0,0.3);border:1px solid rgba(255,255,255,0.1);border-radius:10px;padding:12px 16px;color:var(--text);font-family:var(--font);font-size:14px;outline:none}
 .chat-form input:focus{border-color:var(--cyan)}
 .chat-form button{background:rgba(0,240,255,0.15);border:1px solid var(--cyan);color:var(--cyan);padding:0 20px;border-radius:10px;cursor:pointer;font-size:18px}
-
-/* ЗАМЕТКИ */
-.note-body { padding: 20px; display: flex; flex-direction: column; flex: 1; gap: 16px; overflow: hidden; }
-.note-textarea { flex: 1; min-height: 200px; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 16px; color: var(--text); font-family: var(--font); font-size: 14px; outline: none; resize: none; line-height: 1.5; }
-.note-textarea:focus { border-color: var(--cyan); }
-.note-actions { display: flex; justify-content: flex-end; gap: 12px; }
-.note-btn { font-family: var(--font); font-size: 13px; padding: 10px 20px; border-radius: 8px; cursor: pointer; background: transparent; border: 1px solid var(--dim); color: var(--text); transition: .2s; }
-.note-btn.save { border-color: var(--cyan); color: var(--cyan); background: rgba(0,240,255,0.1); }
-.note-btn.delete { border-color: rgba(255,43,214,0.5); color: var(--magenta); }
-
-/* СТАТЬИ */
-.article-body { padding: 20px; flex: 1; overflow-y: auto; font-size: 15px; line-height: 1.6; color: var(--text); }
-.article-body h1, .article-body h2, .article-body h3 { color: var(--cyan); margin: 20px 0 12px; }
-.article-body p { margin-bottom: 16px; }
-.article-body img { max-width: 100%; border-radius: 8px; margin: 12px 0; }
-.article-body a { color: var(--magenta); text-decoration: none; border-bottom:1px dashed var(--magenta) }
-.article-body code { background: rgba(0,240,255,0.1); padding: 2px 6px; border-radius: 4px; color: var(--lime); }
-.article-body pre { background: rgba(0,0,0,0.5); padding: 12px; border-radius: 8px; overflow-x: auto; }
-.article-actions { padding: 16px 20px; border-top: 1px solid rgba(255,255,255,0.1); text-align: center; }
-.article-actions button { background: transparent; border: 1px solid var(--cyan); color: var(--cyan); padding: 10px 20px; border-radius: 8px; cursor: pointer; font-family: var(--font); font-size: 13px; }
-
-/* Скроллбары */
-::-webkit-scrollbar { width:6px; height:6px; }
-::-webkit-scrollbar-track { background:rgba(0,0,0,0.2); }
-::-webkit-scrollbar-thumb { background:rgba(0,240,255,0.2); border-radius:3px; }
-::-webkit-scrollbar-thumb:hover { background:rgba(0,240,255,0.4); }
-
-/* ПК Версия */
+.note-body{padding:20px;display:flex;flex-direction:column;flex:1;gap:16px;overflow:hidden}
+.note-textarea{flex:1;min-height:200px;background:rgba(0,0,0,0.3);border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:16px;color:var(--text);font-family:var(--font);font-size:14px;outline:none;resize:none;line-height:1.5}
+.note-textarea:focus{border-color:var(--cyan)}
+.note-actions{display:flex;justify-content:flex-end;gap:12px}
+.note-btn{font-family:var(--font);font-size:13px;padding:10px 20px;border-radius:8px;cursor:pointer;background:transparent;border:1px solid var(--dim);color:var(--text);transition:.2s}
+.note-btn.save{border-color:var(--cyan);color:var(--cyan);background:rgba(0,240,255,0.1)}
+.note-btn.delete{border-color:rgba(255,43,214,0.5);color:var(--magenta)}
+.article-body{padding:20px;flex:1;overflow-y:auto;font-size:15px;line-height:1.6;color:var(--text)}
+.article-body h1,.article-body h2,.article-body h3{color:var(--cyan);margin:20px 0 12px}
+.article-body p{margin-bottom:16px}
+.article-body img{max-width:100%;border-radius:8px;margin:12px 0}
+.article-body a{color:var(--magenta);text-decoration:none;border-bottom:1px dashed var(--magenta)}
+.article-body code{background:rgba(0,240,255,0.1);padding:2px 6px;border-radius:4px;color:var(--lime)}
+.article-body pre{background:rgba(0,0,0,0.5);padding:12px;border-radius:8px;overflow-x:auto}
+.article-actions{padding:16px 20px;border-top:1px solid rgba(255,255,255,0.1);text-align:center}
+.article-actions button{background:transparent;border:1px solid var(--cyan);color:var(--cyan);padding:10px 20px;border-radius:8px;cursor:pointer;font-family:var(--font);font-size:13px}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:rgba(0,0,0,0.2)}
+::-webkit-scrollbar-thumb{background:rgba(0,240,255,0.2);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:rgba(0,240,255,0.4)}
 @media (min-width:900px){
-  #view-overview.active { display:grid; grid-template-columns:1fr 1fr; gap:20px; align-content:start; }
-  #view-overview .panel:nth-child(3) { grid-column:1 / -1; }
-  #view-overview .panel:nth-child(4) { grid-column:1 / -1; }
-  #view-settings.active { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
-  #view-settings .settings-panel { grid-column:1 / 2; }
-  #view-settings .term-panel { grid-column:2 / 3; margin-top:0; }
-  .modal-overlay { align-items:center; }
-  .modal { border-radius:16px; border-bottom:1px solid var(--border); max-height:85vh; }
-  .bottom-nav { justify-content: center; gap: 40px; }
+  .content{display:grid;grid-template-columns:72px 1fr;grid-template-rows:1fr;gap:20px;padding:20px;padding-bottom:20px;overflow:hidden}
+  .views{overflow-y:auto;min-height:0}
+  .rail{display:flex;flex-direction:column;gap:14px;align-items:center;padding:14px 0;border:1px solid var(--border);border-radius:12px;background:var(--bg-panel);backdrop-filter:blur(10px)}
+  .rail .btn{width:44px;height:44px;display:grid;place-items:center;border:1px solid transparent;border-radius:10px;color:var(--dim);cursor:pointer;transition:.2s;font-size:20px}
+  .rail .btn:hover,.rail .btn.active{color:var(--cyan);border-color:var(--cyan);box-shadow:0 0 12px rgba(0,240,255,0.45),inset 0 0 8px rgba(0,240,255,0.15)}
+  #view-settings.active{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  #view-settings .settings-panel{grid-column:1 / 2}
+  #view-settings .term-panel{grid-column:2 / 3;margin-top:0}
+  .bottom-nav{display:none}
+  .modal-overlay{align-items:center}
+  .modal{border-radius:16px;border-bottom:1px solid var(--border);max-height:85vh}
 }
 </style>
 </head>
@@ -287,39 +203,71 @@ body::after{content:"";position:fixed;inset:0;background:radial-gradient(circle 
   </header>
 
   <main class="content">
+    <aside class="rail">
+      <div class="btn active" data-view="overview" title="Обзор">◈</div>
+      <div class="btn" data-view="news" title="Новости">≣</div>
+      <div class="btn" data-view="settings" title="Система">⚙</div>
+    </aside>
+
     <div class="views">
 
       <!-- ОБЗОР -->
       <section class="view active" id="view-overview">
-        
-        <div class="dashboard-row">
-          <section class="panel">
-            <div class="panel-title"><span class="lbl">Погода</span></div>
-            <div class="panel-content">
-              <div class="weather-main" id="weatherBox">
-                <div>
-                  <div class="weather-temp" id="wTemp">--°</div>
-                  <div class="weather-desc" id="wDesc">загрузка...</div>
-                  <div class="weather-city" id="wCity">определение...</div>
-                </div>
-                <div class="weather-icon" id="wIcon">⏳</div>
-              </div>
-            </div>
-          </section>
 
-          <section class="panel">
-            <div class="panel-title"><span class="lbl">Валюты</span><button class="action" id="refreshFinance">↻</button></div>
-            <div class="panel-content">
-              <div class="finance-rates">
-                <div class="finance-item"><span class="k">USD/RUB</span><span class="v" id="valUsd">--</span></div>
-                <div class="finance-item"><span class="k">EUR/RUB</span><span class="v" id="valEur">--</span></div>
-                <div class="finance-item"><span class="k">BTC/USD</span><span class="v" id="valBtc">--</span></div>
-                <div class="finance-item"><span class="k">ETH/USD</span><span class="v" id="valEth">--</span></div>
+        <!-- Погода -->
+        <section class="panel">
+          <div class="panel-title"><span class="lbl">Погода</span></div>
+          <div class="panel-content">
+            <div class="weather-main" id="weatherBox">
+              <div>
+                <div class="weather-temp" id="wTemp">--°</div>
+                <div class="weather-desc" id="wDesc">загрузка...</div>
+                <div class="weather-city" id="wCity">определение...</div>
               </div>
+              <div class="weather-icon" id="wIcon">⏳</div>
             </div>
-          </section>
-        </div>
+          </div>
+        </section>
 
+        <!-- Календарь -->
+        <section class="panel">
+          <div class="panel-title"><span class="lbl">Календарь</span></div>
+          <div class="panel-content">
+            <div class="cal-header">
+              <button class="cal-btn" id="prevMonth">◀</button>
+              <div class="cal-title" id="calTitle">Месяц</div>
+              <button class="cal-btn" id="nextMonth">▶</button>
+            </div>
+            <div class="cal-grid" id="calGrid"></div>
+          </div>
+        </section>
+
+        <!-- Задачи -->
+        <section class="panel">
+          <div class="panel-title"><span class="lbl">Задачи</span></div>
+          <div class="panel-content">
+            <form class="todo-input-row" id="todoForm">
+              <input type="text" id="todoInput" placeholder="Что нужно сделать?" autocomplete="off">
+              <button type="submit">+</button>
+            </form>
+            <div class="todo-list" id="todoList"></div>
+          </div>
+        </section>
+
+        <!-- Валюты -->
+        <section class="panel">
+          <div class="panel-title"><span class="lbl">Валюты</span><button class="action" id="refreshFinance">↻</button></div>
+          <div class="panel-content">
+            <div class="finance-rates">
+              <div class="finance-item"><span class="k">USD/RUB</span><span class="v" id="valUsd">--</span></div>
+              <div class="finance-item"><span class="k">EUR/RUB</span><span class="v" id="valEur">--</span></div>
+              <div class="finance-item"><span class="k">BTC/USD</span><span class="v" id="valBtc">--</span></div>
+              <div class="finance-item"><span class="k">ETH/USD</span><span class="v" id="valEth">--</span></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ИИ -->
         <section class="panel">
           <div class="panel-title"><span class="lbl">ИИ-Помощник</span></div>
           <div class="panel-content">
@@ -333,20 +281,7 @@ body::after{content:"";position:fixed;inset:0;background:radial-gradient(circle 
           </div>
         </section>
 
-        <section class="panel">
-          <div class="panel-title"><span class="lbl">Задачи</span></div>
-          <div class="panel-content">
-            <form class="todo-input-row" id="todoForm">
-              <input type="text" id="todoInput" placeholder="Что нужно сделать?" autocomplete="off">
-              <button type="submit">+</button>
-            </form>
-            <div class="todo-list" id="todoList"></div>
-          </div>
-        </section>
-      </section>
-
-      <!-- НОВОСТИ -->
-      <section class="view" id="view-news">
+        <!-- Новости (preview) -->
         <section class="panel">
           <div class="panel-title">
             <span class="lbl">Новости</span>
@@ -358,44 +293,20 @@ body::after{content:"";position:fixed;inset:0;background:radial-gradient(circle 
         </section>
       </section>
 
-      <!-- КАЛЕНДАРЬ -->
-      <section class="view" id="view-calendar">
+      <!-- НОВОСТИ (отдельная вкладка) -->
+      <section class="view" id="view-news">
         <section class="panel">
-          <div class="panel-title"><span class="lbl">Календарь</span></div>
+          <div class="panel-title">
+            <span class="lbl">Новости</span>
+            <button class="action" id="refreshFeed2">RSS ↻</button>
+          </div>
           <div class="panel-content">
-            <div class="cal-header">
-              <button class="cal-btn" id="prevMonth">◀</button>
-              <div class="cal-title" id="calTitle">Месяц</div>
-              <button class="cal-btn" id="nextMonth">▶</button>
-            </div>
-            <div class="cal-grid" id="calGrid"></div>
+            <div class="feed" id="feedBoxFull"><div class="feed-loading">СИНХРОНИЗАЦИЯ...</div></div>
           </div>
         </section>
       </section>
 
-      <!-- ИГРА -->
-      <section class="view" id="view-game">
-        <section class="panel">
-          <div class="panel-title"><span class="lbl">Тест реакции</span></div>
-          <div class="panel-content">
-            <div class="game-area">
-              <p style="font-size:12px; color:var(--dim); text-align:center;">Нажмите "НАЧАТЬ", дождитесь зеленого цвета и жмите как можно быстрее!</p>
-              <button id="reactionBtn">НАЧАТЬ</button>
-              <div id="gameResult" style="font-size:14px; color:var(--lime); height:20px;"></div>
-            </div>
-          </div>
-          
-          <div class="panel-title" style="margin-top:16px; border-top:1px solid rgba(0,240,255,0.1);"><span class="lbl">Таблица лидеров</span><button class="action" id="clearLeaderboard">сброс</button></div>
-          <div class="panel-content">
-            <table class="leaderboard">
-              <thead><tr><th>#</th><th>Время</th><th>Дата</th></tr></thead>
-              <tbody id="leaderboardBody"></tbody>
-            </table>
-          </div>
-        </section>
-      </section>
-
-      <!-- СИСТЕМА (НАСТРОЙКИ + ТЕРМИНАЛ) -->
+      <!-- СИСТЕМА (Настройки + Терминал) -->
       <section class="view" id="view-settings">
         <section class="panel settings-panel">
           <div class="panel-title"><span class="lbl">Настройки</span></div>
@@ -425,10 +336,11 @@ body::after{content:"";position:fixed;inset:0;background:radial-gradient(circle 
               <span class="k">PWA статус</span>
               <span id="pwaStatus" style="font-size:12px;color:var(--lime)">проверка…</span>
             </div>
-            <div class="setting-row" style="border-bottom:1px dashed rgba(255,43,214,0.3); margin-top:10px; padding-top:20px;">
+            <div class="setting-row" style="border-bottom:1px dashed rgba(255,43,214,0.3);margin-top:10px;padding-top:20px">
               <span class="k" style="color:var(--magenta)">Сброс кэша</span>
-              <button class="action" id="forceUpdateBtn" style="color:var(--magenta);border-color:var(--magenta);">обновить</button>
+              <button class="action" id="forceUpdateBtn" style="color:var(--magenta);border-color:var(--magenta)">обновить</button>
             </div>
+            <div style="text-align:center;color:var(--dim);font-size:11px;margin-top:16px;font-family:monospace">v4.7</div>
           </div>
         </section>
 
@@ -448,8 +360,6 @@ body::after{content:"";position:fixed;inset:0;background:radial-gradient(circle 
   <nav class="bottom-nav">
     <div class="btn active" data-view="overview">◈</div>
     <div class="btn" data-view="news">≣</div>
-    <div class="btn" data-view="calendar">▦</div>
-    <div class="btn" data-view="game">↯</div>
     <div class="btn" data-view="settings">⚙</div>
   </nav>
 </div>
@@ -457,10 +367,7 @@ body::after{content:"";position:fixed;inset:0;background:radial-gradient(circle 
 <!-- ЧАТ С ИИ -->
 <div class="modal-overlay" id="chatModal">
   <div class="modal">
-    <div class="modal-head">
-      <span id="chatTitle">SENTINEL</span>
-      <button id="chatClose">✕</button>
-    </div>
+    <div class="modal-head"><span id="chatTitle">SENTINEL</span><button id="chatClose">✕</button></div>
     <div class="chat-log" id="chatLog"></div>
     <form class="chat-form" id="chatForm">
       <input id="chatInput" placeholder="Задай вопрос..." autocomplete="off">
@@ -472,10 +379,7 @@ body::after{content:"";position:fixed;inset:0;background:radial-gradient(circle 
 <!-- МОДАЛКА ЗАМЕТОК -->
 <div class="modal-overlay" id="noteModal">
   <div class="modal">
-    <div class="modal-head">
-      <span id="noteDateTitle">Заметка</span>
-      <button id="noteClose">✕</button>
-    </div>
+    <div class="modal-head"><span id="noteDateTitle">Заметка</span><button id="noteClose">✕</button></div>
     <div class="note-body">
       <textarea id="noteText" class="note-textarea" placeholder="Введите текст заметки..."></textarea>
       <div class="note-actions">
@@ -489,14 +393,9 @@ body::after{content:"";position:fixed;inset:0;background:radial-gradient(circle 
 <!-- МОДАЛКА СТАТЬИ -->
 <div class="modal-overlay" id="articleModal">
   <div class="modal">
-    <div class="modal-head">
-      <span id="articleTitle" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 80%;">Статья</span>
-      <button id="articleClose">✕</button>
-    </div>
+    <div class="modal-head"><span id="articleTitle" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:80%">Статья</span><button id="articleClose">✕</button></div>
     <div class="article-body" id="articleContent"></div>
-    <div class="article-actions">
-      <button id="openOriginalBtn">Открыть в браузере</button>
-    </div>
+    <div class="article-actions"><button id="openOriginalBtn">Открыть в браузере</button></div>
   </div>
 </div>
 
@@ -509,84 +408,75 @@ let height = canvas.height = window.innerHeight;
 const cols = Math.floor(width / 16);
 const ypos = Array(cols).fill(0);
 const chars = 'アァカサタナハマヤャラワガザダバパイィキシチニヒミリヰギジヂビピウゥクスツヌフムユュルグズブヅプエェケセテネヘメレゲゼデベペオォコソトノホモヨョロゴゾドボポヴッン0123456789ABCDEF';
-function matrix() {
-  ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
-  ctx.fillRect(0, 0, width, height);
-  ctx.fillStyle = '#00ff41';
-  ctx.font = '16px monospace';
-  ypos.forEach((y, ind) => {
-    const text = chars.charAt(Math.floor(Math.random() * chars.length));
-    const x = ind * 16;
-    ctx.fillText(text, x, y);
-    if (y > 100 + Math.random() * 10000) ypos[ind] = 0;
+function matrix(){
+  ctx.fillStyle='rgba(0,0,0,0.05)'; ctx.fillRect(0,0,width,height);
+  ctx.fillStyle='#00ff41'; ctx.font='16px monospace';
+  ypos.forEach((y,ind)=>{
+    const text = chars.charAt(Math.floor(Math.random()*chars.length));
+    ctx.fillText(text, ind*16, y);
+    if (y > 100 + Math.random()*10000) ypos[ind] = 0;
     else ypos[ind] = y + 16;
   });
 }
-window.addEventListener('resize', () => {
-  width = canvas.width = window.innerWidth;
-  height = canvas.height = window.innerHeight;
-});
+window.addEventListener('resize',()=>{width=canvas.width=window.innerWidth;height=canvas.height=window.innerHeight;});
 const matrixInterval = setInterval(matrix, 50);
-setTimeout(() => {
-  document.getElementById('splash').classList.add('hidden');
-  setTimeout(() => clearInterval(matrixInterval), 1000);
-}, 2000);
+setTimeout(()=>{document.getElementById('splash').classList.add('hidden');setTimeout(()=>clearInterval(matrixInterval),1000);},2000);
 
-// ============ НАВИГАЦИЯ И ИСТОРИЯ ============
-history.replaceState({ screen: 'overview' }, '', '');
-function pushHistory(state) { history.pushState({ screen: state }, '', ''); }
-window.addEventListener('popstate', (e) => {
-  if (chatModal.classList.contains('open')) closeChat(true);
-  if (noteModal.classList.contains('open')) closeNoteModal(true);
-  if (articleModal.classList.contains('open')) closeArticleModal(true);
+// ============ НАВИГАЦИЯ ============
+history.replaceState({screen:'overview'},'','');
+function pushHistory(state){history.pushState({screen:state},'','');}
+window.addEventListener('popstate',(e)=>{
+  if(chatModal.classList.contains('open')) closeChat(true);
+  if(noteModal.classList.contains('open')) closeNoteModal(true);
+  if(articleModal.classList.contains('open')) closeArticleModal(true);
   const state = e.state;
   if (state && state.screen && state.screen.startsWith('view-')) {
-    setView(state.screen.replace('view-', ''), true);
+    setView(state.screen.replace('view-',''), true);
   } else {
     setView('overview', true);
   }
 });
-function setView(name, fromHistory = false) {
-  document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + name));
-  document.querySelectorAll('.bottom-nav .btn').forEach(b => b.classList.toggle('active', b.dataset.view === name));
+function setView(name, fromHistory=false){
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active', v.id === 'view-' + name));
+  document.querySelectorAll('.bottom-nav .btn, .rail .btn').forEach(b=>b.classList.toggle('active', b.dataset.view === name));
   if (!fromHistory && name !== 'overview') pushHistory('view-' + name);
   beep(650, 0.04);
 }
-document.querySelectorAll('.bottom-nav .btn').forEach(btn => {
-  btn.addEventListener('click', () => setView(btn.dataset.view));
+document.querySelectorAll('.bottom-nav .btn, .rail .btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>setView(btn.dataset.view));
 });
 
-// ============ ЗВУК ИНТЕРФЕЙСА ============
+// ============ ЗВУК ============
 let soundOn = localStorage.getItem('cyber_sound') !== 'false';
 let audioCtx = null;
-function beep(freq = 700, dur = 0.05) {
-  if (!soundOn) return;
+function beep(freq=700, dur=0.05){
+  if(!soundOn) return;
   try {
     audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
     if (audioCtx.state === 'suspended') audioCtx.resume();
     const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-    o.frequency.value = freq;
-    o.type = 'sine'; o.connect(g); g.connect(audioCtx.destination);
+    o.frequency.value = freq; o.type = 'sine';
+    o.connect(g); g.connect(audioCtx.destination);
     g.gain.setValueAtTime(0.04, audioCtx.currentTime);
     g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
     o.start(); o.stop(audioCtx.currentTime + dur);
-  } catch (e) {}
+  } catch(e){}
 }
 
 // ============ ЧАСЫ ============
-function tick() {
-  const d = new Date(), p = n => String(n).padStart(2, '0');
+function tick(){
+  const d = new Date(), p = n => String(n).padStart(2,'0');
   document.getElementById('clock').textContent = `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
 }
 tick(); setInterval(tick, 1000);
 
 // ============ ПОГОДА ============
-async function fetchWeather() {
+async function fetchWeather(){
   const tempEl = document.getElementById('wTemp'), descEl = document.getElementById('wDesc'), cityEl = document.getElementById('wCity'), iconEl = document.getElementById('wIcon');
-  const getPos = () => new Promise((resolve, reject) => navigator.geolocation.getCurrentPosition(resolve, reject, { timeout: 5000 }));
+  const getPos = () => new Promise((res, rej) => navigator.geolocation.getCurrentPosition(res, rej, {timeout:5000}));
   try {
     let lat = 55.75, lon = 37.61, isMoscow = true;
-    try { const pos = await getPos(); lat = pos.coords.latitude; lon = pos.coords.longitude; isMoscow = false; } catch (e) {}
+    try { const pos = await getPos(); lat = pos.coords.latitude; lon = pos.coords.longitude; isMoscow = false; } catch(e){}
     const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true`);
     const data = await res.json();
     const t = data.current_weather.temperature, wcode = data.current_weather.weathercode;
@@ -599,14 +489,14 @@ async function fetchWeather() {
     if (wcode >= 95) { desc = 'Гроза'; icon = '⛈️'; }
     descEl.textContent = desc; iconEl.textContent = icon;
     cityEl.textContent = isMoscow ? 'Москва (по умолч.)' : 'Ваше местоположение';
-  } catch (e) {
+  } catch(e) {
     tempEl.textContent = '--°'; descEl.textContent = 'Ошибка'; iconEl.textContent = '⚠️';
   }
 }
 fetchWeather();
 
-// ============ КУРСЫ ВАЛЮТ ============
-async function updateFinance() {
+// ============ ВАЛЮТЫ ============
+async function updateFinance(){
   try {
     const fiatRes = await fetch('https://open.er-api.com/v6/latest/USD');
     const fiatData = await fiatRes.json();
@@ -618,15 +508,15 @@ async function updateFinance() {
     document.getElementById('valBtc').textContent = cryptoData.bitcoin.usd.toLocaleString() + ' $';
     document.getElementById('valEth').textContent = cryptoData.ethereum.usd.toLocaleString() + ' $';
     beep(600, 0.05);
-  } catch (e) {}
+  } catch(e){}
 }
 updateFinance();
 document.getElementById('refreshFinance').addEventListener('click', updateFinance);
 
-// ============ TODO LIST ============
+// ============ TODO ============
 let todos = JSON.parse(localStorage.getItem('cyber_todos')) || [];
 const todoForm = document.getElementById('todoForm'), todoInput = document.getElementById('todoInput'), todoList = document.getElementById('todoList');
-function renderTodos() {
+function renderTodos(){
   todoList.innerHTML = '';
   todos.forEach((task, index) => {
     const div = document.createElement('div');
@@ -641,134 +531,101 @@ function renderTodos() {
     todoList.appendChild(div);
   });
 }
-function saveTodos() {
-  localStorage.setItem('cyber_todos', JSON.stringify(todos));
-  renderTodos(); beep(600, 0.05);
-}
+function saveTodos(){ localStorage.setItem('cyber_todos', JSON.stringify(todos)); renderTodos(); beep(600, 0.05); }
 todoForm.addEventListener('submit', (e) => {
   e.preventDefault(); const text = todoInput.value.trim();
-  if (!text) return; todos.push({ text, done: false }); todoInput.value = ''; saveTodos();
+  if (!text) return; todos.push({text, done:false}); todoInput.value = ''; saveTodos();
 });
 renderTodos();
 
-// ============ ИИ-БОТ ============
+// ============ ИИ БОТ ============
 const chatModal = document.getElementById('chatModal'), chatLog = document.getElementById('chatLog'), aiBotBtn = document.getElementById('aiBotBtn');
-function openChat() {
-  chatLog.innerHTML = ''; addMsg('bot', 'Соединение установлено. Я SENTINEL. Чем помочь, оператор?');
-  chatModal.classList.add('open'); pushHistory('chat'); beep(800, 0.06);
-  setTimeout(() => document.getElementById('chatInput').focus(), 200);
-}
-function closeChat(fromHistory = false) {
-  chatModal.classList.remove('open'); beep(400, 0.06);
-  if (!fromHistory) history.back(); 
-}
+function openChat(){ chatLog.innerHTML=''; addMsg('bot','Соединение установлено. Я SENTINEL. Чем помочь?'); chatModal.classList.add('open'); pushHistory('chat'); beep(800,0.06); setTimeout(()=>document.getElementById('chatInput').focus(),200); }
+function closeChat(fromHistory=false){ chatModal.classList.remove('open'); beep(400,0.06); if(!fromHistory) history.back(); }
 aiBotBtn.addEventListener('click', openChat);
-document.getElementById('chatClose').addEventListener('click', () => closeChat(false));
-chatModal.addEventListener('click', e => { if (e.target === chatModal) closeChat(false); });
-function addMsg(who, text) {
+document.getElementById('chatClose').addEventListener('click', ()=>closeChat(false));
+chatModal.addEventListener('click', e=>{ if(e.target===chatModal) closeChat(false); });
+function addMsg(who, text){
   const m = document.createElement('div'); m.className = 'msg ' + who; m.textContent = text;
   chatLog.appendChild(m); chatLog.scrollTop = chatLog.scrollHeight; return m;
 }
-document.getElementById('chatForm').addEventListener('submit', async (e) => {
+document.getElementById('chatForm').addEventListener('submit', async (e)=>{
   e.preventDefault(); const input = document.getElementById('chatInput'), txt = input.value.trim();
-  if (!txt) return; addMsg('user', txt); input.value = ''; beep(900, 0.04);
-  const typing = addMsg('bot', 'печатает...'); typing.classList.add('typing');
+  if(!txt) return; addMsg('user', txt); input.value=''; beep(900,0.04);
+  const typing = addMsg('bot','печатает...'); typing.classList.add('typing');
   try {
-    const res = await fetch(`https://text.pollinations.ai/${encodeURIComponent(`Ты - SENTINEL, бортовой ИИ киберпространства. Отвечай кратко, по делу, в стиле киберпанк. Вопрос оператора: ${txt}`)}`);
-    if (!res.ok) throw new Error('Network error');
-    typing.remove(); addMsg('bot', await res.text()); beep(750, 0.05);
-  } catch (error) {
-    typing.remove(); addMsg('bot', 'Ошибка связи с ядром ИИ.'); beep(300, 0.2);
-  }
+    const res = await fetch(`https://text.pollinations.ai/${encodeURIComponent(`Ты - SENTINEL, бортовой ИИ киберпространства. Отвечай кратко, по делу, в стиле киберпанк. Вопрос: ${txt}`)}`);
+    if(!res.ok) throw new Error('Network error');
+    typing.remove(); addMsg('bot', await res.text()); beep(750,0.05);
+  } catch(err){ typing.remove(); addMsg('bot','Ошибка связи с ядром ИИ.'); beep(300,0.2); }
 });
 
 // ============ КАЛЕНДАРЬ ============
 let currentMonth = new Date().getMonth(), currentYear = new Date().getFullYear(), currentNoteDateStr = '';
-const monthNames = ["Январь", "Февраль", "Март", "Апрель", "Май", "Июнь", "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"];
+const monthNames = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
 const noteModal = document.getElementById('noteModal'), noteText = document.getElementById('noteText'), noteDateTitle = document.getElementById('noteDateTitle');
-function openNoteModal(dateStr, dayNum) {
-  currentNoteDateStr = dateStr; noteDateTitle.textContent = `${dayNum} ${monthNames[currentMonth]} ${currentYear}`;
-  noteText.value = localStorage.getItem('cyber_note_' + dateStr) || ''; noteModal.classList.add('open');
-  pushHistory('note'); beep(700, 0.05); setTimeout(() => noteText.focus(), 200);
+function openNoteModal(dateStr, dayNum){
+  currentNoteDateStr = dateStr;
+  noteDateTitle.textContent = `${dayNum} ${monthNames[currentMonth]} ${currentYear}`;
+  noteText.value = localStorage.getItem('cyber_note_' + dateStr) || '';
+  noteModal.classList.add('open'); pushHistory('note'); beep(700,0.05);
+  setTimeout(()=>noteText.focus(), 200);
 }
-function closeNoteModal(fromHistory = false) {
-  noteModal.classList.remove('open'); beep(400, 0.05); if (!fromHistory) history.back();
-}
-document.getElementById('noteClose').addEventListener('click', () => closeNoteModal(false));
-noteModal.addEventListener('click', e => { if (e.target === noteModal) closeNoteModal(false); });
-document.getElementById('noteSave').addEventListener('click', () => {
+function closeNoteModal(fromHistory=false){ noteModal.classList.remove('open'); beep(400,0.05); if(!fromHistory) history.back(); }
+document.getElementById('noteClose').addEventListener('click', ()=>closeNoteModal(false));
+noteModal.addEventListener('click', e=>{ if(e.target===noteModal) closeNoteModal(false); });
+document.getElementById('noteSave').addEventListener('click', ()=>{
   const val = noteText.value.trim();
-  if (val === '') localStorage.removeItem('cyber_note_' + currentNoteDateStr); else localStorage.setItem('cyber_note_' + currentNoteDateStr, val);
-  closeNoteModal(false); renderCalendar(); beep(800, 0.05);
+  if (val === '') localStorage.removeItem('cyber_note_' + currentNoteDateStr);
+  else localStorage.setItem('cyber_note_' + currentNoteDateStr, val);
+  closeNoteModal(false); renderCalendar(); beep(800,0.05);
 });
-document.getElementById('noteDelete').addEventListener('click', () => {
-  if (confirm('Удалить эту заметку?')) { localStorage.removeItem('cyber_note_' + currentNoteDateStr); closeNoteModal(false); renderCalendar(); beep(300, 0.1); }
+document.getElementById('noteDelete').addEventListener('click', ()=>{
+  if (confirm('Удалить эту заметку?')) {
+    localStorage.removeItem('cyber_note_' + currentNoteDateStr);
+    closeNoteModal(false); renderCalendar(); beep(300,0.1);
+  }
 });
-function renderCalendar() {
+function renderCalendar(){
   const grid = document.getElementById('calGrid'), title = document.getElementById('calTitle');
   grid.innerHTML = ''; title.textContent = `${monthNames[currentMonth]} ${currentYear}`;
-  ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'].forEach(d => { const el = document.createElement('div'); el.className = 'cal-day-name'; el.textContent = d; grid.appendChild(el); });
+  ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].forEach(d => {
+    const el = document.createElement('div'); el.className = 'cal-day-name'; el.textContent = d; grid.appendChild(el);
+  });
   let firstDay = new Date(currentYear, currentMonth, 1).getDay(); if (firstDay === 0) firstDay = 7;
   const offset = firstDay - 1, daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
-  for (let i = 0; i < offset; i++) { const el = document.createElement('div'); el.className = 'cal-day empty'; grid.appendChild(el); }
+  for (let i = 0; i < offset; i++) {
+    const el = document.createElement('div'); el.className = 'cal-day empty'; grid.appendChild(el);
+  }
   const today = new Date();
   for (let i = 1; i <= daysInMonth; i++) {
     const el = document.createElement('div'); el.className = 'cal-day'; el.textContent = i;
     if (i === today.getDate() && currentMonth === today.getMonth() && currentYear === today.getFullYear()) el.classList.add('today');
-    const dateStr = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(i).padStart(2, '0')}`;
+    const dateStr = `${currentYear}-${String(currentMonth+1).padStart(2,'0')}-${String(i).padStart(2,'0')}`;
     if (localStorage.getItem('cyber_note_' + dateStr)) el.classList.add('has-note');
-    el.addEventListener('click', () => openNoteModal(dateStr, i)); grid.appendChild(el);
+    el.addEventListener('click', ()=>openNoteModal(dateStr, i));
+    grid.appendChild(el);
   }
 }
-document.getElementById('prevMonth').addEventListener('click', () => { currentMonth--; if (currentMonth < 0) { currentMonth = 11; currentYear--; } renderCalendar(); beep(400, 0.04); });
-document.getElementById('nextMonth').addEventListener('click', () => { currentMonth++; if (currentMonth > 11) { currentMonth = 0; currentYear++; } renderCalendar(); beep(400, 0.04); });
+document.getElementById('prevMonth').addEventListener('click', ()=>{ currentMonth--; if(currentMonth<0){currentMonth=11;currentYear--;} renderCalendar(); beep(400,0.04); });
+document.getElementById('nextMonth').addEventListener('click', ()=>{ currentMonth++; if(currentMonth>11){currentMonth=0;currentYear++;} renderCalendar(); beep(400,0.04); });
 renderCalendar();
 
-// ============ ИГРА ============
-const reactionBtn = document.getElementById('reactionBtn'), gameResult = document.getElementById('gameResult'), leaderboardBody = document.getElementById('leaderboardBody');
-let gameState = 'idle', startTime, timeoutId;
-function renderLeaderboard() {
-  const scores = JSON.parse(localStorage.getItem('cyber_leaderboard')) || [];
-  leaderboardBody.innerHTML = scores.length === 0 ? '<tr><td colspan="3" style="text-align:center; color:var(--dim)">Нет результатов</td></tr>' : '';
-  scores.forEach((score, idx) => {
-    const tr = document.createElement('tr'); tr.innerHTML = `<td>${idx + 1}</td><td>${score.time} ms</td><td>${score.date}</td>`; leaderboardBody.appendChild(tr);
-  });
-}
-reactionBtn.addEventListener('click', () => {
-  if (gameState === 'idle' || gameState === 'result') {
-    gameState = 'waiting'; gameResult.textContent = ''; reactionBtn.className = 'waiting'; reactionBtn.textContent = 'ЖДИТЕ ЗЕЛЕНОГО...';
-    timeoutId = setTimeout(() => { gameState = 'ready'; reactionBtn.className = 'ready'; reactionBtn.textContent = 'ЖМИ!'; startTime = performance.now(); }, 2000 + Math.random() * 3000);
-  } else if (gameState === 'waiting') {
-    clearTimeout(timeoutId); gameState = 'result'; reactionBtn.className = 'result'; reactionBtn.textContent = 'СЛИШКОМ РАНО!'; gameResult.textContent = 'Попробуйте снова'; beep(300, 0.2);
-    setTimeout(() => { reactionBtn.className = ''; reactionBtn.textContent = 'ПОПРОБОВАТЬ СНОВА'; }, 2000);
-  } else if (gameState === 'ready') {
-    const reactionTime = Math.round(performance.now() - startTime);
-    gameState = 'result'; reactionBtn.className = 'result'; reactionBtn.textContent = `${reactionTime} ms`;
-    gameResult.textContent = reactionTime < 200 ? 'Невероятная реакция!' : reactionTime < 300 ? 'Отличный результат!' : 'Хорошо, но можно быстрее.'; beep(900, 0.1);
-    let scores = JSON.parse(localStorage.getItem('cyber_leaderboard')) || [];
-    const now = new Date(), dateStr = `${String(now.getDate()).padStart(2, '0')}.${String(now.getMonth() + 1).padStart(2, '0')}`;
-    scores.push({ time: reactionTime, date: dateStr }); scores.sort((a, b) => a.time - b.time); scores = scores.slice(0, 5);
-    localStorage.setItem('cyber_leaderboard', JSON.stringify(scores)); renderLeaderboard();
-    setTimeout(() => { reactionBtn.className = ''; reactionBtn.textContent = 'ПОПРОБОВАТЬ СНОВА'; }, 2000);
-  }
-});
-document.getElementById('clearLeaderboard').addEventListener('click', () => { if (confirm('Сбросить таблицу лидеров?')) { localStorage.removeItem('cyber_leaderboard'); renderLeaderboard(); beep(400, 0.1); } });
-renderLeaderboard();
-
-// ============ ЧТЕНИЕ СТАТЕЙ И RSS ============
+// ============ НОВОСТИ (RSS) ============
 const articleModal = document.getElementById('articleModal'), articleTitle = document.getElementById('articleTitle'), articleContent = document.getElementById('articleContent');
 let currentArticleLink = '';
-function openArticle(item) {
+function openArticle(item){
   articleTitle.textContent = item.title; currentArticleLink = item.link;
   const doc = new DOMParser().parseFromString(item.content || '<p>Текст недоступен.</p>', 'text/html');
   doc.querySelectorAll('script, style, iframe').forEach(el => el.remove());
   doc.querySelectorAll('a').forEach(a => { a.target = '_blank'; a.rel = 'noopener noreferrer'; });
-  articleContent.innerHTML = doc.body.innerHTML; articleModal.classList.add('open'); pushHistory('article'); beep(700, 0.05);
+  articleContent.innerHTML = doc.body.innerHTML;
+  articleModal.classList.add('open'); pushHistory('article'); beep(700,0.05);
 }
-function closeArticleModal(fromHistory = false) { articleModal.classList.remove('open'); beep(400, 0.05); if (!fromHistory) history.back(); }
-document.getElementById('articleClose').addEventListener('click', () => closeArticleModal(false));
-articleModal.addEventListener('click', e => { if (e.target === articleModal) closeArticleModal(false); });
-document.getElementById('openOriginalBtn').addEventListener('click', () => { if (currentArticleLink) window.open(currentArticleLink, '_blank'); });
+function closeArticleModal(fromHistory=false){ articleModal.classList.remove('open'); beep(400,0.05); if(!fromHistory) history.back(); }
+document.getElementById('articleClose').addEventListener('click', ()=>closeArticleModal(false));
+articleModal.addEventListener('click', e=>{ if(e.target===articleModal) closeArticleModal(false); });
+document.getElementById('openOriginalBtn').addEventListener('click', ()=>{ if(currentArticleLink) window.open(currentArticleLink, '_blank'); });
 
 const RSS_SOURCES = [
   { url: 'https://habr.com/ru/rss/articles/?fl=ru', tag: 'HABR', cls: 'habr' },
@@ -781,104 +638,97 @@ const RSS_SOURCES = [
   { url: 'https://www.gazeta.ru/export/rss/lenta.xml', tag: 'GAZETA', cls: 'gazeta' }
 ];
 const PROXY = 'https://api.rss2json.com/v1/api.json?rss_url=';
-function makeTime(dateStr) { try { const d = new Date(dateStr); if (isNaN(d)) return ''; const p = n => String(n).padStart(2, '0'); return `${p(d.getHours())}:${p(d.getMinutes())}`; } catch { return ''; } }
-function renderFeed(items, isOffline = false) {
-  const feedBox = document.getElementById('feedBox'); if (!feedBox) return;
-  feedBox.innerHTML = isOffline ? '<div class="feed-loading" style="color:var(--magenta);padding:5px;font-size:10px">[ АРХИВНЫЕ ДАННЫЕ ]</div>' : '';
+function makeTime(dateStr){ try{ const d=new Date(dateStr); if(isNaN(d))return''; const p=n=>String(n).padStart(2,'0'); return `${p(d.getHours())}:${p(d.getMinutes())}`;}catch{return'';} }
+function renderFeed(items, isOffline=false){
+  const feedBox = document.getElementById('feedBox'), feedBoxFull = document.getElementById('feedBoxFull');
+  if (feedBox) feedBox.innerHTML = isOffline ? '<div class="feed-loading" style="color:var(--magenta);padding:5px;font-size:10px">[ АРХИВНЫЕ ДАННЫЕ ]</div>' : '';
+  if (feedBoxFull) feedBoxFull.innerHTML = isOffline ? '<div class="feed-loading" style="color:var(--magenta);padding:5px;font-size:10px">[ АРХИВНЫЕ ДАННЫЕ ]</div>' : '';
   items.forEach(item => {
-    const el = document.createElement('div'); el.className = 'feed-item';
-    el.innerHTML = `<span class="tag ${item.cls}">[${item.tag}]</span><span>${item.title}</span><span class="time">${makeTime(item.date)}</span>`;
-    el.addEventListener('click', () => { beep(700, 0.04); openArticle(item); }); feedBox.appendChild(el);
+    const timeStr = makeTime(item.date);
+    const createEl = () => {
+      const el = document.createElement('div'); el.className = 'feed-item';
+      el.innerHTML = `<span class="tag ${item.cls}">[${item.tag}]</span><span>${item.title}</span><span class="time">${timeStr}</span>`;
+      el.addEventListener('click', ()=>{ beep(700,0.04); openArticle(item); });
+      return el;
+    };
+    if (feedBox) feedBox.appendChild(createEl());
+    if (feedBoxFull) feedBoxFull.appendChild(createEl());
   });
 }
-async function loadRSS() {
-  const feedBox = document.getElementById('feedBox'); if (!feedBox) return;
-  feedBox.innerHTML = '<div class="feed-loading">ПОЛУЧЕНИЕ RSS-СИГНАЛОВ...</div>';
+async function loadRSS(){
+  const feedBox = document.getElementById('feedBox'), feedBoxFull = document.getElementById('feedBoxFull');
+  if (feedBox) feedBox.innerHTML = '<div class="feed-loading">ПОЛУЧЕНИЕ RSS-СИГНАЛОВ...</div>';
+  if (feedBoxFull) feedBoxFull.innerHTML = '<div class="feed-loading">ПОЛУЧЕНИЕ RSS-СИГНАЛОВ...</div>';
   let allItems = [];
   const promises = RSS_SOURCES.map(async (source) => {
     try {
-      const response = await fetch(PROXY + encodeURIComponent(source.url)); const data = await response.json();
+      const response = await fetch(PROXY + encodeURIComponent(source.url));
+      const data = await response.json();
       if (data.status !== 'ok') return [];
       return data.items.map(item => ({ title: item.title || 'Без названия', link: item.link || '#', date: item.pubDate, tag: source.tag, cls: source.cls, content: item.content || item.description }));
-    } catch (error) { return []; }
+    } catch(e){ return []; }
   });
   const results = await Promise.all(promises);
   results.forEach(items => allItems = allItems.concat(items));
   if (allItems.length > 0) {
-    allItems.sort((a, b) => new Date(b.date) - new Date(a.date));
-    const displayItems = allItems.slice(0, 30); localStorage.setItem('cyber_rss_cache', JSON.stringify(displayItems));
-    renderFeed(displayItems, false); beep(900, 0.06);
+    allItems.sort((a,b)=>new Date(b.date)-new Date(a.date));
+    const displayItems = allItems.slice(0, 30);
+    localStorage.setItem('cyber_rss_cache', JSON.stringify(displayItems));
+    renderFeed(displayItems, false); beep(900,0.06);
   } else {
     const cached = localStorage.getItem('cyber_rss_cache');
-    if (cached) renderFeed(JSON.parse(cached), true); else feedBox.innerHTML = '<div class="feed-loading" style="color:var(--magenta)">ОШИБКА СЕТИ.</div>';
-    beep(300, 0.2);
+    if (cached) renderFeed(JSON.parse(cached), true);
+    else {
+      if (feedBox) feedBox.innerHTML = '<div class="feed-loading" style="color:var(--magenta)">ОШИБКА СЕТИ.</div>';
+      if (feedBoxFull) feedBoxFull.innerHTML = '<div class="feed-loading" style="color:var(--magenta)">ОШИБКА СЕТИ.</div>';
+    }
+    beep(300,0.2);
   }
 }
-document.getElementById('refreshFeed').addEventListener('click', loadRSS); loadRSS();
+document.getElementById('refreshFeed').addEventListener('click', loadRSS);
+document.getElementById('refreshFeed2').addEventListener('click', loadRSS);
+loadRSS();
 
-// ============ ТЕРМИНАЛ (С ХАКЕРСКИМИ ФИШКАМИ) ============
+// ============ ТЕРМИНАЛ ============
 const termLog = document.getElementById('termLog'), termInput = document.getElementById('termInput');
-
-function termPrint(text, cls = '', isHTML = false) {
+function termPrint(text, cls=''){
   const line = document.createElement('div'); line.className = 'term-line';
-  if (isHTML) line.innerHTML = text;
-  else if (cls) line.innerHTML = `<span class="${cls}">${text}</span>`; 
+  if (cls) line.innerHTML = `<span class="${cls}">${text}</span>`;
   else line.textContent = text;
   termLog.appendChild(line); termLog.scrollTop = termLog.scrollHeight;
 }
-
-termPrint('ТЕРМИНАЛ CYBERSPACE v4.6 — инициализация...');
+termPrint('ТЕРМИНАЛ CYBERSPACE v4.7 — инициализация...');
 termPrint('Введи "help" для списка команд.');
-
-async function runCommand(raw) {
+async function runCommand(raw){
   const parts = raw.trim().split(/\s+/), cmd = (parts[0] || '').toLowerCase(), arg = parts.slice(1).join(' ');
-  
-  switch (cmd) {
+  switch(cmd){
     case '': return;
-    case 'help': 
-      termPrint('Доступные команды:');
-      termPrint('  clear, time, rss, theme <цвет>, update');
-      termPrint('  ip [адрес]  — инфо об IP/домене');
-      termPrint('  ping        — проверить пинг');
-      termPrint('  hash <текст>— SHA-256 хэш');
-      termPrint('  qr <текст>  — сгенерировать QR');
-      termPrint('  hack        — имитация взлома');
-      termPrint('  ascii <текст>— ASCII рамка');
+    case 'help':
+      termPrint('  help, clear, time, rss, theme <c>, update');
+      termPrint('  ip [адрес], ping, hash <текст>, qr <текст>, hack, ascii <текст>');
+      termPrint('  google <q>, youtube <q>, wiki <q>');
       return;
     case 'clear': termLog.innerHTML = ''; return;
     case 'time': termPrint(new Date().toLocaleString(), 'info'); return;
-    case 'rss': termPrint('Запрос к RSS-шлюзам...'); loadRSS().then(() => termPrint('Лента обновлена.', 'success')); return;
+    case 'rss': termPrint('Запрос к RSS-шлюзам...'); loadRSS().then(()=>termPrint('Лента обновлена.','success')); return;
     case 'update': termPrint('Запуск обновления...'); document.getElementById('forceUpdateBtn').click(); return;
-    
-    // 1. IP Scanner
     case 'ip':
       termPrint('Запрос к сети...', 'info');
       try {
         const url = arg ? `https://ipapi.co/${arg}/json/` : 'https://ipapi.co/json/';
-        const res = await fetch(url);
-        const data = await res.json();
+        const res = await fetch(url); const data = await res.json();
         if (data.error) throw new Error(data.reason);
         termPrint(`IP: ${data.ip}`, 'success');
         termPrint(`Город: ${data.city}, ${data.country_name}`);
         termPrint(`Провайдер: ${data.org}`);
-        termPrint(`Координаты: ${data.latitude}, ${data.longitude}`);
-      } catch (e) { termPrint('Ошибка: ' + e.message, 'err'); }
+      } catch(e){ termPrint('Ошибка: ' + e.message, 'err'); }
       return;
-
-    // 2. Ping Test
     case 'ping':
-      termPrint('Пингую сервер (google.com)...', 'info');
+      termPrint('Пингую сервер...', 'info');
       const start = performance.now();
-      try {
-        await fetch('https://www.google.com/generate_204', { mode: 'no-cors' });
-        const end = performance.now();
-        const ping = Math.round(end - start);
-        const quality = ping < 100 ? 'Отлично' : ping < 300 ? 'Нормально' : 'Плохо';
-        termPrint(`Ping: ${ping} ms [${quality}]`, 'success');
-      } catch (e) { termPrint('Ошибка сети', 'err'); }
+      try { await fetch('https://www.google.com/generate_204',{mode:'no-cors'}); termPrint(`Ping: ${Math.round(performance.now()-start)} ms`, 'success'); }
+      catch(e){ termPrint('Ошибка сети', 'err'); }
       return;
-
-    // 3. Hash
     case 'hash':
       if (!arg) { termPrint('Использование: hash <текст>', 'err'); return; }
       termPrint('Вычисление SHA-256...', 'info');
@@ -886,117 +736,114 @@ async function runCommand(raw) {
         const msgBuffer = new TextEncoder().encode(arg);
         const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
         const hashArray = Array.from(new Uint8Array(hashBuffer));
-        const hashHex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
-        termPrint(hashHex, 'success');
-      } catch (e) { termPrint('Ошибка хэширования', 'err'); }
+        termPrint(hashArray.map(b=>b.toString(16).padStart(2,'0')).join(''), 'success');
+      } catch(e){ termPrint('Ошибка', 'err'); }
       return;
-
-    // 4. QR Generator
     case 'qr':
       if (!arg) { termPrint('Использование: qr <текст>', 'err'); return; }
-      termPrint('Генерация QR-кода...', 'info');
       const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(arg)}`;
-      termPrint(`<img src="${qrUrl}" style="border:2px solid var(--cyan); border-radius:8px; margin-top:10px; width:150px; height:150px;" alt="QR Code"/>`, '', true);
+      termPrint(`<img src="${qrUrl}" style="border:2px solid var(--cyan);border-radius:8px;margin-top:10px;width:150px;height:150px" alt="QR"/>`, '', true);
       return;
-
-    // 5. Hacking Simulator
     case 'hack':
       termPrint('Инициализация взлома...', 'info');
-      const hackLines = [
-        'Bypassing firewall... [OK]',
-        'Injecting payload into mainframe...',
-        'Decrypting RSA-2048 keys...',
-        'Accessing secure database...',
-        'Downloading classified data...',
-        'Covering tracks... [OK]'
-      ];
+      const lines = ['Bypassing firewall... [OK]','Injecting payload...','Decrypting RSA...','Accessing database...','Covering tracks... [OK]'];
       let i = 0;
-      const hackInterval = setInterval(() => {
-        termPrint(`[${Math.random().toString(16).slice(2, 8).toUpperCase()}] ${hackLines[i]}`);
+      const interval = setInterval(()=>{
+        termPrint(`[${Math.random().toString(16).slice(2,8).toUpperCase()}] ${lines[i]}`);
         i++;
-        if (i >= hackLines.length) {
-          clearInterval(hackInterval);
-          termPrint('ACCESS GRANTED. WELCOME, OPERATOR.', 'success');
-          beep(1200, 0.2);
-        }
+        if (i >= lines.length) { clearInterval(interval); termPrint('ACCESS GRANTED.', 'success'); beep(1200,0.2); }
       }, 600);
       return;
-
-    // 6. ASCII Art
     case 'ascii':
       if (!arg) { termPrint('Использование: ascii <текст>', 'err'); return; }
-      const border = '*'.repeat(arg.length + 6);
-      termPrint(border, 'info');
+      termPrint('*'.repeat(arg.length + 6), 'info');
       termPrint(`*  ${arg}  *`, 'info');
-      termPrint(border, 'info');
+      termPrint('*'.repeat(arg.length + 6), 'info');
       return;
-
+    case 'google':
+      if (!arg) { termPrint('Использование: google <текст>', 'err'); return; }
+      window.open(`https://www.google.com/search?q=${encodeURIComponent(arg)}`, '_blank'); return;
+    case 'youtube':
+      if (!arg) { termPrint('Использование: youtube <текст>', 'err'); return; }
+      window.open(`https://www.youtube.com/results?search_query=${encodeURIComponent(arg)}`, '_blank'); return;
+    case 'wiki':
+      if (!arg) { termPrint('Использование: wiki <текст>', 'err'); return; }
+      window.open(`https://ru.wikipedia.org/wiki/Special:Search?search=${encodeURIComponent(arg)}`, '_blank'); return;
     case 'theme': {
-      const map = { cyan:'#00f0ff', magenta:'#ff2bd6', lime:'#b6ff3b', orange:'#ff9f1c' };
-      if (map[arg]) { setTheme(map[arg]); termPrint('Тема изменена на ' + arg + '.', 'success'); } else termPrint('Неизвестный цвет.', 'err'); return;
+      const map = {cyan:'#00f0ff', magenta:'#ff2bd6', lime:'#b6ff3b', orange:'#ff9f1c'};
+      if (map[arg]) { setTheme(map[arg]); termPrint('Тема изменена.', 'success'); }
+      else termPrint('Неизвестный цвет.', 'err');
+      return;
     }
     default: termPrint('unknown command: ' + cmd + '. Введи "help".', 'err');
   }
 }
-document.getElementById('termForm').addEventListener('submit', e => {
-  e.preventDefault(); const txt = termInput.value; if (!txt.trim()) return;
-  termPrint('❯ ' + txt, 'prompt'); runCommand(txt); termInput.value = ''; beep(650, 0.03);
+document.getElementById('termForm').addEventListener('submit', e=>{
+  e.preventDefault(); const txt = termInput.value; if(!txt.trim()) return;
+  termPrint('❯ ' + txt, 'prompt'); runCommand(txt); termInput.value = ''; beep(650,0.03);
 });
 
 // ============ НАСТРОЙКИ ============
 const root = document.documentElement;
-function setTheme(color, save = true) {
+function setTheme(color, save=true){
   root.style.setProperty('--cyan', color);
-  document.querySelectorAll('.swatch').forEach(s => s.classList.toggle('active', s.dataset.color === color));
+  document.querySelectorAll('.swatch').forEach(s=>s.classList.toggle('active', s.dataset.color === color));
   if (save) localStorage.setItem('cyber_theme', color);
 }
 const savedTheme = localStorage.getItem('cyber_theme'); if (savedTheme) setTheme(savedTheme, false);
-document.querySelectorAll('.swatch').forEach(s => { s.addEventListener('click', () => { setTheme(s.dataset.color); beep(700, 0.05); }); });
+document.querySelectorAll('.swatch').forEach(s=>{ s.addEventListener('click', ()=>{ setTheme(s.dataset.color); beep(700,0.05); }); });
 const swScan = document.getElementById('swScan'), savedScan = localStorage.getItem('cyber_scan');
 if (savedScan === 'false') { swScan.classList.remove('on'); document.getElementById('scanlines').classList.add('off'); }
-swScan.addEventListener('click', function () {
+swScan.addEventListener('click', function(){
   this.classList.toggle('on'); const isOn = this.classList.contains('on');
-  document.getElementById('scanlines').classList.toggle('off', !isOn); localStorage.setItem('cyber_scan', isOn); beep(600, 0.05);
+  document.getElementById('scanlines').classList.toggle('off', !isOn); localStorage.setItem('cyber_scan', isOn); beep(600,0.05);
 });
 const swSound = document.getElementById('swSound'); if (!soundOn) swSound.classList.remove('on');
-swSound.addEventListener('click', function () {
-  this.classList.toggle('on'); soundOn = this.classList.contains('on'); localStorage.setItem('cyber_sound', soundOn); if (soundOn) beep(800, 0.06);
+swSound.addEventListener('click', function(){
+  this.classList.toggle('on'); soundOn = this.classList.contains('on'); localStorage.setItem('cyber_sound', soundOn); if (soundOn) beep(800,0.06);
 });
 
 // ============ PWA ============
 const pwaStatus = document.getElementById('pwaStatus'), installRow = document.getElementById('installRow'), installBtn = document.getElementById('installBtn'), forceUpdateBtn = document.getElementById('forceUpdateBtn');
-const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true, isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
-if ('serviceWorker' in navigator) window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(e => console.error('[PWA] SW:', e)); });
+const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+if ('serviceWorker' in navigator) window.addEventListener('load', ()=>{ navigator.serviceWorker.register('./sw.js').catch(e=>console.error('[PWA] SW:', e)); });
 if (pwaStatus) {
   if (isStandalone) { pwaStatus.textContent = 'установлено ✓'; pwaStatus.style.color = 'var(--lime)'; }
   else if (isIOS) pwaStatus.textContent = 'iOS: Поделиться → На экран «Домой»';
   else if ('serviceWorker' in navigator) pwaStatus.textContent = 'готово к установке';
 }
 let deferredPrompt = null;
-window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredPrompt = e; if (installRow) installRow.style.display = 'flex'; });
+window.addEventListener('beforeinstallprompt', e=>{ e.preventDefault(); deferredPrompt = e; if (installRow) installRow.style.display = 'flex'; });
 if (installBtn) {
-  installBtn.addEventListener('click', async () => {
+  installBtn.addEventListener('click', async ()=>{
     if (!deferredPrompt) return; deferredPrompt.prompt();
     const { outcome } = await deferredPrompt.userChoice; deferredPrompt = null;
-    if (installRow) installRow.style.display = 'none'; beep(outcome === 'accepted' ? 900 : 400, 0.08);
+    if (installRow) installRow.style.display = 'none';
+    beep(outcome === 'accepted' ? 900 : 400, 0.08);
   });
 }
-window.addEventListener('appinstalled', () => { if (installRow) installRow.style.display = 'none'; if (pwaStatus) { pwaStatus.textContent = 'установлено ✓'; pwaStatus.style.color = 'var(--lime)'; } beep(1000, 0.1); });
-forceUpdateBtn.addEventListener('click', async () => {
+window.addEventListener('appinstalled', ()=>{
+  if (installRow) installRow.style.display = 'none';
+  if (pwaStatus) { pwaStatus.textContent = 'установлено ✓'; pwaStatus.style.color = 'var(--lime)'; }
+  beep(1000, 0.1);
+});
+forceUpdateBtn.addEventListener('click', async ()=>{
   if (confirm('Приложение удалит старый кэш и скачает свежую версию. Продолжить?')) {
     beep(600, 0.1);
     try {
-      if ('caches' in window) { const keys = await caches.keys(); for (let key of keys) await caches.delete(key); }
-      if ('serviceWorker' in navigator) { const regs = await navigator.serviceWorker.getRegistrations(); for (let reg of regs) await reg.unregister(); }
-      setTimeout(() => { window.location.replace(window.location.pathname + '?t=' + Date.now()); }, 500);
-    } catch (e) { alert('Ошибка: ' + e.message); }
+      if ('caches' in window) { const keys = await caches.keys(); for (let k of keys) await caches.delete(k); }
+      if ('serviceWorker' in navigator) { const regs = await navigator.serviceWorker.getRegistrations(); for (let r of regs) await r.unregister(); }
+      setTimeout(()=>{ window.location.replace(window.location.pathname + '?t=' + Date.now()); }, 500);
+    } catch(e){ alert('Ошибка: ' + e.message); }
   }
 });
-document.addEventListener('keydown', e => {
+
+document.addEventListener('keydown', e=>{
   if (e.key === 'Escape' && chatModal.classList.contains('open')) closeChat(false);
   if (e.key === 'Escape' && noteModal.classList.contains('open')) closeNoteModal(false);
   if (e.key === 'Escape' && articleModal.classList.contains('open')) closeArticleModal(false);
 });
 </script>
 </body>
-</html>
+  </html>
