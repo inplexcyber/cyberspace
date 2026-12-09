@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#030508">
-<title>CYBERSPACE // v4.7</title>
+<title>CYBERSPACE // v4.8</title>
 
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
@@ -280,20 +280,9 @@ body::after{content:"";position:fixed;inset:0;background:radial-gradient(circle 
             </div>
           </div>
         </section>
-
-        <!-- Новости (preview) -->
-        <section class="panel">
-          <div class="panel-title">
-            <span class="lbl">Новости</span>
-            <button class="action" id="refreshFeed">RSS ↻</button>
-          </div>
-          <div class="panel-content">
-            <div class="feed" id="feedBox"><div class="feed-loading">СИНХРОНИЗАЦИЯ...</div></div>
-          </div>
-        </section>
       </section>
 
-      <!-- НОВОСТИ (отдельная вкладка) -->
+      <!-- НОВОСТИ -->
       <section class="view" id="view-news">
         <section class="panel">
           <div class="panel-title">
@@ -306,7 +295,7 @@ body::after{content:"";position:fixed;inset:0;background:radial-gradient(circle 
         </section>
       </section>
 
-      <!-- СИСТЕМА (Настройки + Терминал) -->
+      <!-- СИСТЕМА -->
       <section class="view" id="view-settings">
         <section class="panel settings-panel">
           <div class="panel-title"><span class="lbl">Настройки</span></div>
@@ -340,7 +329,7 @@ body::after{content:"";position:fixed;inset:0;background:radial-gradient(circle 
               <span class="k" style="color:var(--magenta)">Сброс кэша</span>
               <button class="action" id="forceUpdateBtn" style="color:var(--magenta);border-color:var(--magenta)">обновить</button>
             </div>
-            <div style="text-align:center;color:var(--dim);font-size:11px;margin-top:16px;font-family:monospace">v4.7</div>
+            <div style="text-align:center;color:var(--dim);font-size:11px;margin-top:16px;font-family:monospace">v4.8</div>
           </div>
         </section>
 
@@ -419,8 +408,12 @@ function matrix(){
   });
 }
 window.addEventListener('resize',()=>{width=canvas.width=window.innerWidth;height=canvas.height=window.innerHeight;});
-const matrixInterval = setInterval(matrix, 50);
-setTimeout(()=>{document.getElementById('splash').classList.add('hidden');setTimeout(()=>clearInterval(matrixInterval),1000);},2000);
+let matrixInterval = setInterval(matrix, 50);
+setTimeout(()=>{
+  document.getElementById('splash').classList.add('hidden');
+  // Оптимизация: очищаем память от анимации сразу после скрытия
+  setTimeout(()=>{ clearInterval(matrixInterval); matrixInterval = null; }, 800);
+}, 2000);
 
 // ============ НАВИГАЦИЯ ============
 history.replaceState({screen:'overview'},'','');
@@ -619,6 +612,8 @@ function openArticle(item){
   const doc = new DOMParser().parseFromString(item.content || '<p>Текст недоступен.</p>', 'text/html');
   doc.querySelectorAll('script, style, iframe').forEach(el => el.remove());
   doc.querySelectorAll('a').forEach(a => { a.target = '_blank'; a.rel = 'noopener noreferrer'; });
+  // Оптимизация: ленивая загрузка картинок
+  doc.querySelectorAll('img').forEach(img => img.setAttribute('loading', 'lazy'));
   articleContent.innerHTML = doc.body.innerHTML;
   articleModal.classList.add('open'); pushHistory('article'); beep(700,0.05);
 }
@@ -639,26 +634,30 @@ const RSS_SOURCES = [
 ];
 const PROXY = 'https://api.rss2json.com/v1/api.json?rss_url=';
 function makeTime(dateStr){ try{ const d=new Date(dateStr); if(isNaN(d))return''; const p=n=>String(n).padStart(2,'0'); return `${p(d.getHours())}:${p(d.getMinutes())}`;}catch{return'';} }
+
 function renderFeed(items, isOffline=false){
-  const feedBox = document.getElementById('feedBox'), feedBoxFull = document.getElementById('feedBoxFull');
-  if (feedBox) feedBox.innerHTML = isOffline ? '<div class="feed-loading" style="color:var(--magenta);padding:5px;font-size:10px">[ АРХИВНЫЕ ДАННЫЕ ]</div>' : '';
-  if (feedBoxFull) feedBoxFull.innerHTML = isOffline ? '<div class="feed-loading" style="color:var(--magenta);padding:5px;font-size:10px">[ АРХИВНЫЕ ДАННЫЕ ]</div>' : '';
+  const feedBoxFull = document.getElementById('feedBoxFull');
+  if (!feedBoxFull) return;
+  
+  feedBoxFull.innerHTML = isOffline ? '<div class="feed-loading" style="color:var(--magenta);padding:5px;font-size:10px">[ АРХИВНЫЕ ДАННЫЕ ]</div>' : '';
+  
+  // Оптимизация: используем DocumentFragment для рендера за один раз
+  const fragment = document.createDocumentFragment();
   items.forEach(item => {
     const timeStr = makeTime(item.date);
-    const createEl = () => {
-      const el = document.createElement('div'); el.className = 'feed-item';
-      el.innerHTML = `<span class="tag ${item.cls}">[${item.tag}]</span><span>${item.title}</span><span class="time">${timeStr}</span>`;
-      el.addEventListener('click', ()=>{ beep(700,0.04); openArticle(item); });
-      return el;
-    };
-    if (feedBox) feedBox.appendChild(createEl());
-    if (feedBoxFull) feedBoxFull.appendChild(createEl());
+    const el = document.createElement('div'); el.className = 'feed-item';
+    el.innerHTML = `<span class="tag ${item.cls}">[${item.tag}]</span><span>${item.title}</span><span class="time">${timeStr}</span>`;
+    el.addEventListener('click', ()=>{ beep(700,0.04); openArticle(item); });
+    fragment.appendChild(el);
   });
+  feedBoxFull.appendChild(fragment);
 }
+
 async function loadRSS(){
-  const feedBox = document.getElementById('feedBox'), feedBoxFull = document.getElementById('feedBoxFull');
-  if (feedBox) feedBox.innerHTML = '<div class="feed-loading">ПОЛУЧЕНИЕ RSS-СИГНАЛОВ...</div>';
-  if (feedBoxFull) feedBoxFull.innerHTML = '<div class="feed-loading">ПОЛУЧЕНИЕ RSS-СИГНАЛОВ...</div>';
+  const feedBoxFull = document.getElementById('feedBoxFull');
+  if (!feedBoxFull) return;
+  feedBoxFull.innerHTML = '<div class="feed-loading">ПОЛУЧЕНИЕ RSS-СИГНАЛОВ...</div>';
+  
   let allItems = [];
   const promises = RSS_SOURCES.map(async (source) => {
     try {
@@ -670,6 +669,7 @@ async function loadRSS(){
   });
   const results = await Promise.all(promises);
   results.forEach(items => allItems = allItems.concat(items));
+  
   if (allItems.length > 0) {
     allItems.sort((a,b)=>new Date(b.date)-new Date(a.date));
     const displayItems = allItems.slice(0, 30);
@@ -678,14 +678,10 @@ async function loadRSS(){
   } else {
     const cached = localStorage.getItem('cyber_rss_cache');
     if (cached) renderFeed(JSON.parse(cached), true);
-    else {
-      if (feedBox) feedBox.innerHTML = '<div class="feed-loading" style="color:var(--magenta)">ОШИБКА СЕТИ.</div>';
-      if (feedBoxFull) feedBoxFull.innerHTML = '<div class="feed-loading" style="color:var(--magenta)">ОШИБКА СЕТИ.</div>';
-    }
+    else feedBoxFull.innerHTML = '<div class="feed-loading" style="color:var(--magenta)">ОШИБКА СЕТИ.</div>';
     beep(300,0.2);
   }
 }
-document.getElementById('refreshFeed').addEventListener('click', loadRSS);
 document.getElementById('refreshFeed2').addEventListener('click', loadRSS);
 loadRSS();
 
@@ -697,7 +693,7 @@ function termPrint(text, cls=''){
   else line.textContent = text;
   termLog.appendChild(line); termLog.scrollTop = termLog.scrollHeight;
 }
-termPrint('ТЕРМИНАЛ CYBERSPACE v4.7 — инициализация...');
+termPrint('ТЕРМИНАЛ CYBERSPACE v4.8 — инициализация...');
 termPrint('Введи "help" для списка команд.');
 async function runCommand(raw){
   const parts = raw.trim().split(/\s+/), cmd = (parts[0] || '').toLowerCase(), arg = parts.slice(1).join(' ');
@@ -846,4 +842,4 @@ document.addEventListener('keydown', e=>{
 });
 </script>
 </body>
-  </html>
+</html>
